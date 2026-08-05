@@ -1,0 +1,145 @@
+import type { NextFunction, Request, Response } from 'express';
+import jwt from 'jsonwebtoken';
+
+export type UserRole = 'super_admin' | 'tenant_admin' | 'student';
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  tenantId: string | null;
+  role: UserRole;
+}
+
+interface JwtPayload {
+  sub?: string;
+  id?: string;
+  email?: string;
+  tenantId?: string | null;
+  role?: string;
+}
+
+const JWT_SECRET = process.env.JWT_SECRET || 'lumeno-local-secret';
+
+const normalizeRole = (role?: string): UserRole => {
+  if (role === 'super_admin' || role === 'tenant_admin' || role === 'student') {
+    return role;
+  }
+
+  return 'student';
+};
+
+export const signAuthToken = (user: AuthUser) => {
+  return jwt.sign(
+    {
+      sub: user.id,
+      id: user.id,
+      email: user.email,
+      tenantId: user.tenantId,
+      role: user.role,
+    },
+    JWT_SECRET,
+    { expiresIn: '7d' }
+  );
+};
+
+export const requireAuth = (req: Request, res: Response, next: NextFunction) => {
+  const authorization = req.headers.authorization;
+
+  if (!authorization || !authorization.startsWith('Bearer ')) {
+    return res.status(401).json({
+      success: false,
+      message: 'Token otorisasi tidak ditemukan. Gunakan format: Bearer <token>'
+    });
+  }
+
+  const token = authorization.replace('Bearer ', '').trim();
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
+    const userId = decoded.sub ?? decoded.id;
+
+    if (!userId || !decoded.email) {
+      return res.status(401).json({
+        success: false,
+        message: 'Token JWT tidak valid untuk user ini'
+      });
+    }
+
+    req.user = {
+      id: userId,
+      email: decoded.email,
+      tenantId: decoded.tenantId ?? null,
+      role: normalizeRole(decoded.role)
+    };
+
+    return next();
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: 'Token JWT tidak valid atau sudah expired'
+    });
+  }
+};
+
+export const requireRole = (allowedRoles: UserRole[]) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Autentikasi diperlukan sebelum mengecek peran'
+      });
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: `Akses ditolak. Peran yang diizinkan: ${allowedRoles.join(', ')}`
+      });
+    }
+
+    return next();
+  };
+};
+
+export const requireTenantAccess = (tenantParamName = 'tenantId') => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Autentikasi diperlukan sebelum validasi tenant'
+      });
+    }
+
+    const tenantIdFromParams = req.params[tenantParamName];
+    const tenantIdFromBody = typeof req.body?.tenantId === 'string' ? req.body.tenantId : undefined;
+    const tenantIdFromQuery = typeof req.query?.tenantId === 'string' ? req.query.tenantId : undefined;
+    const targetTenantId = tenantIdFromParams ?? tenantIdFromBody ?? tenantIdFromQuery;
+
+    if (req.user.role === 'super_admin') {
+      return next();
+    }
+
+    if (!targetTenantId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Tenant target tidak ditemukan di URL, body, atau query'
+      });
+    }
+
+    if (!req.user.tenantId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Akun ini tidak terikat ke tenant manapun'
+      });
+    }
+
+    if (req.user.tenantId !== targetTenantId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Akses tenant ditolak untuk akun ini'
+      });
+    }
+
+    return next();
+  };
+};

@@ -7,6 +7,12 @@ import morgan from 'morgan';
 import 'dotenv/config';
 
 import tenantRoutes from '@/presentation/routes/tenantRoutes';
+import {
+  requireAuth,
+  requireRole,
+  requireTenantAccess,
+  signAuthToken,
+} from '@/presentation/middleware/authMiddleware';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -17,6 +23,50 @@ app.use(express.json());
 app.use(morgan('dev'));
 
 app.use('/api/tenants', tenantRoutes);
+
+app.post('/api/auth/mock-login', (req: Request, res: Response) => {
+  const roleInput = String(req.body?.role || 'student');
+  const tenantId = typeof req.body?.tenantId === 'string' ? req.body.tenantId : null;
+  const role = (roleInput === 'super_admin' || roleInput === 'tenant_admin' || roleInput === 'student') ? roleInput : 'student';
+
+  const token = signAuthToken({
+    id: 'user-demo-123',
+    email: 'demo@lumeno.test',
+    tenantId,
+    role,
+  });
+
+  res.status(200).json({
+    success: true,
+    token,
+    user: {
+      id: 'user-demo-123',
+      email: 'demo@lumeno.test',
+      tenantId,
+      role,
+    },
+  });
+});
+
+app.get('/api/profile', requireAuth, (req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      user: req.user,
+    },
+  });
+});
+
+app.get('/api/tenants/:tenantId/overview', requireAuth, requireRole(['super_admin', 'tenant_admin']), requireTenantAccess('tenantId'), (req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: 'Tenant overview accessed successfully',
+    data: {
+      tenantId: req.params.tenantId,
+      user: req.user,
+    },
+  });
+});
 
 app.get('/api/health', (req: Request, res: Response) => {
   res.status(200).json({ message: 'Lumeno Core Backend is running smooth!' });
