@@ -6,6 +6,10 @@ import type { Tenant, CreateTenantInput } from '@/domain/tenants';
 export class TenantRepository {
   
   async findBySlug(slug: string): Promise<Tenant | null> {
+    if (!db) {
+      throw new Error('Database tidak dikonfigurasi. Set DATABASE_URL untuk menggunakan TenantRepository.');
+    }
+
     const result = await db
       .select()
       .from(tenants)
