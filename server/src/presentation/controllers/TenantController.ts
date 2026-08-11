@@ -1,26 +1,68 @@
 import type { Request, Response } from 'express';
 import asyncHandler from 'express-async-handler';
-import { CreateTenantUseCase } from '@/application/use-cases/CreateTenantUseCase';
+import { CreateTenantWithAdminUseCase } from '@/application/use-cases/CreateTenantWithAdminUseCase';
+import { CheckTenantSlugUseCase } from '@/application/use-cases/CheckTenantSlugUseCase';
+import { GetTenantProfileUseCase } from '@/application/use-cases/GetTenantProfileUseCase';
+import { UpdateTenantStatusUseCase } from '@/application/use-cases/UpdateTenantStatusUseCase';
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
-import { createTenantSchema } from '@/presentation/dtos/TenantDTO';
+import { UserRepository } from '@/infrastructure/repositories/UserRepository';
+import {
+  createTenantWithAdminSchema,
+  checkTenantSlugSchema,
+  updateTenantStatusSchema,
+} from '@/presentation/dtos/TenantDTO';
 
 export class TenantController {
   static create = asyncHandler(async (req: Request, res: Response) => {
+    const validatedData = createTenantWithAdminSchema.parse(req.body);
 
-    const validatedData = createTenantSchema.parse(req.body);
-
-    const repository = new TenantRepository();
-    const useCase = new CreateTenantUseCase(repository);
-
-    const newTenant = await useCase.execute({
-      name: validatedData.name,
-      slug: validatedData.slug
-    });
+    const useCase = new CreateTenantWithAdminUseCase(new TenantRepository(), new UserRepository());
+    const result = await useCase.execute(validatedData);
 
     res.status(201).json({
       success: true,
-      message: "Berhasil mendaftarkan tenant baru",
-      data: newTenant
+      message: 'Berhasil mendaftarkan tenant baru beserta admin perdananya',
+      data: {
+        tenant: result.tenant,
+        admin: {
+          id: result.admin.id,
+          name: result.admin.name,
+          email: result.admin.email,
+          role: result.admin.role,
+        },
+      },
+    });
+  });
+
+  static checkSlug = asyncHandler(async (req: Request, res: Response) => {
+    const { slug } = checkTenantSlugSchema.parse(req.query);
+
+    const useCase = new CheckTenantSlugUseCase(new TenantRepository());
+    const result = await useCase.execute(slug);
+
+    res.status(200).json({ success: true, data: result });
+  });
+
+  static getProfile = asyncHandler(async (req: Request, res: Response) => {
+    const tenantId = req.params.tenantId as string;
+
+    const useCase = new GetTenantProfileUseCase(new TenantRepository());
+    const profile = await useCase.execute(tenantId);
+
+    res.status(200).json({ success: true, data: profile });
+  });
+
+  static updateStatus = asyncHandler(async (req: Request, res: Response) => {
+    const tenantId = req.params.tenantId as string;
+    const { status } = updateTenantStatusSchema.parse(req.body);
+
+    const useCase = new UpdateTenantStatusUseCase(new TenantRepository());
+    const tenant = await useCase.execute(tenantId, status);
+
+    res.status(200).json({
+      success: true,
+      message: `Status tenant berhasil diubah menjadi ${status}`,
+      data: tenant,
     });
   });
 }

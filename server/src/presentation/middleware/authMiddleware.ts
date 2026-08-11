@@ -1,14 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-
-export type UserRole = 'super_admin' | 'tenant_admin' | 'student';
-
-export interface AuthUser {
-  id: string;
-  email: string;
-  tenantId: string | null;
-  role: UserRole;
-}
+import type { AuthUser, UserRole } from '@/src/types/auth';
 
 interface JwtPayload {
   sub?: string;
@@ -16,6 +8,14 @@ interface JwtPayload {
   email?: string;
   tenantId?: string | null;
   role?: string;
+}
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: AuthUser;
+    }
+  }
 }
 
 const JWT_SECRET = process.env.JWT_SECRET || 'lumeno-local-secret';
