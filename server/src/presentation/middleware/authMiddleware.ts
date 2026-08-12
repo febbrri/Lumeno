@@ -21,7 +21,7 @@ declare global {
 const JWT_SECRET = process.env.JWT_SECRET || 'lumeno-local-secret';
 
 const normalizeRole = (role?: string): UserRole => {
-  if (role === 'super_admin' || role === 'tenant_admin' || role === 'student') {
+  if (role === 'super_admin' || role === 'tenant_admin' || role === 'teacher' || role === 'student') {
     return role;
   }
 
