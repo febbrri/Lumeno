@@ -46,6 +46,7 @@ describe('Use Case 5: UpdateTenantStatusUseCase', () => {
   });
 
   it('EFEK BERANTAI ke Use Case 3: tenant di-SUSPEND -> semua percobaan login dari tenant itu ditolak', async () => {
+    // Sebelum suspend: login normal harus berhasil
     await expect(
       authUseCase.execute({ email: 'admin@xacademy.test', password: 'rahasia123' })
     ).resolves.toBeDefined();
@@ -53,10 +54,12 @@ describe('Use Case 5: UpdateTenantStatusUseCase', () => {
     // Suspend tenant-nya (ini yang diminta PRD use case #5)
     await updateStatusUseCase.execute(tenantId, 'SUSPENDED');
 
+    // Setelah suspend: login dengan password yang SAMA & BENAR pun harus ditolak
     await expect(
       authUseCase.execute({ email: 'admin@xacademy.test', password: 'rahasia123' })
     ).rejects.toMatchObject({ statusCode: 403 });
 
+    // Diaktifkan lagi -> login normal lagi
     await updateStatusUseCase.execute(tenantId, 'ACTIVE');
     await expect(
       authUseCase.execute({ email: 'admin@xacademy.test', password: 'rahasia123' })

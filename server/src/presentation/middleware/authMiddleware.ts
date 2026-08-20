@@ -5,6 +5,7 @@ import type { AuthUser, UserRole } from '@/src/types/auth';
 interface JwtPayload {
   sub?: string;
   id?: string;
+  name?: string;
   email?: string;
   tenantId?: string | null;
   role?: string;
@@ -33,6 +34,7 @@ export const signAuthToken = (user: AuthUser) => {
     {
       sub: user.id,
       id: user.id,
+      name: user.name,
       email: user.email,
       tenantId: user.tenantId,
       role: user.role,
@@ -67,6 +69,7 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction) => 
 
     req.user = {
       id: userId,
+      name: decoded.name ?? '',
       email: decoded.email,
       tenantId: decoded.tenantId ?? null,
       role: normalizeRole(decoded.role)

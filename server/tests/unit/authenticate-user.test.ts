@@ -40,6 +40,8 @@ describe('Use Case 3: AuthenticateUserUseCase', () => {
     expect(typeof result.token).toBe('string');
     expect(result.token.length).toBeGreaterThan(0);
 
+    // Decode payload-nya (gak perlu verify signature - cukup mastiin
+    // isi datanya bener sesuai PRD: userId, role, tenantId)
     const payload = jwt.decode(result.token) as Record<string, unknown>;
     expect(payload.email).toBe('admin@xacademy.test');
     expect(payload.role).toBe('tenant_admin');
