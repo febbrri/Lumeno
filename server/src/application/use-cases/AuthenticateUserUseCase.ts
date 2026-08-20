@@ -46,6 +46,7 @@ export class AuthenticateUserUseCase {
 
     const token = signAuthToken({
       id: user.id,
+      name: user.name,
       email: user.email,
       tenantId: user.tenantId,
       role: user.role,

@@ -4,12 +4,16 @@ import { CreateTenantWithAdminUseCase } from '@/application/use-cases/CreateTena
 import { CheckTenantSlugUseCase } from '@/application/use-cases/CheckTenantSlugUseCase';
 import { GetTenantProfileUseCase } from '@/application/use-cases/GetTenantProfileUseCase';
 import { UpdateTenantStatusUseCase } from '@/application/use-cases/UpdateTenantStatusUseCase';
+import { ListTenantsUseCase } from '@/application/use-cases/ListTenantsUseCase';
+import { UpdateTenantUseCase } from '@/application/use-cases/UpdateTenantUseCase';
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import {
   createTenantWithAdminSchema,
   checkTenantSlugSchema,
   updateTenantStatusSchema,
+  listTenantsQuerySchema,
+  updateTenantSchema,
 } from '@/presentation/dtos/TenantDTO';
 
 export class TenantController {
@@ -62,6 +66,31 @@ export class TenantController {
     res.status(200).json({
       success: true,
       message: `Status tenant berhasil diubah menjadi ${status}`,
+      data: tenant,
+    });
+  });
+
+  // Layar Tenant Management - GET /api/tenants (super_admin only)
+  static list = asyncHandler(async (req: Request, res: Response) => {
+    const query = listTenantsQuerySchema.parse(req.query);
+
+    const useCase = new ListTenantsUseCase(new TenantRepository());
+    const result = await useCase.execute(query);
+
+    res.status(200).json({ success: true, data: result });
+  });
+
+  // Layar Tenant Management - aksi "Edit" - PATCH /api/tenants/:tenantId (super_admin only)
+  static update = asyncHandler(async (req: Request, res: Response) => {
+    const tenantId = req.params.tenantId as string;
+    const validatedData = updateTenantSchema.parse(req.body);
+
+    const useCase = new UpdateTenantUseCase(new TenantRepository());
+    const tenant = await useCase.execute(tenantId, validatedData);
+
+    res.status(200).json({
+      success: true,
+      message: 'Data tenant berhasil diperbarui',
       data: tenant,
     });
   });

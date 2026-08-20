@@ -1,8 +1,15 @@
-import { eq } from 'drizzle-orm';
+import { eq, and, or, like, sql } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { db } from '@/src/infrastructure/db/index';
-import { tenants, users } from '@/src/infrastructure/db/schema';
-import type { Tenant, CreateTenantInput, TenantStatus } from '@/domain/tenants';
+import { tenants, users, subscriptions, plans } from '@/src/infrastructure/db/schema';
+import type {
+  Tenant,
+  CreateTenantInput,
+  TenantStatus,
+  TenantListItem,
+  ListTenantsParams,
+  UpdateTenantInput,
+} from '@/domain/tenants';
 import type { CreateAdminUserInput, User } from '@/domain/users';
 
 type TenantRow = typeof tenants.$inferSelect;
@@ -56,6 +63,87 @@ export class TenantRepository {
     }
 
     return updated;
+  }
+
+  // Layar Tenant Management - "Edit". Sengaja partial update (cuma field
+  // yang dikirim yang diubah), slug & status gak disentuh di sini.
+  async updateInfo(id: string, data: UpdateTenantInput): Promise<Tenant> {
+    const database = assertDb();
+
+    const patch: Partial<Pick<TenantRow, 'name' | 'logoUrl' | 'description'>> = {};
+    if (data.name !== undefined) patch.name = data.name;
+    if (data.logoUrl !== undefined) patch.logoUrl = data.logoUrl;
+    if (data.description !== undefined) patch.description = data.description;
+
+    if (Object.keys(patch).length > 0) {
+      await database.update(tenants).set(patch).where(eq(tenants.id, id));
+    }
+
+    const updated = await this.findById(id);
+    if (!updated) {
+      throw new Error('Tenant tidak ditemukan setelah proses update info');
+    }
+
+    return updated;
+  }
+
+  // Layar Tenant Management - tabel utama. LEFT JOIN subscriptions+plans
+  // aman dipake (bukan bikin baris dobel) karena subscriptions.tenantId
+  // itu UNIQUE - relasinya emang one-to-one/zero.
+  async listWithPlan(
+    params: ListTenantsParams
+  ): Promise<{ items: TenantListItem[]; totalItems: number }> {
+    const database = assertDb();
+
+    const conditions = [];
+    if (params.search) {
+      conditions.push(
+        or(like(tenants.name, `%${params.search}%`), like(tenants.slug, `%${params.search}%`))
+      );
+    }
+    if (params.status) {
+      conditions.push(eq(tenants.status, params.status));
+    }
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    const offset = (params.page - 1) * params.limit;
+
+    const rows = await database
+      .select({
+        id: tenants.id,
+        name: tenants.name,
+        slug: tenants.slug,
+        logoUrl: tenants.logoUrl,
+        status: tenants.status,
+        createdAt: tenants.createdAt,
+        planName: plans.name,
+      })
+      .from(tenants)
+      .leftJoin(subscriptions, eq(subscriptions.tenantId, tenants.id))
+      .leftJoin(plans, eq(plans.id, subscriptions.planId))
+      .where(whereClause)
+      .limit(params.limit)
+      .offset(offset);
+
+    const totalResult = await database
+      .select({ count: sql<number>`count(*)` })
+      .from(tenants)
+      .where(whereClause);
+
+    const totalItems = Number(totalResult[0]?.count ?? 0);
+
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        logoUrl: row.logoUrl,
+        status: row.status as TenantStatus,
+        createdAt: row.createdAt,
+        planName: row.planName ?? null,
+      })),
+      totalItems,
+    };
   }
 
   async createWithAdmin(
