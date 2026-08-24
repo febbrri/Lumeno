@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import LoginForm from '@/components/Auth/FormLogin';
+import LoginForm from '@/features/auth/components/FormLogin';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 
@@ -15,6 +15,9 @@ export default function LoginPage() {
         const user = JSON.parse(userCookie);
         if (user.role === 'super_admin') {
           router.push("/superadmin/dashboard");
+          return;
+        } else {
+          router.push("/dashboard");
           return;
         }
       } catch (e) {

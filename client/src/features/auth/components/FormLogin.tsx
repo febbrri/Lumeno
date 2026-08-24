@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff} from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import Image from 'next/image';
 import Cookies from 'js-cookie';
 import { loginSchema } from '@/lib/schemas/auth';
 import { fetchApi } from '@/lib/api';
+import { useAuthStore } from '@/features/auth/store/useAuthStore'; // 👈 1. Import Zustand store lu
 
 export default function LoginForm({
   onLoginSuccess,
@@ -16,6 +17,9 @@ export default function LoginForm({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  // 👈 2. Ambil fungsi 'setUser' dari Zustand
+  const setUser = useAuthStore((state) => state.setUser);
+
   const bgLogin = "/images/bg-login.png";
   const logo = "/images/logo.png";
 
@@ -23,7 +27,6 @@ export default function LoginForm({
     e.preventDefault();
     setErrorMsg('');
 
-    // Validasi input dengan Zod safeParse
     const validation = loginSchema.safeParse({ email, password });
     if (!validation.success) {
       setErrorMsg(validation.error.issues[0]?.message || 'Format input tidak valid');
@@ -39,13 +42,17 @@ export default function LoginForm({
       });
 
       if (response.success && response.data?.token) {
-        // Simpan token & data user di cookies
-        Cookies.set('token', response.data.token, { expires: 7 }); // expires in 7 days
+        // Simpan token di cookies (buat Satpam Middleware)
+        Cookies.set('token', response.data.token, { expires: 7 });
+
         if (response.data.user) {
+          // (Opsional kalau masih mau pakai cookie user)
           Cookies.set('user', JSON.stringify(response.data.user), { expires: 7 });
+
+          // 🔥 3. SIHIR ZUSTAND: Masukin data user ke brankas global & localStorage!
+          setUser(response.data.user);
         }
-        
-        // Panggil callback onLoginSuccess untuk pindah halaman
+
         onLoginSuccess();
       } else {
         setErrorMsg('Gagal login: Respons tidak valid dari server');
@@ -100,7 +107,7 @@ export default function LoginForm({
       {/* Right Panel */}
       <div className="w-full lg:w-4/12 bg-white/90 backdrop-blur-md flex flex-col justify-center px-6 sm:px-12 lg:px-16 py-12 sm:py-16 lg:rounded-l-[40px] shadow-2xl relative z-20">
         <div className="w-full max-w-md mx-auto">
-        
+
           <div className="mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#131b2e] tracking-tight mb-2">
               Selamat datang kembali
@@ -185,7 +192,7 @@ export default function LoginForm({
             </button>
           </form>
 
-         
+
         </div>
       </div>
     </div>
