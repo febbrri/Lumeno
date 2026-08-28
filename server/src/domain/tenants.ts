@@ -34,8 +34,6 @@ export interface CreateTenantWithAdminResult {
   admin: User;
 }
 
-// Dipakai Use Case ListTenants - satu baris tabel di Layar Tenant
-// Management, termasuk nama plan (kalau ada) dari LEFT JOIN subscriptions+plans.
 export interface TenantListItem {
   id: string;
   name: string;

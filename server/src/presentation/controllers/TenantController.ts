@@ -70,7 +70,6 @@ export class TenantController {
     });
   });
 
-  // Layar Tenant Management - GET /api/tenants (super_admin only)
   static list = asyncHandler(async (req: Request, res: Response) => {
     const query = listTenantsQuerySchema.parse(req.query);
 
@@ -80,7 +79,6 @@ export class TenantController {
     res.status(200).json({ success: true, data: result });
   });
 
-  // Layar Tenant Management - aksi "Edit" - PATCH /api/tenants/:tenantId (super_admin only)
   static update = asyncHandler(async (req: Request, res: Response) => {
     const tenantId = req.params.tenantId as string;
     const validatedData = updateTenantSchema.parse(req.body);

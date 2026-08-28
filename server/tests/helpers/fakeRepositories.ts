@@ -1,17 +1,3 @@
-/**
- * Fake in-memory repositories buat unit test.
- *
- * Kenapa gak pake MySQL beneran? Karena use case cuma bergantung ke
- * "bentuk" (method signature) repository, bukan ke implementasi MySQL-nya
- * secara langsung (constructor-nya nerima repository dari luar / dependency
- * injection). Jadi buat ngetes ATURAN BISNIS-nya (bukan query SQL-nya),
- * kita bisa ganti repository asli dengan versi in-memory ini - lebih cepat,
- * gak butuh setup database, dan hasilnya konsisten tiap dijalanin.
- *
- * Repository asli (TenantRepository.ts, DashboardRepository.ts, dst) tetap
- * harus dicoba manual/lewat db:push ke database beneran buat mastiin query
- * SQL-nya sendiri jalan - file ini cuma nge-cover logic di use case layer.
- */
 import { randomUUID } from 'crypto';
 import type {
   Tenant,
@@ -22,6 +8,9 @@ import type {
 } from '@/domain/tenants';
 import type { CreateAdminUserInput, User } from '@/domain/users';
 import type { DashboardStats } from '@/domain/dashboard';
+import type { PasswordResetOtp } from '@/domain/passwordReset';
+import type { Invoice, InvoiceStatus } from '@/domain/invoices';
+import type { SendEmailInput } from '@/infrastructure/email/EmailService';
 
 export interface FakeUserRecord extends User {
   passwordHash: string;
@@ -35,6 +24,7 @@ export interface FakePlanRecord {
 }
 
 export interface FakeSubscriptionRecord {
+  id: string;
   tenantId: string;
   planId: string;
   status: string;
@@ -45,28 +35,27 @@ export interface FakeStore {
   usersByEmail: Map<string, FakeUserRecord>;
   plansById: Map<string, FakePlanRecord>;
   subscriptionsByTenantId: Map<string, FakeSubscriptionRecord>;
+  passwordResetTokens: Map<string, PasswordResetOtp>;
+  invoices: Map<string, Invoice>;
 }
 
-// Setiap test manggil ini buat dapet store yang KOSONG & FRESH -
-// biar satu test gak kebawa data dari test lain (no shared state antar test).
 export function createFakeStore(): FakeStore {
   return {
     tenants: new Map(),
     usersByEmail: new Map(),
     plansById: new Map(),
     subscriptionsByTenantId: new Map(),
+    passwordResetTokens: new Map(),
+    invoices: new Map(),
   };
 }
 
-// Helper cuma buat nyiapin data plan/subscription di test - bukan lewat use
-// case (belum ada use case buat bikin plan/subscription, itu di luar scope
-// hari ini), jadi test yang nge-set langsung ke store.
 export function seedPlan(store: FakeStore, plan: FakePlanRecord) {
   store.plansById.set(plan.id, plan);
 }
 
-export function seedSubscription(store: FakeStore, sub: FakeSubscriptionRecord) {
-  store.subscriptionsByTenantId.set(sub.tenantId, sub);
+export function seedSubscription(store: FakeStore, sub: Omit<FakeSubscriptionRecord, 'id'> & { id?: string }) {
+  store.subscriptionsByTenantId.set(sub.tenantId, { id: sub.id ?? randomUUID(), ...sub });
 }
 
 export class FakeTenantRepository {
@@ -144,6 +133,18 @@ export class FakeTenantRepository {
     return { items, totalItems };
   }
 
+  async findActiveSubscriptionWithPlan(
+    tenantId: string
+  ): Promise<{ subscriptionId: string; planPrice: number } | null> {
+    const sub = this.store.subscriptionsByTenantId.get(tenantId);
+    if (!sub || sub.status !== 'active') return null;
+
+    const plan = this.store.plansById.get(sub.planId);
+    if (!plan) return null;
+
+    return { subscriptionId: sub.id, planPrice: plan.price };
+  }
+
   async createWithAdmin(
     tenantData: CreateTenantInput,
     adminData: CreateAdminUserInput
@@ -184,6 +185,24 @@ export class FakeUserRepository {
   async findByEmail(email: string): Promise<FakeUserRecord | null> {
     return this.store.usersByEmail.get(email) ?? null;
   }
+
+  async findById(id: string): Promise<FakeUserRecord | null> {
+    return [...this.store.usersByEmail.values()].find((u) => u.id === id) ?? null;
+  }
+
+  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+    const user = [...this.store.usersByEmail.values()].find((u) => u.id === id);
+    if (!user) return;
+    this.store.usersByEmail.set(user.email, { ...user, passwordHash });
+  }
+
+  async findAdminByTenantId(tenantId: string): Promise<FakeUserRecord | null> {
+    return (
+      [...this.store.usersByEmail.values()].find(
+        (u) => u.tenantId === tenantId && u.role === 'tenant_admin'
+      ) ?? null
+    );
+  }
 }
 
 export class FakeDashboardRepository {
@@ -210,5 +229,104 @@ export class FakeDashboardRepository {
       totalUsers,
       mrr: Math.round(mrr * 100) / 100,
     };
+  }
+}
+
+export class FakePasswordResetRepository {
+  constructor(private store: FakeStore) {}
+
+  async create(userId: string, otpHash: string, expiresAt: Date): Promise<PasswordResetOtp> {
+    const otp: PasswordResetOtp = {
+      id: randomUUID(),
+      userId,
+      otpHash,
+      attempts: 0,
+      expiresAt,
+      usedAt: null,
+      createdAt: new Date(),
+    };
+    this.store.passwordResetTokens.set(otp.id, otp);
+    return otp;
+  }
+
+  async findLatestActiveByUserId(userId: string): Promise<PasswordResetOtp | null> {
+    const now = new Date();
+    const candidates = [...this.store.passwordResetTokens.values()]
+      .filter((t) => t.userId === userId && !t.usedAt && t.expiresAt > now)
+      .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
+    return candidates[0] ?? null;
+  }
+
+  async incrementAttempts(id: string): Promise<void> {
+    const otp = this.store.passwordResetTokens.get(id);
+    if (!otp) return;
+    this.store.passwordResetTokens.set(id, { ...otp, attempts: otp.attempts + 1 });
+  }
+
+  async markUsed(id: string): Promise<void> {
+    const otp = this.store.passwordResetTokens.get(id);
+    if (!otp) return;
+    this.store.passwordResetTokens.set(id, { ...otp, usedAt: new Date() });
+  }
+}
+
+export class FakeInvoiceRepository {
+  constructor(private store: FakeStore) {}
+
+  async findById(id: string): Promise<Invoice | null> {
+    return this.store.invoices.get(id) ?? null;
+  }
+
+  async create(data: {
+    tenantId: string;
+    subscriptionId: string | null;
+    invoiceNumber: string;
+    amount: number;
+    dueDate: Date;
+  }): Promise<Invoice> {
+    const invoice: Invoice = {
+      id: randomUUID(),
+      tenantId: data.tenantId,
+      subscriptionId: data.subscriptionId,
+      invoiceNumber: data.invoiceNumber,
+      amount: data.amount,
+      status: 'unpaid',
+      issuedAt: new Date(),
+      dueDate: data.dueDate,
+      paidAt: null,
+    };
+    this.store.invoices.set(invoice.id, invoice);
+    return invoice;
+  }
+
+  async markPaid(id: string): Promise<Invoice> {
+    const invoice = this.store.invoices.get(id);
+    if (!invoice) throw new Error('Invoice tidak ditemukan setelah proses update');
+    const updated: Invoice = { ...invoice, status: 'paid', paidAt: new Date() };
+    this.store.invoices.set(id, updated);
+    return updated;
+  }
+
+  async list(params: {
+    tenantId?: string | undefined;
+    status?: InvoiceStatus | undefined;
+    page: number;
+    limit: number;
+  }): Promise<{ items: Invoice[]; totalItems: number }> {
+    let all = [...this.store.invoices.values()];
+    if (params.tenantId) all = all.filter((i) => i.tenantId === params.tenantId);
+    if (params.status) all = all.filter((i) => i.status === params.status);
+
+    const totalItems = all.length;
+    const start = (params.page - 1) * params.limit;
+    return { items: all.slice(start, start + params.limit), totalItems };
+  }
+}
+
+export class FakeEmailService {
+  sentEmails: SendEmailInput[] = [];
+
+  async send(input: SendEmailInput): Promise<void> {
+    this.sentEmails.push(input);
   }
 }

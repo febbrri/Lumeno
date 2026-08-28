@@ -34,7 +34,6 @@ describe('Use Case Baru: ListTenantsUseCase (Layar Tenant Management)', () => {
       adminName: 'Dedi', adminEmail: 'admin@z.test', adminPassword: 'rahasia123',
     });
 
-    // Y Academy dikasih plan "Pro" - buat ngetes kolom "Paket Aktif"
     seedPlan(store, { id: 'plan-pro', name: 'Pro', price: 500000, billingCycle: 'monthly' });
     seedSubscription(store, { tenantId: yAcademy.id, planId: 'plan-pro', status: 'active' });
   });

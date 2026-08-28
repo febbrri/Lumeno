@@ -8,7 +8,6 @@ router.post('/', TenantController.create);
 
 router.get('/check-slug', TenantController.checkSlug);
 
-// Layar Tenant Management - daftar semua tenant, khusus SuperAdmin
 router.get('/', requireAuth, requireRole(['super_admin']), TenantController.list);
 
 router.get(
@@ -25,7 +24,6 @@ router.patch(
   TenantController.updateStatus
 );
 
-// Layar Tenant Management - aksi "Edit", khusus SuperAdmin
 router.patch(
   '/:tenantId',
   requireAuth,

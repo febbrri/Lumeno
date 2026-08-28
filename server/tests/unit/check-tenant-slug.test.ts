@@ -17,7 +17,6 @@ describe('Use Case 2: CheckTenantSlugUseCase', () => {
     const tenantRepo = new FakeTenantRepository(store) as any;
     checkSlugUseCase = new CheckTenantSlugUseCase(tenantRepo);
 
-    // Seed satu tenant yang sudah ada
     const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo, new FakeUserRepository(store) as any);
     await createUseCase.execute({
       name: 'X Academy',

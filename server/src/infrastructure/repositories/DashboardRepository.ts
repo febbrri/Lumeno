@@ -22,9 +22,6 @@ export class DashboardRepository {
 
       database.select({ count: sql<number>`count(*)` }).from(users),
 
-      // MRR snapshot: langganan yang statusnya 'active' saat ini, join ke
-      // harga plan-nya. 'trial'/'past_due'/'canceled' sengaja gak dihitung
-      // sebagai recurring revenue yang udah pasti.
       database
         .select({ price: plans.price, billingCycle: plans.billingCycle })
         .from(subscriptions)

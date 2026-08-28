@@ -16,7 +16,6 @@ async function main() {
   console.log("🌱 Inserting initial seed data with UUIDs...");
   const hashedPassword = await bcrypt.hash("password123", 10);
 
-  // Generate UUID v4
   const lumenoTenantId = randomUUID();
   const xacademyTenantId = randomUUID();
 
@@ -24,7 +23,6 @@ async function main() {
   const xadminUserId = randomUUID();
   const xteacherUserId = randomUUID();
 
-  // 1. Insert 2 Tenants: Lumeno & XAcademy
   await db.insert(schema.tenants).values([
     {
       id: lumenoTenantId,
@@ -40,10 +38,6 @@ async function main() {
     },
   ]);
 
-  // 2. Insert Users
-  // - 1 Superadmin di Lumeno (Joshua Siahaan)
-  // - 1 Admin Tenant di XAcademy
-  // - 1 Guru di XAcademy
   await db.insert(schema.users).values([
     {
       id: joshuaUserId,

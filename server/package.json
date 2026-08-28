@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
-    "db:seed": "tsx src/infrastructure/db/seed.ts"
+    "db:seed": "tsx src/infrastructure/db/seed.ts",
+    "seed:invoice-demo": "tsx scripts/seed-invoice-demo.ts",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +30,7 @@
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.11.0",
     "mysql2": "^3.23.2",
+    "nodemailer": "^9.0.5",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -37,6 +40,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/morgan": "^1.9.10",
     "@types/node": "^26.1.2",
+    "@types/nodemailer": "^8.0.1",
     "drizzle-kit": "^0.31.10",
     "drizzle-seed": "^0.3.1",
     "tsx": "^4.23.4",

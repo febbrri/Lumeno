@@ -1,0 +1,102 @@
+import { eq, and, sql } from 'drizzle-orm';
+import { randomUUID } from 'crypto';
+import { db } from '@/src/infrastructure/db/index';
+import { invoices } from '@/src/infrastructure/db/schema';
+import type { Invoice, InvoiceStatus, ListInvoicesParams } from '@/domain/invoices';
+
+type Row = typeof invoices.$inferSelect;
+
+function assertDb() {
+  if (!db) {
+    throw new Error('Database tidak dikonfigurasi. Set DATABASE_URL untuk menggunakan InvoiceRepository.');
+  }
+  return db;
+}
+
+function toInvoice(row: Row): Invoice {
+  return {
+    id: row.id,
+    tenantId: row.tenantId,
+    subscriptionId: row.subscriptionId,
+    invoiceNumber: row.invoiceNumber,
+    amount: Number(row.amount),
+    status: row.status as InvoiceStatus,
+    issuedAt: row.issuedAt,
+    dueDate: row.dueDate,
+    paidAt: row.paidAt,
+  };
+}
+
+export class InvoiceRepository {
+  async findById(id: string): Promise<Invoice | null> {
+    const database = assertDb();
+    const rows = await database.select().from(invoices).where(eq(invoices.id, id)).limit(1);
+    const row = rows[0];
+    return row ? toInvoice(row) : null;
+  }
+
+  async create(data: {
+    tenantId: string;
+    subscriptionId: string | null;
+    invoiceNumber: string;
+    amount: number;
+    dueDate: Date;
+  }): Promise<Invoice> {
+    const database = assertDb();
+    const id = randomUUID();
+
+    await database.insert(invoices).values({
+      id,
+      tenantId: data.tenantId,
+      subscriptionId: data.subscriptionId,
+      invoiceNumber: data.invoiceNumber,
+      amount: data.amount.toFixed(2),
+      dueDate: data.dueDate,
+    });
+
+    const created = await this.findById(id);
+    if (!created) {
+      throw new Error('Gagal mengambil data invoice setelah dibuat');
+    }
+    return created;
+  }
+
+  async markPaid(id: string): Promise<Invoice> {
+    const database = assertDb();
+    await database.update(invoices).set({ status: 'paid', paidAt: new Date() }).where(eq(invoices.id, id));
+
+    const updated = await this.findById(id);
+    if (!updated) {
+      throw new Error('Invoice tidak ditemukan setelah proses update');
+    }
+    return updated;
+  }
+
+  async list(params: ListInvoicesParams): Promise<{ items: Invoice[]; totalItems: number }> {
+    const database = assertDb();
+
+    const conditions = [];
+    if (params.tenantId) conditions.push(eq(invoices.tenantId, params.tenantId));
+    if (params.status) conditions.push(eq(invoices.status, params.status));
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    const offset = (params.page - 1) * params.limit;
+
+    const rows = await database
+      .select()
+      .from(invoices)
+      .where(whereClause)
+      .limit(params.limit)
+      .offset(offset);
+
+    const totalResult = await database
+      .select({ count: sql<number>`count(*)` })
+      .from(invoices)
+      .where(whereClause);
+
+    return {
+      items: rows.map(toInvoice),
+      totalItems: Number(totalResult[0]?.count ?? 0),
+    };
+  }
+}

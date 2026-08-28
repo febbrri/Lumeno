@@ -1,9 +1,14 @@
 import type { Request, Response } from 'express';
 import asyncHandler from 'express-async-handler';
 import { AuthenticateUserUseCase } from '@/application/use-cases/AuthenticateUserUseCase';
+import { RequestPasswordResetUseCase } from '@/application/use-cases/RequestPasswordResetUseCase';
+import { ResetPasswordUseCase } from '@/application/use-cases/ResetPasswordUseCase';
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
+import { PasswordResetRepository } from '@/infrastructure/repositories/PasswordResetRepository';
+import { EmailService } from '@/infrastructure/email/EmailService';
 import { loginSchema } from '@/presentation/dtos/AuthDTO';
+import { forgotPasswordSchema, resetPasswordSchema } from '@/presentation/dtos/PasswordResetDTO';
 
 export class AuthController {
   static login = asyncHandler(async (req: Request, res: Response) => {
@@ -16,6 +21,34 @@ export class AuthController {
       success: true,
       message: 'Login berhasil',
       data: result,
+    });
+  });
+
+  static forgotPassword = asyncHandler(async (req: Request, res: Response) => {
+    const { email } = forgotPasswordSchema.parse(req.body);
+
+    const useCase = new RequestPasswordResetUseCase(
+      new UserRepository(),
+      new PasswordResetRepository(),
+      new EmailService()
+    );
+    await useCase.execute(email);
+
+    res.status(200).json({
+      success: true,
+      message: 'Kalau email terdaftar, link reset password sudah dikirim',
+    });
+  });
+
+  static resetPassword = asyncHandler(async (req: Request, res: Response) => {
+    const { email, otp, newPassword } = resetPasswordSchema.parse(req.body);
+
+    const useCase = new ResetPasswordUseCase(new UserRepository(), new PasswordResetRepository());
+    await useCase.execute(email, otp, newPassword);
+
+    res.status(200).json({
+      success: true,
+      message: 'Password berhasil diubah, silakan login dengan password baru',
     });
   });
 }

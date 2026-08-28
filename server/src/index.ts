@@ -9,6 +9,7 @@ import '@/src/presentation/middleware/authMiddleware';
 import tenantRoutes from '@/presentation/routes/tenantRoutes';
 import authRoutes from '@/presentation/routes/authRoutes';
 import dashboardRoutes from '@/presentation/routes/dashboardRoutes';
+import invoiceRoutes from '@/presentation/routes/invoiceRoutes';
 import { requireAuth } from '@/presentation/middleware/authMiddleware';
 
 const app = express();
@@ -22,6 +23,7 @@ app.use(morgan('dev'));
 app.use('/api/tenants', tenantRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/invoices', invoiceRoutes);
 
 app.get('/api/profile', requireAuth, (req: Request, res: Response) => {
   res.status(200).json({

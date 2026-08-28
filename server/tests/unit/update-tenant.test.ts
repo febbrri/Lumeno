@@ -30,8 +30,8 @@ describe('Use Case Baru: UpdateTenantUseCase (aksi Edit di Tenant Management)', 
     const updated = await updateUseCase.execute(tenantId, { name: 'X Academy Baru' });
 
     expect(updated.name).toBe('X Academy Baru');
-    expect(updated.slug).toBe('x-academy'); // slug gak ada di UpdateTenantInput - gak bisa diubah lewat sini
-    expect(updated.description).toBe('Deskripsi lama'); // gak dikirim, gak berubah
+    expect(updated.slug).toBe('x-academy'); 
+    expect(updated.description).toBe('Deskripsi lama'); 
   });
 
   it('bisa update banyak field sekaligus', async () => {

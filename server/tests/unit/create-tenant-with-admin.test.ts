@@ -66,7 +66,7 @@ describe('Use Case 1: CreateTenantWithAdminUseCase', () => {
     await expect(
       useCase.execute({
         name: 'X Academy Duplikat',
-        slug: 'x-academy', // slug sama persis
+        slug: 'x-academy', 
         adminName: 'Lain',
         adminEmail: 'admin-lain@test.com',
         adminPassword: 'rahasia123',
@@ -88,7 +88,7 @@ describe('Use Case 1: CreateTenantWithAdminUseCase', () => {
         name: 'Y Academy',
         slug: 'y-academy',
         adminName: 'Lain',
-        adminEmail: 'admin@xacademy.test', // email sama persis
+        adminEmail: 'admin@xacademy.test', 
         adminPassword: 'rahasia123',
       })
     ).rejects.toMatchObject({ statusCode: 409 });

@@ -11,15 +11,12 @@ import {
 
 // ==========================================
 // ENUM VALUE LISTS
-// MySQL gak punya "named enum type" kayak Postgres punya (Enum tenant_status
-// {...} di DBML) - di MySQL, ENUM itu melekat ke satu kolom, bukan tipe
-// yang bisa dipakai ulang. Array const di bawah cuma biar satu sumber
-// kebenaran & gak ada typo antar tabel yang butuh daftar value yang sama.
 // ==========================================
 export const TENANT_STATUS_VALUES = ['ACTIVE', 'SUSPENDED'] as const;
 export const USER_ROLE_VALUES = ['super_admin', 'tenant_admin', 'teacher', 'student'] as const;
 export const ENROLLMENT_STATUS_VALUES = ['active', 'completed', 'dropped'] as const;
 export const SUBSCRIPTION_STATUS_VALUES = ['active', 'past_due', 'canceled', 'trial'] as const;
+export const INVOICE_STATUS_VALUES = ['unpaid', 'paid', 'overdue', 'canceled'] as const;
 
 // ==========================================
 // CORE IDENTITY & MULTI-TENANT
@@ -65,10 +62,6 @@ export const features = mysqlTable('features', {
   description: text('description'),
 });
 
-// Composite primary key (planId + featureId) - satu baris = "plan X boleh
-// akses feature Y dengan limit segini". Gak butuh kolom id sendiri karena
-// kombinasi plan+feature itu sendiri udah unik secara alami (gak mungkin
-// ada 2 baris plan yang sama + feature yang sama).
 export const planFeatures = mysqlTable(
   'plan_features',
   {
@@ -78,7 +71,6 @@ export const planFeatures = mysqlTable(
     featureId: varchar('feature_id', { length: 36 })
       .references(() => features.id)
       .notNull(),
-    // null = unlimited, angka = batas kuota, 0 = gak boleh akses sama sekali
     limitValue: int('limit_value'),
   },
   (table) => [primaryKey({ columns: [table.planId, table.featureId] })]
@@ -86,9 +78,6 @@ export const planFeatures = mysqlTable(
 
 export const subscriptions = mysqlTable('subscriptions', {
   id: varchar('id', { length: 36 }).primaryKey(),
-  // .unique() di sini yang bikin relasinya one-to-one: 1 tenant cuma boleh
-  // punya 1 baris subscription. Tanpa .unique(), MySQL bakal ngizinin
-  // tenant yang sama punya banyak baris subscription (jadi one-to-many).
   tenantId: varchar('tenant_id', { length: 36 })
     .references(() => tenants.id)
     .notNull()
@@ -110,12 +99,8 @@ export const courses = mysqlTable('courses', {
   tenantId: varchar('tenant_id', { length: 36 })
     .references(() => tenants.id)
     .notNull(),
-  // BUKAN foreign key beneran, sengaja cuma varchar biasa. Konten course
-  // (judul, materi, dst) itu tinggal di database Strapi sendiri, terpisah
-  // dari database transaksional ini - jadi Drizzle gak bisa (dan gak perlu)
-  // nge-enforce FK constraint nyebrang ke database lain.
   strapiCourseId: varchar('strapi_course_id', { length: 255 }).notNull(),
-  name: varchar('name', { length: 255 }).notNull(), // hasil caching nama dari Strapi
+  name: varchar('name', { length: 255 }).notNull(), 
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -127,8 +112,8 @@ export const classes = mysqlTable('classes', {
   courseId: varchar('course_id', { length: 36 })
     .references(() => courses.id)
     .notNull(),
-  teacherId: varchar('teacher_id', { length: 36 }).references(() => users.id), // nullable
-  name: varchar('name', { length: 255 }).notNull(), // "Batch 5 - Kelas Pagi"
+  teacherId: varchar('teacher_id', { length: 36 }).references(() => users.id), 
+  name: varchar('name', { length: 255 }).notNull(), 
   startDate: timestamp('start_date'),
   endDate: timestamp('end_date'),
   createdAt: timestamp('created_at').defaultNow(),
@@ -142,12 +127,41 @@ export const enrollments = mysqlTable('enrollments', {
   studentId: varchar('student_id', { length: 36 })
     .references(() => users.id)
     .notNull(),
-  // Jalur A (self-paced, belajar mandiri) VS Jalur B (ikut kelas/cohort
-  // reguler). Keduanya nullable karena cuma salah satu yang idealnya
-  // keisi tergantung jalur belajarnya - lihat catatan validasi di bawah.
   courseId: varchar('course_id', { length: 36 }).references(() => courses.id),
   classId: varchar('class_id', { length: 36 }).references(() => classes.id),
-  mentorId: varchar('mentor_id', { length: 36 }).references(() => users.id), // opsional, model Adaptive
+  mentorId: varchar('mentor_id', { length: 36 }).references(() => users.id), 
   status: mysqlEnum('status', ENROLLMENT_STATUS_VALUES).notNull().default('active'),
   createdAt: timestamp('created_at').defaultNow(),
+});
+
+// ==========================================
+// FORGOT PASSWORD
+// ==========================================
+export const passwordResetTokens = mysqlTable('password_reset_tokens', {
+  id: varchar('id', { length: 36 }).primaryKey(),
+  userId: varchar('user_id', { length: 36 })
+    .references(() => users.id)
+    .notNull(),
+  otpHash: varchar('otp_hash', { length: 255 }).notNull(),
+  attempts: int('attempts').notNull().default(0),
+  expiresAt: timestamp('expires_at').notNull(),
+  usedAt: timestamp('used_at'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+// ==========================================
+// INVOICE
+// ==========================================
+export const invoices = mysqlTable('invoices', {
+  id: varchar('id', { length: 36 }).primaryKey(),
+  tenantId: varchar('tenant_id', { length: 36 })
+    .references(() => tenants.id)
+    .notNull(),
+  subscriptionId: varchar('subscription_id', { length: 36 }).references(() => subscriptions.id),
+  invoiceNumber: varchar('invoice_number', { length: 50 }).notNull().unique(),
+  amount: decimal('amount', { precision: 12, scale: 2 }).notNull(),
+  status: mysqlEnum('status', INVOICE_STATUS_VALUES).notNull().default('unpaid'),
+  issuedAt: timestamp('issued_at').defaultNow(),
+  dueDate: timestamp('due_date').notNull(),
+  paidAt: timestamp('paid_at'),
 });

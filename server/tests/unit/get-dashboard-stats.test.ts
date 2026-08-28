@@ -36,14 +36,11 @@ describe('Use Case Baru: GetDashboardStatsUseCase (Layar Dashboard SuperAdmin)',
       adminName: 'Dedi', adminEmail: 'admin@z.test', adminPassword: 'rahasia123',
     });
 
-    // t3 di-suspend
     await updateStatusUseCase.execute(t3.id, 'SUSPENDED');
 
-    // Plan & subscription: t1 pake plan bulanan aktif, t2 pake plan tahunan aktif
     seedPlan(store, { id: 'plan-basic', name: 'Basic', price: 300000, billingCycle: 'monthly' });
     seedPlan(store, { id: 'plan-enterprise', name: 'Enterprise', price: 12000000, billingCycle: 'yearly' });
     seedSubscription(store, { tenantId: t1.id, planId: 'plan-basic', status: 'active' });
-    // t2 subscription-nya masih trial - gak boleh kehitung sebagai MRR
     const t2 = [...store.tenants.values()].find((t) => t.slug === 'y-academy')!;
     seedSubscription(store, { tenantId: t2.id, planId: 'plan-enterprise', status: 'trial' });
   });
@@ -64,8 +61,6 @@ describe('Use Case Baru: GetDashboardStatsUseCase (Layar Dashboard SuperAdmin)',
   it('MRR cuma ngitung subscription yang statusnya active (bukan trial), plan yearly dinormalisasi per bulan', async () => {
     const stats = await statsUseCase.execute();
 
-    // Cuma t1 (plan Basic 300rb/bulan, status active) yang kehitung.
-    // t2 (Enterprise, status trial) TIDAK dihitung meskipun ada subscription.
     expect(stats.mrr).toBe(300000);
   });
 });

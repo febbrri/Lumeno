@@ -32,7 +32,6 @@ export const updateTenantStatusSchema = z.object({
   }),
 });
 
-// Layar Tenant Management - query buat tabel (pagination + search + filter)
 export const listTenantsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
@@ -40,7 +39,6 @@ export const listTenantsQuerySchema = z.object({
   status: z.enum(['ACTIVE', 'SUSPENDED']).optional(),
 });
 
-// Layar Tenant Management - aksi "Edit". Minimal 1 field harus dikirim.
 export const updateTenantSchema = z
   .object({
     name: z.string().min(3, 'Nama Tenant minimal 3 karakter').optional(),

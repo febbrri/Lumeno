@@ -146,6 +146,26 @@ export class TenantRepository {
     };
   }
 
+  // Dipake InvoiceRepository buat nentuin nominal invoice - ambil dari
+  // plan yang lagi aktif dilanggan tenant ini saat ini.
+  async findActiveSubscriptionWithPlan(
+    tenantId: string
+  ): Promise<{ subscriptionId: string; planPrice: number } | null> {
+    const database = assertDb();
+
+    const rows = await database
+      .select({ subscriptionId: subscriptions.id, planPrice: plans.price })
+      .from(subscriptions)
+      .innerJoin(plans, eq(plans.id, subscriptions.planId))
+      .where(and(eq(subscriptions.tenantId, tenantId), eq(subscriptions.status, 'active')))
+      .limit(1);
+
+    const row = rows[0];
+    if (!row) return null;
+
+    return { subscriptionId: row.subscriptionId, planPrice: Number(row.planPrice) };
+  }
+
   async createWithAdmin(
     tenantData: CreateTenantInput,
     adminData: CreateAdminUserInput
