@@ -1,14 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import { Building2, CheckCircle2, Clock, XCircle } from "lucide-react";
 import StatisticCard from "@/components/ui/StatisticCard";
 import { TenantTableSection } from "@/components/ui/TableSection"; // 👈 Import komponen tabel
+import AddTenantDrawer from "@/components/ui/AddTenantDrawer";
 
 interface MainContentProps {
   isDark: boolean;
 }
 
 export default function TenantPage({ isDark }: MainContentProps) {
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  const handleRefresh = () => {
+    setRefreshTrigger((prev) => prev + 1);
+  };
+
   return (
     <div className="">
       {/* Header Halaman */}
@@ -19,38 +28,49 @@ export default function TenantPage({ isDark }: MainContentProps) {
 
       {/* 4 Kartu Statistik (Sesuai Referensi Gambar) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-        <StatisticCard 
+        <StatisticCard
           title="TOTAL TENANT"
           value="1,248"
           icon={<Building2 className="w-5 h-5 text-[#0058BD]" />}
           iconBgColor="bg-blue-50"
           iconTextColor="text-[#131b2e]"
         />
-        <StatisticCard 
+        <StatisticCard
           title="TENANT AKTIF"
           value="1,102"
           icon={<CheckCircle2 className="w-5 h-5 text-emerald-600" />}
           iconBgColor="bg-emerald-50"
           iconTextColor="text-[#131b2e]"
         />
-        <StatisticCard 
+        <StatisticCard
           title="TENANT MASA PERCOBAAN"
           value="98"
           icon={<Clock className="w-5 h-5 text-amber-600" />}
           iconBgColor="bg-amber-50"
           iconTextColor="text-[#131b2e]"
         />
-        <StatisticCard 
+        <StatisticCard
           title="TENANT BERAKHIR"
           value="48"
           icon={<XCircle className="w-5 h-5 text-red-500" />}
           iconBgColor="bg-red-50"
           iconTextColor="text-[#131b2e]"
         />
+
+
       </div>
 
       {/* Tabel & Search Bar Terpisah */}
-      <TenantTableSection />
+      <TenantTableSection
+        onAddTenant={() => setIsDrawerOpen(true)}
+        refreshTrigger={refreshTrigger}
+      />
+
+      <AddTenantDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        onSuccess={handleRefresh}
+      />
     </div>
   );
 }
