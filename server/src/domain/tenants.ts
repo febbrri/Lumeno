@@ -51,10 +51,6 @@ export interface ListTenantsParams {
   status?: TenantStatus | undefined;
 }
 
-// Dipakai Use Case UpdateTenant - buat aksi "Edit" di Layar Tenant Management.
-// Sengaja gak termasuk slug/status: slug itu identifier stabil (ganti slug
-// beresiko ngerusak link yang udah dibagi), status punya use case sendiri
-// (UpdateTenantStatus) biar audit trail-nya jelas kenapa tenant di-suspend.
 export interface UpdateTenantInput {
   name?: string | undefined;
   logoUrl?: string | null | undefined;

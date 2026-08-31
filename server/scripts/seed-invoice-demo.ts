@@ -59,8 +59,9 @@ async function main() {
   console.log('- Plan    : Demo Plan, Rp 150.000/bulan, status subscription: active');
   console.log('\ntenantId (pake ini buat POST /api/invoices):');
   console.log(tenantId);
-
-  process.exit(0);
+  console.log('');
+  
+  process.stdout.write('', () => process.exit(0));
 }
 
 main().catch((err) => {

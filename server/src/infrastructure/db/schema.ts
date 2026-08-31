@@ -48,16 +48,16 @@ export const users = mysqlTable('users', {
 // ==========================================
 export const plans = mysqlTable('plans', {
   id: varchar('id', { length: 36 }).primaryKey(),
-  name: varchar('name', { length: 255 }).notNull(), // Basic, Pro, Enterprise
+  name: varchar('name', { length: 255 }).notNull(), 
   price: decimal('price', { precision: 10, scale: 2 }).notNull(),
-  billingCycle: varchar('billing_cycle', { length: 50 }).notNull(), // monthly | yearly
+  billingCycle: varchar('billing_cycle', { length: 50 }).notNull(), 
   description: text('description'),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
 export const features = mysqlTable('features', {
   id: varchar('id', { length: 36 }).primaryKey(),
-  code: varchar('code', { length: 255 }).notNull().unique(), // MAX_STUDENTS, CUSTOM_DOMAIN
+  code: varchar('code', { length: 255 }).notNull().unique(), 
   name: varchar('name', { length: 255 }).notNull(),
   description: text('description'),
 });

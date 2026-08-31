@@ -16,13 +16,17 @@ jspm_packages/
 .env.test.local
 .env.production.local
 
+# File upload lokal (Multer)
+server/uploads/*
+!server/uploads/logos/.gitkeep
+
 # Strapi build and cache entries
 .tmp/
 .cache/
 build/
 dist/
 
-# Next.js build output (untuk folder frontend Anda)
+# Next.js build output 
 .next/
 out/
 

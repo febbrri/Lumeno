@@ -3,6 +3,8 @@ import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import multer from 'multer';
+import path from 'path';
 import 'dotenv/config';
 import '@/src/presentation/middleware/authMiddleware';
 
@@ -10,6 +12,7 @@ import tenantRoutes from '@/presentation/routes/tenantRoutes';
 import authRoutes from '@/presentation/routes/authRoutes';
 import dashboardRoutes from '@/presentation/routes/dashboardRoutes';
 import invoiceRoutes from '@/presentation/routes/invoiceRoutes';
+import uploadRoutes from '@/presentation/routes/uploadRoutes';
 import { requireAuth } from '@/presentation/middleware/authMiddleware';
 
 const app = express();
@@ -20,10 +23,20 @@ app.use(cors());
 app.use(express.json());
 app.use(morgan('dev'));
 
+app.use(
+  '/uploads',
+  (req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    next();
+  },
+  express.static(path.join(process.cwd(), 'uploads'))
+);
+
 app.use('/api/tenants', tenantRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/invoices', invoiceRoutes);
+app.use('/api/uploads', uploadRoutes);
 
 app.get('/api/profile', requireAuth, (req: Request, res: Response) => {
   res.status(200).json({
@@ -49,6 +62,17 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
         field: issue.path[0],
         message: issue.message
       }))
+    });
+  }
+
+  if (err instanceof multer.MulterError) {
+    const messageByCode: Record<string, string> = {
+      LIMIT_FILE_SIZE: 'Ukuran file maksimal 2MB',
+      LIMIT_UNEXPECTED_FILE: 'Tipe file tidak didukung - cuma boleh PNG, JPEG, atau WEBP',
+    };
+    return res.status(400).json({
+      success: false,
+      message: messageByCode[err.code] ?? 'Gagal upload file',
     });
   }
 
