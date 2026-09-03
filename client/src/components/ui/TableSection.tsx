@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Search, SlidersHorizontal, ArrowUpDown, Plus, MoreVertical, ChevronLeft, ChevronRight } from "lucide-react";
+import { fetchApi } from "@/lib/api";
 
 interface Tenant {
   no: number;
@@ -13,15 +14,51 @@ interface Tenant {
   plan: string;
 }
 
+interface TenantTableSectionProps {
+  onAddTenant: () => void;
+  refreshTrigger?: number;
+}
+
 const dummyTenants: Tenant[] = [
   { no: 1, initial: "AN", id: "TN-2023-001", name: "Akademi Nusantara", owner: "Budi Santoso", status: "Aktif", plan: "Premium" },
   { no: 2, initial: "GT", id: "TN-2023-089", name: "Global Tech Institute", owner: "Siti Aminah", status: "Masa Percobaan", plan: "Basic" },
 ];
 
-export function TenantTableSection() {
+export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableSectionProps) {
   const [search, setSearch] = useState("");
+  const [tenants, setTenants] = useState<Tenant[]>(dummyTenants);
+  const [totalCount, setTotalCount] = useState<number>(1248);
 
-  const filteredTenants = dummyTenants.filter((t) =>
+  const fetchTenants = async () => {
+    try {
+      const response = await fetchApi('/tenants');
+      if (response?.success && response.data?.items) {
+        if (response.data.items.length > 0) {
+          const mapped: Tenant[] = response.data.items.map((item: any, idx: number) => ({
+            no: idx + 1,
+            initial: item.name ? item.name.substring(0, 2).toUpperCase() : 'TN',
+            id: item.id?.substring(0, 11) || `TN-${idx + 1}`,
+            name: item.name,
+            owner: item.slug || 'Admin',
+            status: item.status === 'ACTIVE' ? 'Aktif' : 'Berakhir',
+            plan: item.planName || 'Basic',
+          }));
+          setTenants(mapped);
+          if (response.data.pagination?.totalItems) {
+            setTotalCount(response.data.pagination.totalItems);
+          }
+        }
+      }
+    } catch {
+      // Fallback ke dummy data jika belum terotentikasi / mode offline
+    }
+  };
+
+  useEffect(() => {
+    fetchTenants();
+  }, [refreshTrigger]);
+
+  const filteredTenants = tenants.filter((t) =>
     t.name.toLowerCase().includes(search.toLowerCase()) || t.id.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -49,7 +86,9 @@ export function TenantTableSection() {
             <ArrowUpDown className="w-4 h-4 text-slate-500" />
             <span>Urutkan</span>
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium transition shadow-xs cursor-pointer">
+          <button
+            onClick={onAddTenant}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium transition shadow-xs cursor-pointer">
             <Plus className="w-4 h-4" />
             <span>Tambah Tenant</span>
           </button>
@@ -85,11 +124,10 @@ export function TenantTableSection() {
                 <td className="py-4 px-6 text-slate-600">{tenant.owner}</td>
                 <td className="py-4 px-6">
                   <span
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
-                      tenant.status === "Aktif"
-                        ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
-                        : "bg-amber-100/70 text-amber-800 border border-amber-200"
-                    }`}
+                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${tenant.status === "Aktif"
+                      ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
+                      : "bg-amber-100/70 text-amber-800 border border-amber-200"
+                      }`}
                   >
                     {tenant.status}
                   </span>
@@ -108,7 +146,7 @@ export function TenantTableSection() {
 
       {/* Pagination Footer */}
       <div className="p-4 px-6 flex items-center justify-between border-t border-slate-100 text-xs text-slate-500">
-        <p>Menampilkan 1-10 dari 1,248 tenant</p>
+        <p>Menampilkan 1-{filteredTenants.length} dari {totalCount} tenant</p>
         <div className="flex items-center gap-1.5">
           <button className="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 cursor-pointer">
             <ChevronLeft className="w-3.5 h-3.5" />
