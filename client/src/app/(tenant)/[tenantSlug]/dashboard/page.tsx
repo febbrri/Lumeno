@@ -1,27 +1,40 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { useAuthStore } from '@/features/auth/store/useAuthStore'; // 👈 Path import udah bener di sini
-import { useRouter } from 'next/navigation';
+import { useAuthStore } from '@/features/auth/store/useAuthStore'; 
+import { useRouter, useParams } from 'next/navigation';
 import Cookies from 'js-cookie';
 
 export default function TenantDashboardPage() {
   const router = useRouter();
+  const params = useParams<{ tenantSlug: string }>();
   const [isMounted, setIsMounted] = useState(false);
 
-  // Ambil data user & fungsi logout dari brankas global Zustand
+  
   const { user, logout } = useAuthStore();
 
-  // Fix Hydration Error Next.js
+  
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
+  
+  
+  
+  useEffect(() => {
+    if (!isMounted || !user) return;
+    if (user.role === 'super_admin') return;
+
+    if (!user.tenantSlug || user.tenantSlug !== params.tenantSlug) {
+      router.replace(user.tenantSlug ? `/${user.tenantSlug}/dashboard` : '/login');
+    }
+  }, [isMounted, user, params.tenantSlug, router]);
+
   const handleLogout = () => {
-    logout(); // Bersihin brankas Zustand
-    Cookies.remove('token'); // Hapus token satpam
-    Cookies.remove('user'); // Hapus cadangan cookie user
-    router.push('/login'); // Lempar balik ke login
+    logout(); 
+    Cookies.remove('token'); 
+    Cookies.remove('user'); 
+    router.push('/login'); 
   };
 
   if (!isMounted) return null;

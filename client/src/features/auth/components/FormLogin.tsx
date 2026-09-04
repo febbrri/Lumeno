@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Cookies from 'js-cookie';
 import { loginSchema } from '@/lib/schemas/auth';
 import { fetchApi } from '@/lib/api';
-import { useAuthStore } from '@/features/auth/store/useAuthStore'; // 👈 1. Import Zustand store lu
+import { useAuthStore } from '@/features/auth/store/useAuthStore'; 
 
 export default function LoginForm({
   onLoginSuccess,
@@ -17,7 +17,7 @@ export default function LoginForm({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // 👈 2. Ambil fungsi 'setUser' dari Zustand
+  
   const setUser = useAuthStore((state) => state.setUser);
 
   const bgLogin = "/images/bg-login.png";
@@ -42,14 +42,14 @@ export default function LoginForm({
       });
 
       if (response.success && response.data?.token) {
-        // Simpan token di cookies (buat Satpam Middleware)
+        
         Cookies.set('token', response.data.token, { expires: 7 });
 
         if (response.data.user) {
-          // (Opsional kalau masih mau pakai cookie user)
+          
           Cookies.set('user', JSON.stringify(response.data.user), { expires: 7 });
 
-          // 🔥 3. SIHIR ZUSTAND: Masukin data user ke brankas global & localStorage!
+          
           setUser(response.data.user);
         }
 
@@ -66,7 +66,7 @@ export default function LoginForm({
 
   return (
     <div className="min-h-screen w-full bg-[#f4f5f8] flex flex-col lg:flex-row relative font-sans selection:bg-blue-100 selection:text-blue-900 overflow-hidden">
-      {/* Background Image Container spanning full screen */}
+      {}
       <div className="absolute inset-0 pointer-events-none z-0">
         <Image
           src={bgLogin}
@@ -79,7 +79,7 @@ export default function LoginForm({
         <div className="absolute inset-0 bg-linear-to-tr from-blue-500/20 to-amber-500/10 pointer-events-none" />
       </div>
 
-      {/* Left Panel */}
+      {}
       <div className="relative w-full lg:w-8/12 min-h-145 lg:min-h-screen p-8 sm:p-12 lg:p-16 flex flex-col justify-between overflow-hidden bg-transparent z-10">
         <div className={`relative z-10 flex items-center space-x-2 `}>
           <Image
@@ -104,7 +104,7 @@ export default function LoginForm({
         </div>
       </div>
 
-      {/* Right Panel */}
+      {}
       <div className="w-full lg:w-4/12 bg-white/90 backdrop-blur-md flex flex-col justify-center px-6 sm:px-12 lg:px-16 py-12 sm:py-16 lg:rounded-l-[40px] shadow-2xl relative z-20">
         <div className="w-full max-w-md mx-auto">
 
@@ -198,3 +198,4 @@ export default function LoginForm({
     </div>
   );
 }
+

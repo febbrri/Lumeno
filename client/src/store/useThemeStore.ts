@@ -10,12 +10,12 @@ interface ThemeState {
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
-      isDark: false, // Default light mode
+      isDark: false, 
 
       toggleDark: () =>
         set((state) => {
           const newIsDark = !state.isDark;
-          // Langsung aplikasikan class 'dark' ke root HTML supaya Tailwind bisa bereaksi
+          
           if (typeof document !== "undefined") {
             if (newIsDark) {
               document.documentElement.classList.add("dark");
@@ -39,7 +39,8 @@ export const useThemeStore = create<ThemeState>()(
         }),
     }),
     {
-      name: "lumeno-theme-storage", // Disimpan di localStorage agar mode gak kereset saat refresh
+      name: "lumeno-theme-storage", 
     }
   )
 );
+

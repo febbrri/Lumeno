@@ -1,6 +1,18 @@
 import Cookies from 'js-cookie';
+import { useAuthStore } from '@/features/auth/store/useAuthStore';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http:
+
+
+function clearSessionAndRedirectToLogin() {
+  Cookies.remove('token');
+  Cookies.remove('user');
+  useAuthStore.getState().logout();
+
+  if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+    window.location.href = '/login';
+  }
+}
 
 export const fetchApi = async (endpoint: string, options: RequestInit = {}) => {
   const token = Cookies.get('token');
@@ -22,6 +34,12 @@ export const fetchApi = async (endpoint: string, options: RequestInit = {}) => {
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
+    
+    
+    if (response.status === 401 && token) {
+      clearSessionAndRedirectToLogin();
+    }
+
     if (data?.message) {
       throw new Error(data.message);
     } else {
@@ -31,3 +49,4 @@ export const fetchApi = async (endpoint: string, options: RequestInit = {}) => {
 
   return data;
 };
+

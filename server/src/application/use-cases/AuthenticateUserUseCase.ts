@@ -17,6 +17,7 @@ export interface AuthenticateUserResult {
     email: string;
     role: string;
     tenantId: string | null;
+    tenantSlug: string | null;
   };
 }
 
@@ -37,11 +38,13 @@ export class AuthenticateUserUseCase {
       throw new AppError('Email atau password salah', 401);
     }
 
+    let tenantSlug: string | null = null;
     if (user.tenantId) {
       const tenant = await this.tenantRepository.findById(user.tenantId);
       if (tenant && tenant.status === 'SUSPENDED') {
         throw new AppError('Akses ditolak: lembaga Anda sedang dinonaktifkan (SUSPENDED)', 403);
       }
+      tenantSlug = tenant?.slug ?? null;
     }
 
     const token = signAuthToken({
@@ -49,6 +52,7 @@ export class AuthenticateUserUseCase {
       name: user.name,
       email: user.email,
       tenantId: user.tenantId,
+      tenantSlug,
       role: user.role,
     });
 
@@ -60,6 +64,7 @@ export class AuthenticateUserUseCase {
         email: user.email,
         role: user.role,
         tenantId: user.tenantId,
+        tenantSlug,
       },
     };
   }

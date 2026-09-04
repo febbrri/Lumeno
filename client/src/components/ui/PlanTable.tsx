@@ -26,7 +26,7 @@ export default function PlanTable({ selectedPlan, onSelectPlan }: PlanTableProps
           </thead>
 
           <tbody className="divide-y divide-slate-200 text-sm">
-            {/* Basic Plan */}
+            {}
             <tr
               onClick={() => onSelectPlan("basic")}
               className={`cursor-pointer transition-colors ${
@@ -62,7 +62,7 @@ export default function PlanTable({ selectedPlan, onSelectPlan }: PlanTableProps
               </td>
             </tr>
 
-            {/* Pro Plan */}
+            {}
             <tr
               onClick={() => onSelectPlan("pro")}
               className={`cursor-pointer transition-colors ${
@@ -98,7 +98,7 @@ export default function PlanTable({ selectedPlan, onSelectPlan }: PlanTableProps
               </td>
             </tr>
 
-            {/* Enterprise Plan */}
+            {}
             <tr
               onClick={() => onSelectPlan("enterprise")}
               className={`cursor-pointer transition-colors ${

@@ -17,7 +17,7 @@ import {
 
 const logo = "/images/logo.png";
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+
 interface NavChild {
   label: string;
   href: string;
@@ -31,7 +31,7 @@ interface NavItem {
   children?: NavChild[];
 }
 
-// ── Nav Config ────────────────────────────────────────────────────────────────
+
 const NAV_ITEMS: NavItem[] = [
   {
     label: "Dashboard",
@@ -48,7 +48,7 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-// ── Props ─────────────────────────────────────────────────────────────────────
+
 interface SidebarProps {
   collapsed: boolean;
   onToggle: () => void;
@@ -65,7 +65,7 @@ export default function Sidebar({ collapsed, onToggle, isDark }: SidebarProps) {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
-  // ── Theme tokens ─────────────────────────────────────────────────────────────
+  
   const bg = isDark ? "#0d1117" : "#ffffff";
   const border = isDark ? "#1e2734" : "#e8ecf0";
   const textPrimary = isDark ? "#e2e8f0" : "#131b2e";
@@ -92,7 +92,7 @@ export default function Sidebar({ collapsed, onToggle, isDark }: SidebarProps) {
         zIndex: 40,
       }}
     >
-      {/* ── Logo area (klik untuk toggle sidebar) ── */}
+      {}
       <button
         onClick={onToggle}
         title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -129,11 +129,11 @@ export default function Sidebar({ collapsed, onToggle, isDark }: SidebarProps) {
         )}
       </button>
 
-      {/* ── Nav items ── */}
+      {}
       <nav style={{ flex: 1, padding: collapsed ? "12px 8px" : "12px 12px", overflowY: "auto" }}>
         {NAV_ITEMS.map((item) => {
           if (item.href) {
-            // Single item
+            
             const active = isActive(item.href);
             return (
               <Link
@@ -168,7 +168,7 @@ export default function Sidebar({ collapsed, onToggle, isDark }: SidebarProps) {
             );
           }
 
-          // Group with children
+          
           const open = openGroups[item.label] ?? true;
           return (
             <div key={item.label} style={{ marginBottom: 4 }}>
@@ -206,7 +206,7 @@ export default function Sidebar({ collapsed, onToggle, isDark }: SidebarProps) {
                 )}
               </button>
 
-              {/* Children */}
+              {}
               {!collapsed && open && (
                 <div style={{ paddingLeft: 12, marginTop: 2 }}>
                   {item.children?.map((child) => {
@@ -244,7 +244,7 @@ export default function Sidebar({ collapsed, onToggle, isDark }: SidebarProps) {
                 </div>
               )}
 
-              {/* Collapsed: show children icons only */}
+              {}
               {collapsed && (
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
                   {item.children?.map((child) => {
@@ -284,7 +284,7 @@ export default function Sidebar({ collapsed, onToggle, isDark }: SidebarProps) {
         })}
       </nav>
 
-      {/* ── Settings footer ── */}
+      {}
       <div style={{ padding: collapsed ? "12px 8px" : "12px 12px", borderTop: `1px solid ${border}` }}>
         <Link
           href="/superadmin/dashboard/settings"
@@ -315,7 +315,7 @@ export default function Sidebar({ collapsed, onToggle, isDark }: SidebarProps) {
           {!collapsed && <span>Settings</span>}
         </Link>
 
-        {/* Expand button when collapsed */}
+        {}
         {collapsed && (
           <button
             onClick={onToggle}
@@ -340,3 +340,4 @@ export default function Sidebar({ collapsed, onToggle, isDark }: SidebarProps) {
     </aside>
   );
 }
+

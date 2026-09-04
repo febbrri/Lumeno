@@ -50,7 +50,7 @@ export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableS
         }
       }
     } catch {
-      // Fallback ke dummy data jika belum terotentikasi / mode offline
+      
     }
   };
 
@@ -64,7 +64,7 @@ export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableS
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden mt-6">
-      {/* Toolbar: Search & Action Buttons */}
+      {}
       <div className="p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-100">
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
@@ -95,7 +95,7 @@ export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableS
         </div>
       </div>
 
-      {/* Table Section */}
+      {}
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
@@ -144,7 +144,7 @@ export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableS
         </table>
       </div>
 
-      {/* Pagination Footer */}
+      {}
       <div className="p-4 px-6 flex items-center justify-between border-t border-slate-100 text-xs text-slate-500">
         <p>Menampilkan 1-{filteredTenants.length} dari {totalCount} tenant</p>
         <div className="flex items-center gap-1.5">

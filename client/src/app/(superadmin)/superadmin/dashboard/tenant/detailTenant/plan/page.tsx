@@ -13,11 +13,11 @@ export default function PlanAndSubscriptionPage() {
 
   return (
     <div className="flex w-full flex-col">
-      {/* SubMenu Navigation */}
+      {}
       <SubMenu />
 
       <div className="space-y-6">
-        {/* Section Header */}
+        {}
         <div>
           <h2 className="text-xl font-bold text-slate-900">
             Plan & Subscription
@@ -27,18 +27,18 @@ export default function PlanAndSubscriptionPage() {
           </p>
         </div>
 
-        {/* Plan Table */}
+        {}
         <PlanTable
           selectedPlan={selectedPlan}
           onSelectPlan={setSelectedPlan}
         />
 
-        {/* Selected Plan Details */}
+        {}
         <div className="mt-8">
           <PlanSelected selectedPlan={selectedPlan} />
         </div>
 
-        {/* Footer Navigation */}
+        {}
         <div className="mt-8 border-t border-slate-200 pt-5">
           <div className="flex items-center justify-between">
             <Link
@@ -61,3 +61,5 @@ export default function PlanAndSubscriptionPage() {
     </div>
   );
 }
+
+

@@ -17,7 +17,7 @@ export default function SuperadminDashboardLayout({
     setIsMounted(true);
   }, []);
 
-  // Cegah hydration mismatch
+  
   if (!isMounted) {
     return (
       <div
@@ -47,19 +47,19 @@ export default function SuperadminDashboardLayout({
         transition: "background 0.25s",
       }}
     >
-      {/* ── Sidebar (kiri) ── */}
+      {}
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed((v) => !v)}
         isDark={isDark}
       />
 
-      {/* ── Area kanan: TopBar + konten ── */}
+      {}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-        {/* ── Top Bar ── */}
+        {}
         <TopBar isDark={isDark} onToggleDark={() => setIsDark((v) => !v)} />
 
-        {/* ── Main content ── */}
+        {}
         <main style={{ flex: 1, padding: "28px 32px", overflowY: "auto" }}>
           {children}
         </main>

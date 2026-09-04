@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { Bell, Sun, Moon, LogOut } from "lucide-react";
 
-// ── Page title mapping ─────────────────────────────────────────────────────────
+
 const PAGE_TITLES: Record<string, string> = {
   "/superadmin/dashboard": "Dashboard",
   "/superadmin/dashboard/tenant": "Tenant",
@@ -15,7 +15,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/superadmin/dashboard/settings": "Settings",
 };
 
-// ── Props ─────────────────────────────────────────────────────────────────────
+
 interface TopBarProps {
   isDark: boolean;
   onToggleDark: () => void;
@@ -35,7 +35,7 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
     router.push("/login");
   };
 
-  // ── Theme tokens ──────────────────────────────────────────────────────────
+  
   const bg = isDark ? "#0d1117" : "#ffffff";
   const border = isDark ? "#1e2734" : "#e8ecf0";
   const textPrimary = isDark ? "#e2e8f0" : "#131b2e";
@@ -60,7 +60,7 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
         gap: 16,
       }}
     >
-      {/* ── Left: Page title ── */}
+      {}
       <h1
         style={{
           fontSize: 18,
@@ -73,9 +73,9 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
         {pageTitle}
       </h1>
 
-      {/* ── Right: actions ── */}
+      {}
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        {/* Notification bell */}
+        {}
         <button
           style={{
             position: "relative",
@@ -96,7 +96,7 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
           title="Notifications"
         >
           <Bell size={18} />
-          {/* Red dot */}
+          {}
           <span
             style={{
               position: "absolute",
@@ -111,7 +111,7 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
           />
         </button>
 
-        {/* Dark / Light toggle */}
+        {}
         <button
           onClick={onToggleDark}
           title={isDark ? "Switch to Light" : "Switch to Dark"}
@@ -135,12 +135,12 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
           <Moon size={14} />
         </button>
 
-        {/* Divider */}
+        {}
         <div style={{ width: 1, height: 32, background: border }} />
 
-        {/* User info */}
+        {}
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {/* Avatar */}
+          {}
           <div
             style={{
               width: 38,
@@ -160,7 +160,7 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
             {user?.name ? user.name.charAt(0).toUpperCase() : "A"}
           </div>
 
-          {/* Name + role */}
+          {}
           <div style={{ lineHeight: 1.3 }}>
             <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: textPrimary }}>
               {user?.name ?? "Admin"}
@@ -169,7 +169,7 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
           </div>
         </div>
 
-        {/* Logout button */}
+        {}
         <button
           onClick={handleLogout}
           title="Logout"
@@ -201,3 +201,4 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
     </header>
   );
 }
+

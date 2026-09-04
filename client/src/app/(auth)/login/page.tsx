@@ -16,15 +16,16 @@ export default function LoginPage() {
         if (user.role === 'super_admin') {
           router.push("/superadmin/dashboard");
           return;
-        } else {
-          router.push("/dashboard");
+        }
+        if (user.tenantSlug) {
+          router.push(`/${user.tenantSlug}/dashboard`);
           return;
         }
       } catch (e) {
         console.error(e);
       }
     }
-    router.push("/dashboard");
+    router.push("/login");
   };
 
   return (
@@ -33,3 +34,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+

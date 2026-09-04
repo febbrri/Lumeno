@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Building2, CheckCircle2, Clock, XCircle } from "lucide-react";
 import StatisticCard from "@/components/ui/StatisticCard";
-import { TenantTableSection } from "@/components/ui/TableSection"; // 👈 Import komponen tabel
+import { TenantTableSection } from "@/components/ui/TableSection"; 
 import AddTenantDrawer from "@/components/ui/AddTenantDrawer";
 
 interface MainContentProps {
@@ -20,13 +20,13 @@ export default function TenantPage({ isDark }: MainContentProps) {
 
   return (
     <div className="">
-      {/* Header Halaman */}
+      {}
       <div className="mb-8">
         <h1 className="text-3xl font-extrabold text-[#131b2e] tracking-tight mb-2">Kelola Tenant</h1>
         <p className="text-slate-500 text-sm sm:text-base">Kelola seluruh tenant yang terdaftar pada platform Lumeno.</p>
       </div>
 
-      {/* 4 Kartu Statistik (Sesuai Referensi Gambar) */}
+      {}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         <StatisticCard
           title="TOTAL TENANT"
@@ -60,7 +60,7 @@ export default function TenantPage({ isDark }: MainContentProps) {
 
       </div>
 
-      {/* Tabel & Search Bar Terpisah */}
+      {}
       <TenantTableSection
         onAddTenant={() => setIsDrawerOpen(true)}
         refreshTrigger={refreshTrigger}

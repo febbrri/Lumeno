@@ -8,6 +8,7 @@ interface JwtPayload {
   name?: string;
   email?: string;
   tenantId?: string | null;
+  tenantSlug?: string | null;
   role?: string;
 }
 
@@ -19,7 +20,20 @@ declare global {
   }
 }
 
-const JWT_SECRET = process.env.JWT_SECRET || 'lumeno-local-secret';
+// JWT_SECRET WAJIB di-set lewat environment variable, tanpa fallback default.
+// Kalau ada fallback hardcoded di sini, siapapun yang baca source code ini bisa
+// bikin token palsu ngaku jadi tenant/role manapun (termasuk super_admin) dan
+// membobol semua proteksi tenant isolation yang ada — makanya server sengaja
+// gak boleh nyala kalau secret ini belum diset dengan benar.
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  throw new Error(
+    'JWT_SECRET belum di-set atau terlalu pendek (minimal 32 karakter). ' +
+    'Set environment variable JWT_SECRET dengan random string yang kuat sebelum menjalankan server, ' +
+    'misalnya lewat `openssl rand -hex 32`. Lihat server/.env.example.'
+  );
+}
 
 const normalizeRole = (role?: string): UserRole => {
   if (role === 'super_admin' || role === 'tenant_admin' || role === 'teacher' || role === 'student') {
@@ -37,6 +51,7 @@ export const signAuthToken = (user: AuthUser) => {
       name: user.name,
       email: user.email,
       tenantId: user.tenantId,
+      tenantSlug: user.tenantSlug,
       role: user.role,
     },
     JWT_SECRET,
@@ -72,6 +87,7 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction) => 
       name: decoded.name ?? '',
       email: decoded.email,
       tenantId: decoded.tenantId ?? null,
+      tenantSlug: decoded.tenantSlug ?? null,
       role: normalizeRole(decoded.role)
     };
 

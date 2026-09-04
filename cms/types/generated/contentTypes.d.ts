@@ -1051,3 +1051,4 @@ declare module '@strapi/strapi' {
     }
   }
 }
+

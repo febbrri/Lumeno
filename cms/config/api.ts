@@ -13,3 +13,4 @@ const config: Core.Config.Api = {
 };
 
 export default config;
+

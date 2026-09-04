@@ -6,7 +6,7 @@ import SubMenu from "@/components/layouts/superadmin/SubMenu";
 import Card from "@/components/ui/Card";
 import { Copy, Check, CloudUpload, FileText, CheckCircle2, X } from "lucide-react";
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 5 * 1024 * 1024; 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "application/pdf", "image/jpg"];
 
 export default function PembayaranPage() {
@@ -89,15 +89,15 @@ export default function PembayaranPage() {
 
   return (
     <div className="flex w-full flex-col">
-      {/* SubMenu Navigation */}
+      {}
       <SubMenu />
 
       <div className="space-y-8">
-        {/* Desktop 2-Column Layout */}
+        {}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Kolom Kiri: Informasi Rekening & Instruksi Pembayaran */}
+          {}
           <div className="lg:col-span-7 flex flex-col gap-6">
-            {/* Card 1: Informasi Rekening Pembayaran */}
+            {}
             <Card title="Informasi Rekening Pembayaran">
               <div className="space-y-4 text-sm">
                 <div className="flex items-center justify-between">
@@ -133,7 +133,7 @@ export default function PembayaranPage() {
               </div>
             </Card>
 
-            {/* Card 2: Instruksi Pembayaran */}
+            {}
             <Card title="Instruksi Pembayaran">
               <div className="space-y-3 text-sm text-slate-600 leading-relaxed">
                 <p>1. Lakukan transfer manual ke rekening yang tertera di atas.</p>
@@ -146,7 +146,7 @@ export default function PembayaranPage() {
             </Card>
           </div>
 
-          {/* Kolom Kanan: Ringkasan Pembayaran */}
+          {}
           <div className="lg:col-span-5">
             <Card title="Ringkasan Pembayaran">
               <div className="space-y-4 text-sm">
@@ -182,7 +182,7 @@ export default function PembayaranPage() {
           </div>
         </div>
 
-        {/* Section: Bukti Pembayaran */}
+        {}
         <div>
           <h3 className="text-lg font-bold text-slate-900 mb-3">Bukti Pembayaran</h3>
           <div
@@ -262,7 +262,7 @@ export default function PembayaranPage() {
           </div>
         </div>
 
-        {/* Section: Riwayat Pembayaran */}
+        {}
         <div>
           <h3 className="text-lg font-bold text-slate-900 mb-3">Riwayat Pembayaran</h3>
           <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
@@ -303,7 +303,7 @@ export default function PembayaranPage() {
           </div>
         </div>
 
-        {/* Footer Pembayaran */}
+        {}
         <div className="mt-8 border-t border-slate-200 pt-6 flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/superadmin/dashboard/tenant/detailTenant/plan"
@@ -328,3 +328,5 @@ export default function PembayaranPage() {
     </div>
   );
 }
+
+

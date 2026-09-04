@@ -9,10 +9,10 @@ import Card from "@/components/ui/Card";
 export default function DetailTenantPage() {
   return (
     <div className="flex w-full flex-col">
-      {/* SubMenu Navigation */}
+      {}
       <SubMenu />
 
-      {/* Main Content: Informasi Tenant */}
+      {}
       <div className="space-y-6">
         <Card title="Informasi Tenant">
           <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-8 text-slate-900">
@@ -74,7 +74,7 @@ export default function DetailTenantPage() {
           </div>
         </Card>
 
-        {/* Footer Navigation */}
+        {}
         <div className="mt-8 border-t border-slate-200 pt-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -104,3 +104,5 @@ export default function DetailTenantPage() {
     </div>
   );
 }
+
+

@@ -8,6 +8,7 @@ export interface AuthUser {
   email: string;
   role: UserRole;
   tenantId: string | null;
+  tenantSlug: string | null;
 }
 
 export function getUser(): AuthUser | null {
@@ -25,3 +26,4 @@ export function logout(redirectTo = '/login') {
   Cookies.remove('user');
   window.location.href = redirectTo;
 }
+

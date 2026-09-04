@@ -10,12 +10,12 @@ import TableActivity from '@/components/ui/TableActivity';
 
 export default function SuperadminDashboardPage() {
   const router = useRouter();
-  const [isMounted, setIsMounted] = useState(false); // 👈 1. State buat ngecek mount
+  const [isMounted, setIsMounted] = useState(false); 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const { user, logout } = useAuthStore();
 
-  // 👈 2. Pastikan komponen cuma render data setelah di client (browser)
+  
   useEffect(() => {
     setIsMounted(true);
   }, []);
@@ -26,7 +26,7 @@ export default function SuperadminDashboardPage() {
     router.push('/login');
   };
 
-  // 👈 3. Selama belum mounted di browser, jangan render apa-apa / kasih loading skeleton
+  
   if (!isMounted) {
     return <div className="p-8 text-slate-500">Memuat halaman...</div>;
   }
@@ -35,11 +35,11 @@ export default function SuperadminDashboardPage() {
     <div className="flex min-h-screen">
       <main className="flex-1 flex flex-col">
 
-        {/* header */}
+        {}
         <h1 className="text-4xl font-bold text-slate-800 mb-1">Super Admin Dashboard</h1>
         <p className="text-slate-500 text-smS">Pantau performa dan aktivitas platform Lumeno secara keseluruhan.</p>
 
-        {/* card statistic */}
+        {}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
           <div className="mt-6">
             <StatisticCard
@@ -72,7 +72,7 @@ export default function SuperadminDashboardPage() {
           </div>
         </div>
 
-        {/* activity table */}
+        {}
         <div className="mt-6">
           <TableActivity
             title="Tenant Baru Dibuat"

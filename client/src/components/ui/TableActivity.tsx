@@ -3,7 +3,7 @@
 import React from "react";
 import { Plus, RefreshCw, AlertCircle, LucideIcon } from "lucide-react";
 
-// 1. Definisi Tipe Data untuk Setiap Item Aktivitas
+
 export type ActivityCategory = "create" | "update" | "suspend";
 
 export interface ActivityItem {
@@ -14,7 +14,7 @@ export interface ActivityItem {
   category: ActivityCategory;
 }
 
-// 2. Definisi Props untuk Komponen Utama
+
 interface TableActivityProps {
   title?: string;
   buttonText?: string;
@@ -22,7 +22,7 @@ interface TableActivityProps {
   activities?: ActivityItem[];
 }
 
-// 3. Konfigurasi Visual Berdasarkan Kategori
+
 const CATEGORY_CONFIG: Record<
   ActivityCategory,
   { icon: LucideIcon; bgColor: string; textColor: string }
@@ -44,7 +44,7 @@ const CATEGORY_CONFIG: Record<
   },
 };
 
-// 4. Data Dummy bawaan jika props activities tidak diberikan
+
 const DEFAULT_ACTIVITIES: ActivityItem[] = [
   {
     id: 1,
@@ -77,7 +77,7 @@ export default function TableActivity({
 }: TableActivityProps) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden mt-6">
-      {/* Header */}
+      {}
       <div className="px-6 py-4 flex flex-row justify-between items-center border-b border-slate-100">
         <h2 className="text-lg font-bold text-slate-800">{title}</h2>
         {buttonText && (
@@ -90,7 +90,7 @@ export default function TableActivity({
         )}
       </div>
 
-      {/* List Activity (Timeline) */}
+      {}
       <div className="p-6">
         <div className="flex flex-col">
           {activities.map((item, index) => {
@@ -100,7 +100,7 @@ export default function TableActivity({
 
             return (
               <div key={item.id} className="relative flex gap-4 pb-6 last:pb-0">
-                {/* Garis Vertikal Timeline */}
+                {}
                 {!isLast && (
                   <span
                     className="absolute left-3.5 top-8 -bottom-2 w-0.5 bg-slate-200"
@@ -108,14 +108,14 @@ export default function TableActivity({
                   />
                 )}
 
-                {/* Badge Ikon */}
+                {}
                 <div
                   className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${config.bgColor} ${config.textColor}`}
                 >
                   <Icon className="h-4 w-4 stroke-[2.5]" />
                 </div>
 
-                {/* Konten Activity */}
+                {}
                 <div className="flex flex-1 justify-between gap-4 pt-0.5">
                   <div className="space-y-1">
                     <p className="text-sm font-bold text-slate-900 leading-tight">

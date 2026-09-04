@@ -86,19 +86,19 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
     return (
         <div className="relative min-h-screen bg-gray-100 p-8">
-            {/*OVERLAY*/}
+            {}
             <div
                 className={`fixed inset-0 bg-black/40 z-40 transition-opacity duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
                     }`}
                 onClick={onClose}
             />
 
-            {/*DRAWER*/}
+            {}
             <div
                 className={`fixed top-0 right-0 w-full max-w-[450px] h-full bg-slate-50 shadow-2xl z-50 flex flex-col transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'
                     }`}
             >
-                {/* Header Drawer */}
+                {}
                 <div className="p-6 bg-white border-b border-gray-200 flex justify-between items-center">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900">Tambah Tenant Baru</h2>
@@ -114,11 +114,11 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
 
-                    {/*CARD 1*/}
+                    {}
                     <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-4">
                         <h3 className="text-sm font-bold text-gray-800">Informasi Lembaga</h3>
 
-                        {/* Upload Logo */}
+                        {}
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-2">Logo Lembaga</label>
 
@@ -151,7 +151,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                                     </div>
                                 ) : (
                                     <div className="relative w-44 h-44 aspect-square group">
-                                        {/* Tombol X di sebelah kanan atas card */}
+                                        {}
                                         <button
                                             type="button"
                                             onClick={handleRemoveLogo}
@@ -176,7 +176,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                             </div>
                         </div>
 
-                        {/* Nama Lembaga */}
+                        {}
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1">Nama Lembaga</label>
                             <input
@@ -186,7 +186,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                             />
                         </div>
 
-                        {/* Slug / Subdomain */}
+                        {}
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1">Slug / Subdomain</label>
                             <div className="flex rounded-lg border border-gray-200 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500">
@@ -202,7 +202,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                             <p className="text-[10px] text-gray-400 mt-1">URL: lumeno.com/nama-slug</p>
                         </div>
 
-                        {/* Deskripsi Lembaga */}
+                        {}
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1">Deskripsi Lembaga</label>
                             <textarea
@@ -213,11 +213,11 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                         </div>
                     </div>
 
-                    {/* CARD 2: Akun Admin Perdana & Paket */}
+                    {}
                     <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-4">
                         <h3 className="text-sm font-bold text-gray-800">Akun Admin Perdana & Paket</h3>
 
-                        {/* Nama Lengkap Admin */}
+                        {}
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1">Nama Lengkap Admin</label>
                             <input
@@ -227,7 +227,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                             />
                         </div>
 
-                        {/* Email Admin */}
+                        {}
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1">Email Admin</label>
                             <input
@@ -237,7 +237,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                             />
                         </div>
 
-                        {/* Password Admin */}
+                        {}
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1">Password Admin</label>
                             <div className="relative">
@@ -260,7 +260,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                             </div>
                         </div>
 
-                        {/* Pilih Plan */}
+                        {}
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1">Pilih Plan</label>
                             <select className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition appearance-none cursor-pointer">
@@ -270,7 +270,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                             </select>
                         </div>
 
-                        {/* Tanggal Mulai & Berakhir */}
+                        {}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-xs font-semibold text-gray-600 mb-1">Tanggal Mulai</label>
@@ -290,7 +290,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                     </div>
                 </div>
 
-                {/* Footer Drawer (Tombol Aksi Tetap Berada di Bawah) */}
+                {}
                 <div className="p-4 bg-white border-t border-gray-200 flex justify-between items-center gap-3">
                     <button
                         type="button"

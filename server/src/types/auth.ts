@@ -5,5 +5,6 @@ export interface AuthUser {
   name: string;
   email: string;
   tenantId: string | null;
+  tenantSlug: string | null;
   role: UserRole;
 }

@@ -12,3 +12,4 @@ export default function TenantLayout({
 }>) {
   return <div className="w-full min-h-screen">{children}</div>;
 }
+
