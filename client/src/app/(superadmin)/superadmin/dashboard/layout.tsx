@@ -23,7 +23,6 @@ export default function SuperadminDashboardLayout({
       <div
         style={{
           minHeight: "100vh",
-          background: "#f3f6fb",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -36,22 +35,18 @@ export default function SuperadminDashboardLayout({
     );
   }
 
-  const pageBg = isDark ? "#060d18" : "#f3f6fb";
-
   return (
     <div
+      className={`${isDark ? "dark" : ""} bg-background text-foreground transition-colors duration-300`}
       style={{
         display: "flex",
         minHeight: "100vh",
-        background: pageBg,
-        transition: "background 0.25s",
       }}
     >
       {}
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed((v) => !v)}
-        isDark={isDark}
       />
 
       {}

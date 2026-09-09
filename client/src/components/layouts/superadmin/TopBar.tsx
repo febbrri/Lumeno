@@ -1,9 +1,8 @@
 "use client";
 
 import React from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
-import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { Bell, Sun, Moon, LogOut } from "lucide-react";
 
@@ -17,8 +16,8 @@ const PAGE_TITLES: Record<string, string> = {
 
 
 interface TopBarProps {
-  isDark: boolean;
-  onToggleDark: () => void;
+  isDark?: boolean;
+  onToggleDark?: () => void;
 }
 
 export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
@@ -35,137 +34,51 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
     router.push("/login");
   };
 
-  
-  const bg = isDark ? "#0d1117" : "#ffffff";
-  const border = isDark ? "#1e2734" : "#e8ecf0";
-  const textPrimary = isDark ? "#e2e8f0" : "#131b2e";
-  const textMuted = isDark ? "#64748b" : "#8898aa";
-  const iconBtnBg = isDark ? "#161d28" : "#f3f6fb";
-  const iconBtnBgHover = isDark ? "#1e2734" : "#e8ecf0";
-  const toggleBg = isDark ? "#1e2734" : "#e8f0fe";
-
   return (
-    <header
-      style={{
-        background: bg,
-        borderBottom: `1px solid ${border}`,
-        height: 64,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "0 28px",
-        position: "sticky",
-        top: 0,
-        zIndex: 30,
-        gap: 16,
-      }}
-    >
-      {}
-      <h1
-        style={{
-          fontSize: 18,
-          fontWeight: 700,
-          color: "#1a56db",
-          margin: 0,
-          letterSpacing: "-0.3px",
-        }}
-      >
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border bg-surface px-7 gap-6">
+      {/* ── Left: Page title ── */}
+      <h1 className="text-lg font-bold tracking-tight text-primary gap-6">
         {pageTitle}
       </h1>
 
-      {}
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        {}
+      {/* ── Right: actions ── */}
+      <div className="flex items-center gap-3">
+        {/* Notification bell */}
         <button
-          style={{
-            position: "relative",
-            background: iconBtnBg,
-            border: "none",
-            borderRadius: 10,
-            width: 38,
-            height: 38,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            color: textMuted,
-            transition: "background 0.18s",
-          }}
-          onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = iconBtnBgHover)}
-          onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.background = iconBtnBg)}
           title="Notifications"
+          className="relative flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-xl bg-surface-hover text-muted transition-colors hover:bg-border hover:text-foreground"
         >
-          <Bell size={18} />
-          {}
-          <span
-            style={{
-              position: "absolute",
-              top: 8,
-              right: 8,
-              width: 7,
-              height: 7,
-              background: "#ef4444",
-              borderRadius: "50%",
-              border: `2px solid ${bg}`,
-            }}
-          />
+          <Bell className="w-[18px] h-[18px]" />
+          {/* Red dot */}
+          <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-surface" />
         </button>
 
         {}
         <button
           onClick={onToggleDark}
           title={isDark ? "Switch to Light" : "Switch to Dark"}
-          style={{
-            background: toggleBg,
-            border: `1px solid ${border}`,
-            borderRadius: 20,
-            height: 34,
-            padding: "0 10px",
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            cursor: "pointer",
-            color: isDark ? "#60a5fa" : "#1a56db",
-            transition: "background 0.18s",
-            fontSize: 13,
-            fontWeight: 500,
-          }}
+          className="flex h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-primary/10 px-2.5 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
         >
-          <Sun size={16} />
-          <Moon size={14} />
+          <Sun className="w-4 h-4" />
+          <Moon className="w-3.5 h-3.5" />
         </button>
 
-        {}
-        <div style={{ width: 1, height: 32, background: border }} />
+        {/* Divider */}
+        <div className="h-8 w-px bg-border" />
 
-        {}
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {}
-          <div
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: "50%",
-              background: "linear-gradient(135deg, #1a56db, #3b82f6)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#ffffff",
-              fontWeight: 700,
-              fontSize: 14,
-              flexShrink: 0,
-              letterSpacing: 0.5,
-            }}
-          >
+        {/* User info */}
+        <div className="flex items-center gap-2.5">
+          {/* Avatar */}
+          <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-600 to-blue-500 text-sm font-bold tracking-wide text-white shadow-xs">
             {user?.name ? user.name.charAt(0).toUpperCase() : "A"}
           </div>
 
-          {}
-          <div style={{ lineHeight: 1.3 }}>
-            <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: textPrimary }}>
+          {/* Name + role */}
+          <div className="leading-tight">
+            <p className="text-sm font-semibold text-foreground">
               {user?.name ?? "Admin"}
             </p>
-            <p style={{ margin: 0, fontSize: 12, color: textMuted }}>Super Admin</p>
+            <p className="text-xs text-muted">Super Admin</p>
           </div>
         </div>
 
@@ -173,29 +86,9 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
         <button
           onClick={handleLogout}
           title="Logout"
-          style={{
-            background: "none",
-            border: "none",
-            borderRadius: 8,
-            width: 36,
-            height: 36,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            color: textMuted,
-            transition: "background 0.18s, color 0.18s",
-          }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLElement).style.background = isDark ? "#2d1b1b" : "#fff1f1";
-            (e.currentTarget as HTMLElement).style.color = "#ef4444";
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLElement).style.background = "none";
-            (e.currentTarget as HTMLElement).style.color = textMuted;
-          }}
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
         >
-          <LogOut size={18} />
+          <LogOut className="w-[18px] h-[18px]" />
         </button>
       </div>
     </header>

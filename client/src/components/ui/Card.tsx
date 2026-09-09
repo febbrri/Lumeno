@@ -10,9 +10,9 @@ interface CardProps {
 
 export default function Card({ title, children, className = "" }: CardProps) {
   return (
-    <div className={`overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs ${className}`}>
-      <div className="border-b border-slate-100 px-6 py-4.5">
-        <h2 className="text-base font-bold text-slate-900">
+    <div className={`overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs ${className}`}>
+      <div className="border-b border-border px-6 py-4.5">
+        <h2 className="text-base font-bold text-foreground">
           {title}
         </h2>
       </div>
