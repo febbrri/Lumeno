@@ -22,8 +22,8 @@ export default function TenantPage({ isDark }: MainContentProps) {
     <div className="">
       {}
       <div className="mb-8">
-        <h1 className="text-3xl font-extrabold text-[#131b2e] tracking-tight mb-2">Kelola Tenant</h1>
-        <p className="text-slate-500 text-sm sm:text-base">Kelola seluruh tenant yang terdaftar pada platform Lumeno.</p>
+        <h1 className="text-3xl font-extrabold text-foreground tracking-tight mb-2">Kelola Tenant</h1>
+        <p className="text-muted text-sm sm:text-base">Kelola seluruh tenant yang terdaftar pada platform Lumeno.</p>
       </div>
 
       {}
@@ -31,30 +31,26 @@ export default function TenantPage({ isDark }: MainContentProps) {
         <StatisticCard
           title="TOTAL TENANT"
           value="1,248"
-          icon={<Building2 className="w-5 h-5 text-[#0058BD]" />}
-          iconBgColor="bg-blue-50"
-          iconTextColor="text-[#131b2e]"
+          icon={<Building2 className="w-5 h-5 text-primary" />}
+          iconBgColor="bg-primary/10"
         />
         <StatisticCard
           title="TENANT AKTIF"
           value="1,102"
-          icon={<CheckCircle2 className="w-5 h-5 text-emerald-600" />}
-          iconBgColor="bg-emerald-50"
-          iconTextColor="text-[#131b2e]"
+          icon={<CheckCircle2 className="w-5 h-5 text-success" />}
+          iconBgColor="bg-success/10"
         />
         <StatisticCard
           title="TENANT MASA PERCOBAAN"
           value="98"
-          icon={<Clock className="w-5 h-5 text-amber-600" />}
-          iconBgColor="bg-amber-50"
-          iconTextColor="text-[#131b2e]"
+          icon={<Clock className="w-5 h-5 text-warning" />}
+          iconBgColor="bg-warning/10"
         />
         <StatisticCard
           title="TENANT BERAKHIR"
           value="48"
-          icon={<XCircle className="w-5 h-5 text-red-500" />}
-          iconBgColor="bg-red-50"
-          iconTextColor="text-[#131b2e]"
+          icon={<XCircle className="w-5 h-5 text-danger" />}
+          iconBgColor="bg-danger/10"
         />
 
 

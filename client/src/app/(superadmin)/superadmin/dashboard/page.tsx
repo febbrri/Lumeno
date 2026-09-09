@@ -28,7 +28,7 @@ export default function SuperadminDashboardPage() {
 
   
   if (!isMounted) {
-    return <div className="p-8 text-slate-500">Memuat halaman...</div>;
+    return <div className="p-8 text-muted">Memuat halaman...</div>;
   }
 
   return (
@@ -45,9 +45,8 @@ export default function SuperadminDashboardPage() {
             <StatisticCard
               title="TOTAL TENANT AKTIF"
               value="1,248"
-              icon={<Building2 className="w-5 h-5 text-[#0058BD]" />}
-              iconBgColor="bg-blue-50"
-              iconTextColor="text-[#131b2e]"
+              icon={<Building2 className="w-5 h-5 text-primary" />}
+              iconBgColor="bg-primary/10"
             />
           </div>
 
@@ -55,9 +54,8 @@ export default function SuperadminDashboardPage() {
             <StatisticCard
               title="TOTAL PENDAPATAN (MRR)"
               value="Rp 3M"
-              icon={<Banknote className="w-5 h-5 text-[#166534]" />}
-              iconBgColor="bg-blue-50"
-              iconTextColor="text-[#131b2e]"
+              icon={<Banknote className="w-5 h-5 text-success" />}
+              iconBgColor="bg-success/10"
             />
           </div>
 
@@ -65,9 +63,8 @@ export default function SuperadminDashboardPage() {
             <StatisticCard
               title="TOTAL PENGGUNA"
               value="15.234"
-              icon={<Building2 className="w-5 h-5 text-[#0058BD]" />}
-              iconBgColor="bg-blue-50"
-              iconTextColor="text-[#131b2e]"
+              icon={<Building2 className="w-5 h-5 text-primary" />}
+              iconBgColor="bg-primary/10"
             />
           </div>
         </div>

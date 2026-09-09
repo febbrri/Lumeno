@@ -12,11 +12,11 @@ type PlanTableProps = {
 
 export default function PlanTable({ selectedPlan, onSelectPlan }: PlanTableProps) {
   return (
-    <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="w-full overflow-hidden rounded-xl border border-border bg-surface">
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-slate-900 border-collapse">
+        <table className="w-full text-left text-foreground border-collapse">
           <thead>
-            <tr className="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-600">
+            <tr className="bg-background border-b border-border text-xs font-semibold text-muted">
               <th className="px-6 py-4 text-left">Paket</th>
               <th className="px-6 py-4 text-left">Harga</th>
               <th className="px-6 py-4 text-left">Kuota Murid</th>
@@ -25,12 +25,12 @@ export default function PlanTable({ selectedPlan, onSelectPlan }: PlanTableProps
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-200 text-sm">
-            {}
+          <tbody className="divide-y divide-border text-sm">
+            {/* Basic Plan */}
             <tr
               onClick={() => onSelectPlan("basic")}
               className={`cursor-pointer transition-colors ${
-                selectedPlan === "basic" ? "bg-blue-50/40" : "hover:bg-slate-50/70"
+                selectedPlan === "basic" ? "bg-primary/10" : "hover:bg-surface-hover"
               }`}
             >
               <td className="px-6 py-4">
@@ -41,21 +41,21 @@ export default function PlanTable({ selectedPlan, onSelectPlan }: PlanTableProps
                     value="basic"
                     checked={selectedPlan === "basic"}
                     onChange={() => onSelectPlan("basic")}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    className="h-4 w-4 text-primary focus:ring-primary cursor-pointer"
                   />
                   <div>
-                    <p className="font-semibold text-slate-900">Basic</p>
-                    <p className="text-xs text-slate-500">Solusi awal</p>
+                    <p className="font-semibold text-foreground">Basic</p>
+                    <p className="text-xs text-muted">Solusi awal</p>
                   </div>
                 </label>
               </td>
-              <td className="px-6 py-4 font-medium text-slate-700">Rp 0</td>
-              <td className="px-6 py-4 text-slate-700">50</td>
-              <td className="px-6 py-4 text-slate-700">45</td>
+              <td className="px-6 py-4 font-medium text-foreground">Rp 0</td>
+              <td className="px-6 py-4 text-foreground">50</td>
+              <td className="px-6 py-4 text-foreground">45</td>
               <td className="px-6 py-4 text-center">
                 <button
                   type="button"
-                  className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors inline-flex items-center justify-center"
+                  className="p-1 rounded-md text-muted hover:text-foreground hover:bg-surface-hover transition-colors inline-flex items-center justify-center"
                 >
                   <MoreVertical className="w-4 h-4" />
                 </button>
@@ -66,7 +66,7 @@ export default function PlanTable({ selectedPlan, onSelectPlan }: PlanTableProps
             <tr
               onClick={() => onSelectPlan("pro")}
               className={`cursor-pointer transition-colors ${
-                selectedPlan === "pro" ? "bg-blue-50/40" : "hover:bg-slate-50/70"
+                selectedPlan === "pro" ? "bg-primary/10" : "hover:bg-surface-hover"
               }`}
             >
               <td className="px-6 py-4">
@@ -77,21 +77,21 @@ export default function PlanTable({ selectedPlan, onSelectPlan }: PlanTableProps
                     value="pro"
                     checked={selectedPlan === "pro"}
                     onChange={() => onSelectPlan("pro")}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    className="h-4 w-4 text-primary focus:ring-primary cursor-pointer"
                   />
                   <div>
-                    <p className="font-semibold text-slate-900">Pro</p>
-                    <p className="text-xs text-slate-500">Fitur lengkap</p>
+                    <p className="font-semibold text-foreground">Pro</p>
+                    <p className="text-xs text-muted">Fitur lengkap</p>
                   </div>
                 </label>
               </td>
-              <td className="px-6 py-4 font-medium text-slate-700">Rp 500.000</td>
-              <td className="px-6 py-4 text-slate-700">500</td>
-              <td className="px-6 py-4 text-slate-700">80</td>
+              <td className="px-6 py-4 font-medium text-foreground">Rp 500.000</td>
+              <td className="px-6 py-4 text-foreground">500</td>
+              <td className="px-6 py-4 text-foreground">80</td>
               <td className="px-6 py-4 text-center">
                 <button
                   type="button"
-                  className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors inline-flex items-center justify-center"
+                  className="p-1 rounded-md text-muted hover:text-foreground hover:bg-surface-hover transition-colors inline-flex items-center justify-center"
                 >
                   <MoreVertical className="w-4 h-4" />
                 </button>
@@ -102,7 +102,7 @@ export default function PlanTable({ selectedPlan, onSelectPlan }: PlanTableProps
             <tr
               onClick={() => onSelectPlan("enterprise")}
               className={`cursor-pointer transition-colors ${
-                selectedPlan === "enterprise" ? "bg-blue-50/40" : "hover:bg-slate-50/70"
+                selectedPlan === "enterprise" ? "bg-primary/10" : "hover:bg-surface-hover"
               }`}
             >
               <td className="px-6 py-4">
@@ -113,21 +113,21 @@ export default function PlanTable({ selectedPlan, onSelectPlan }: PlanTableProps
                     value="enterprise"
                     checked={selectedPlan === "enterprise"}
                     onChange={() => onSelectPlan("enterprise")}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    className="h-4 w-4 text-primary focus:ring-primary cursor-pointer"
                   />
                   <div>
-                    <p className="font-semibold text-slate-900">Enterprise</p>
-                    <p className="text-xs text-slate-500">Kapasitas maksimal</p>
+                    <p className="font-semibold text-foreground">Enterprise</p>
+                    <p className="text-xs text-muted">Kapasitas maksimal</p>
                   </div>
                 </label>
               </td>
-              <td className="px-6 py-4 font-medium text-slate-700">Custom</td>
-              <td className="px-6 py-4 text-slate-700">Unlimited</td>
-              <td className="px-6 py-4 text-slate-700">3</td>
+              <td className="px-6 py-4 font-medium text-foreground">Custom</td>
+              <td className="px-6 py-4 text-foreground">Unlimited</td>
+              <td className="px-6 py-4 text-foreground">3</td>
               <td className="px-6 py-4 text-center">
                 <button
                   type="button"
-                  className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors inline-flex items-center justify-center"
+                  className="p-1 rounded-md text-muted hover:text-foreground hover:bg-surface-hover transition-colors inline-flex items-center justify-center"
                 >
                   <MoreVertical className="w-4 h-4" />
                 </button>

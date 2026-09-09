@@ -19,10 +19,10 @@ export default function PlanAndSubscriptionPage() {
       <div className="space-y-6">
         {}
         <div>
-          <h2 className="text-xl font-bold text-slate-900">
-            Plan & Subscription
+          <h2 className="text-xl font-bold text-foreground">
+            Plan &amp; Subscription
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted">
             Kelola paket subscription yang tersedia untuk tenant Lumeno.
           </p>
         </div>
@@ -38,19 +38,19 @@ export default function PlanAndSubscriptionPage() {
           <PlanSelected selectedPlan={selectedPlan} />
         </div>
 
-        {}
-        <div className="mt-8 border-t border-slate-200 pt-5">
+        {/* Footer Navigation */}
+        <div className="mt-8 border-t border-border pt-5">
           <div className="flex items-center justify-between">
             <Link
               href="/superadmin/dashboard/tenant/detailTenant"
-              className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+              className="rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
             >
               Kembali
             </Link>
 
             <Link
               href="/superadmin/dashboard/tenant/detailTenant/pembayaran"
-              className="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 inline-flex items-center gap-1.5"
+              className="rounded-lg bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover inline-flex items-center gap-1.5"
             >
               <span>Selanjutnya</span>
               <span>→</span>

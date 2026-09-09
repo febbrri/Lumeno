@@ -24,12 +24,12 @@ export default function SubMenu() {
 
   return (
     <div className="w-full mb-6">
-      <h1 className="text-3xl font-extrabold text-[#131b2e] tracking-tight">Detail Tenant</h1>
-      <p className="mt-2 text-sm text-slate-500">
+      <h1 className="text-3xl font-extrabold text-foreground tracking-tight">Detail Tenant</h1>
+      <p className="mt-2 text-sm text-muted">
         Periksa informasi tenant, atur subscription, dan selesaikan pembayaran untuk mengaktifkan tenant.
       </p>
 
-      <nav className="mt-6 flex gap-8 border-b border-slate-200">
+      <nav className="mt-6 flex gap-8 border-b border-border">
         {tabs.map((tab) => {
           const normalizedPathname = pathname?.replace(/\/$/, "") || "";
           const normalizedHref = tab.href.replace(/\/$/, "");
@@ -41,8 +41,8 @@ export default function SubMenu() {
               href={tab.href}
               className={`whitespace-nowrap border-b-2 px-0 pb-3 text-sm font-medium transition-colors ${
                 isActive
-                  ? "border-blue-600 text-blue-600 font-semibold"
-                  : "border-transparent text-slate-500 hover:text-blue-600"
+                  ? "border-primary text-primary font-semibold"
+                  : "border-transparent text-muted hover:text-primary"
               }`}
             >
               {tab.label}
