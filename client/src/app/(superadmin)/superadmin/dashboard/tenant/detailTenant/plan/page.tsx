@@ -38,7 +38,7 @@ export default function PlanAndSubscriptionPage() {
           <PlanSelected selectedPlan={selectedPlan} />
         </div>
 
-        {}
+        {/* Footer Navigation */}
         <div className="mt-8 border-t border-border pt-5">
           <div className="flex items-center justify-between">
             <Link

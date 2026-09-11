@@ -26,7 +26,7 @@ export default function PlanTable({ selectedPlan, onSelectPlan }: PlanTableProps
           </thead>
 
           <tbody className="divide-y divide-border text-sm">
-            {}
+            {/* Basic Plan */}
             <tr
               onClick={() => onSelectPlan("basic")}
               className={`cursor-pointer transition-colors ${

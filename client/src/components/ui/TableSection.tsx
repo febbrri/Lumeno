@@ -66,7 +66,7 @@ export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableS
 
   return (
     <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden mt-6">
-      {}
+      {/* Toolbar: Search & Action Buttons */}
       <div className="p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-border">
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3.5 top-3 w-4 h-4 text-muted" />
@@ -140,7 +140,7 @@ export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableS
       </div>
 
 <<<<<<< HEAD
-      {}
+      {/* Pagination Footer */}
       <div className="p-4 px-6 flex items-center justify-between border-t border-border text-xs text-muted">
 =======
       {}

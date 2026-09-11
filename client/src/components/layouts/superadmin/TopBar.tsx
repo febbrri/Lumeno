@@ -36,20 +36,20 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border bg-surface px-7 gap-6">
-      {}
+      {/* ── Left: Page title ── */}
       <h1 className="text-lg font-bold tracking-tight text-primary gap-6">
         {pageTitle}
       </h1>
 
-      {}
+      {/* ── Right: actions ── */}
       <div className="flex items-center gap-3">
-        {}
+        {/* Notification bell */}
         <button
           title="Notifications"
           className="relative flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-xl bg-surface-hover text-muted transition-colors hover:bg-border hover:text-foreground"
         >
           <Bell className="w-[18px] h-[18px]" />
-          {}
+          {/* Red dot */}
           <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-surface" />
         </button>
 
@@ -63,17 +63,17 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
           <Moon className="w-3.5 h-3.5" />
         </button>
 
-        {}
+        {/* Divider */}
         <div className="h-8 w-px bg-border" />
 
-        {}
+        {/* User info */}
         <div className="flex items-center gap-2.5">
-          {}
+          {/* Avatar */}
           <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-600 to-blue-500 text-sm font-bold tracking-wide text-white shadow-xs">
             {user?.name ? user.name.charAt(0).toUpperCase() : "A"}
           </div>
 
-          {}
+          {/* Name + role */}
           <div className="leading-tight">
             <p className="text-sm font-semibold text-foreground">
               {user?.name ?? "Admin"}

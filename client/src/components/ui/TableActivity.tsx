@@ -77,7 +77,7 @@ export default function TableActivity({
 }: TableActivityProps) {
   return (
     <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden mt-6">
-      {}
+      {/* Header */}
       <div className="px-6 py-4 flex flex-row justify-between items-center border-b border-border">
         <h2 className="text-lg font-bold text-foreground">{title}</h2>
         {buttonText && (

@@ -87,7 +87,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
     return (
         <div className="relative min-h-screen bg-background p-8">
-            {}
+            {/*OVERLAY*/}
             <div
                 className={`fixed inset-0 bg-black/40 z-40 transition-opacity duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
                     }`}
@@ -99,7 +99,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                 className={`fixed top-0 right-0 w-full max-w-[450px] h-full bg-background shadow-2xl z-50 flex flex-col transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'
                     }`}
             >
-                {}
+                {/* Header Drawer */}
                 <div className="p-6 bg-surface border-b border-border flex justify-between items-center">
                     <div>
                         <h2 className="text-xl font-bold text-foreground">Tambah Tenant Baru</h2>
@@ -115,7 +115,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
 
-                    {}
+                    {/*CARD 1*/}
                     <div className="bg-surface p-5 rounded-xl border border-border shadow-sm space-y-4">
                         <h3 className="text-sm font-bold text-foreground">Informasi Lembaga</h3>
 
@@ -214,7 +214,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                         </div>
                     </div>
 
-                    {}
+                    {/* CARD 2: Akun Admin Perdana & Paket */}
                     <div className="bg-surface p-5 rounded-xl border border-border shadow-sm space-y-4">
                         <h3 className="text-sm font-bold text-foreground">Akun Admin Perdana &amp; Paket</h3>
 
@@ -291,7 +291,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                     </div>
                 </div>
 
-                {}
+                {/* Footer Drawer (Tombol Aksi Tetap Berada di Bawah) */}
                 <div className="p-4 bg-surface border-t border-border flex justify-between items-center gap-3">
                     <button
                         type="button"

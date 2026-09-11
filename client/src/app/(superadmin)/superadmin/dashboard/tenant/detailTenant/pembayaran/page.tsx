@@ -25,7 +25,11 @@ import {
   Sparkles,
 } from "lucide-react";
 
-
+/**
+ * Interface data Admin Tenant yang terdaftar.
+ * Frontend memperlakukan email penerima sebagai data dinamis dari data Admin Tenant
+ * sehingga siap diintegrasikan langsung ketika Backend API tersedia.
+ */
 interface AdminTenantData {
   name: string;
   email: string;
@@ -33,7 +37,7 @@ interface AdminTenantData {
   institution: string;
 }
 
-
+// Dummy data Admin Tenant terdaftar (sesuai data pada halaman Detail Tenant)
 const dummyAdminTenant: AdminTenantData = {
   name: "Shaka",
   email: "admin@smklumeno.sch.id",
@@ -41,7 +45,7 @@ const dummyAdminTenant: AdminTenantData = {
   institution: "Neo One Academy",
 };
 
-
+// Data dummy riwayat pembayaran (menggunakan tipe numeric amount dan status resmi)
 const initialPayments: PaymentHistoryItem[] = [
   {
     id: "inv-prev-1",
@@ -62,19 +66,19 @@ export default function PembayaranPage() {
     message: string;
   } | null>(null);
 
-  
+  // Data Admin Tenant penerima invoice
   const [adminTenant] = useState<AdminTenantData>(dummyAdminTenant);
 
-  
+  // Riwayat pembayaran
   const [payments, setPayments] = useState<PaymentHistoryItem[]>(initialPayments);
 
-  
+  // Invoice aktif saat ini (dummy initial invoice dengan status "unpaid")
   const [currentInvoice, setCurrentInvoice] = useState<InvoiceData>({
     invoiceNumber: "INV-202609-001",
     amount: 555000,
     status: "unpaid",
     issuedAt: "2026-09-06",
-    dueDate: "2026-09-13", 
+    dueDate: "2026-09-13", // issuedAt + 7 hari
     paidAt: null,
   });
 
@@ -86,19 +90,26 @@ export default function PembayaranPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  
+  /**
+   * Action Tunggal: "Kirim Invoice"
+   * Secara konsep merepresentasikan:
+   * 1. Create invoice di sistem (status: "unpaid", dueDate: issuedAt + 7 hari, paidAt: null)
+   * 2. Send invoice email otomatis ke Admin Tenant yang terdaftar
+   *
+   * CATATAN: Untuk saat ini hanya simulasi UI (belum terhubung ke BE / email service).
+   */
   const handleKirimInvoice = () => {
     setIsSending(true);
     setFeedback(null);
 
-    
+    // Simulasi responsivitas action tanpa request ke backend
     setTimeout(() => {
       const today = new Date();
       const year = today.getFullYear();
       const month = String(today.getMonth() + 1).padStart(2, "0");
       const day = String(today.getDate()).padStart(2, "0");
-      const issuedAtStr = `${year}-${month}-${day}`; 
-      const dueDateStr = calculateDueDate(issuedAtStr); 
+      const issuedAtStr = `${year}-${month}-${day}`; // e.g. "2026-09-06"
+      const dueDateStr = calculateDueDate(issuedAtStr); // e.g. "2026-09-13" (+7 hari)
 
       const generatedNumber = `INV-${year}${month}-${String(
         payments.length + 1
@@ -113,10 +124,10 @@ export default function PembayaranPage() {
         paidAt: null,
       };
 
-      
+      // Perbarui invoice aktif
       setCurrentInvoice(newInvoice);
 
-      
+      // Tambahkan ke riwayat pembayaran
       const newHistoryItem: PaymentHistoryItem = {
         id: `inv-${Date.now()}`,
         receipt: `#${generatedNumber}`,
@@ -137,7 +148,10 @@ export default function PembayaranPage() {
     }, 600);
   };
 
-  
+  /**
+   * Kontrol status khusus untuk keperluan prototype / verifikasi tampilan UI:
+   * Memungkinkan reviewer melihat rendering visual status unpaid, paid, overdue, dan canceled.
+   */
   const handleSimulateStatusChange = (status: InvoiceStatus) => {
     setCurrentInvoice((prev) => ({
       ...prev,
@@ -152,7 +166,7 @@ export default function PembayaranPage() {
       <SubMenu />
 
       <div className="space-y-8">
-        {}
+        {/* Banner Feedback Simulasi Kirim Invoice */}
         {feedback && (
           <div
             className={`flex items-start justify-between gap-3 rounded-xl border p-4 shadow-2xs transition-all ${
@@ -183,7 +197,7 @@ export default function PembayaranPage() {
           </div>
         )}
 
-        {}
+        {/* Desktop 2-Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {}
           <div className="lg:col-span-7 flex flex-col gap-6">
@@ -225,7 +239,7 @@ export default function PembayaranPage() {
               </div>
             </Card>
 
-            {}
+            {/* Card 2: Instruksi Pembayaran & Penagihan Baru */}
             <Card title="Instruksi Pengiriman Invoice">
               <div className="space-y-3 text-sm text-muted leading-relaxed">
                 <p>
@@ -247,7 +261,7 @@ export default function PembayaranPage() {
             </Card>
           </div>
 
-          {}
+          {/* Kolom Kanan: Ringkasan Tagihan & Informasi Penerima */}
           <div className="lg:col-span-5 flex flex-col gap-6">
             <Card title="Ringkasan Tagihan">
               <div className="space-y-4 text-sm">
@@ -275,7 +289,7 @@ export default function PembayaranPage() {
                   </span>
                 </div>
 
-                {}
+                {/* Target Penerima Email Admin Tenant */}
                 <div className="mt-4 rounded-xl border border-border bg-background p-3.5 space-y-2">
                   <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                     <User className="h-3.5 w-3.5 text-primary" />
@@ -305,16 +319,16 @@ export default function PembayaranPage() {
           </div>
         </div>
 
-        {}
+        {/* Section: Reusable Invoice Component */}
         <Card title="Faktur / Invoice Pembayaran">
           <div className="space-y-5">
-            {}
+            {/* Reusable Presentation Component */}
             <Invoice
               invoice={currentInvoice}
               recipientEmail={adminTenant.email}
             />
 
-            {}
+            {/* Kontrol Uji Coba Status (Khusus Prototype) */}
             <div className="border-t border-border pt-4">
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-1.5 text-muted">
@@ -344,10 +358,10 @@ export default function PembayaranPage() {
           </div>
         </Card>
 
-        {}
+        {/* Section: Riwayat Pembayaran (Reusable Component) */}
         <PaymentHistory payments={payments} />
 
-        {}
+        {/* Footer Halaman Pembayaran: Navigasi & Action Tunggal "Kirim Invoice" */}
         <div className="mt-8 border-t border-border pt-6 flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/superadmin/dashboard/tenant/detailTenant/plan"
@@ -356,7 +370,7 @@ export default function PembayaranPage() {
             Kembali
           </Link>
 
-          {}
+          {/* SATU TOMBOL: Kirim Invoice (Create Invoice + Send Email otomatis) */}
           <button
             type="button"
             onClick={handleKirimInvoice}

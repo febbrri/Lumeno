@@ -57,7 +57,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 
-
+// ── Props ─────────────────────────────────────────────────────────────────────
 interface SidebarProps {
   collapsed: boolean;
   onToggle: () => void;

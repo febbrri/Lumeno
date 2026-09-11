@@ -28,12 +28,16 @@ export interface InvoiceProps {
   className?: string;
 }
 
-
+/**
+ * Format nominal amount ke format Rupiah
+ */
 export function formatCurrency(amount: number): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;
 }
 
-
+/**
+ * Format string tanggal (YYYY-MM-DD atau ISO) ke format tanggal Indonesia (contoh: 6 Sep 2026)
+ */
 export function formatDate(dateString: string | null | undefined): string {
   if (!dateString) return "-";
   const date = new Date(dateString);
@@ -45,7 +49,9 @@ export function formatDate(dateString: string | null | undefined): string {
   });
 }
 
-
+/**
+ * Helper untuk menghitung dueDate (issuedAt + 7 hari)
+ */
 export function calculateDueDate(issuedAtStr: string): string {
   const date = new Date(issuedAtStr);
   if (isNaN(date.getTime())) return issuedAtStr;
@@ -91,7 +97,11 @@ const statusConfig: Record<
   },
 };
 
-
+/**
+ * Presentation Component: Invoice
+ * Menampilkan rincian invoice secara terstruktur dengan badge status dinamis
+ * Menggunakan semantic color token dan responsif terhadap tema (Light/Dark).
+ */
 export default function Invoice({
   invoice,
   recipientEmail,
@@ -101,7 +111,7 @@ export default function Invoice({
 
   return (
     <div className={`space-y-6 ${className}`}>
-      {}
+      {/* Header Bar Invoice: Nomor Invoice, Recipient, & Badge Status */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -114,12 +124,12 @@ export default function Invoice({
               </span>
             </div>
             <p className="text-lg font-bold text-foreground">
-              
+              #{invoice.invoiceNumber.replace(/^#/, "")}
             </p>
           </div>
         </div>
 
-        {}
+        {/* Dynamic Status Badge */}
         <div className="flex flex-col items-end gap-1">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${currentStatus.badgeStyle}`}
@@ -133,9 +143,9 @@ export default function Invoice({
         </div>
       </div>
 
-      {}
+      {/* Grid Informasi Invoice: Amount, Issued Date, Due Date, Paid Date */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {}
+        {/* Total Tagihan (Amount) */}
         <div className="rounded-xl border border-border bg-background p-4">
           <span className="text-xs font-medium text-muted">Total Tagihan</span>
           <p className="mt-1 text-xl font-extrabold text-foreground">
@@ -143,7 +153,7 @@ export default function Invoice({
           </p>
         </div>
 
-        {}
+        {/* Tanggal Terbit (Issued Date) */}
         <div className="rounded-xl border border-border bg-background p-4">
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <Calendar className="h-3.5 w-3.5" />
@@ -154,7 +164,7 @@ export default function Invoice({
           </p>
         </div>
 
-        {}
+        {/* Jatuh Tempo (Due Date: issuedAt + 7 hari) */}
         <div className="rounded-xl border border-border bg-background p-4">
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <Clock className="h-3.5 w-3.5" />
@@ -168,7 +178,7 @@ export default function Invoice({
           </span>
         </div>
 
-        {}
+        {/* Tanggal Pembayaran (Paid Date jika ada) */}
         <div className="rounded-xl border border-border bg-background p-4">
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <CheckCircle2 className="h-3.5 w-3.5" />
@@ -186,7 +196,7 @@ export default function Invoice({
         </div>
       </div>
 
-      {}
+      {/* Recipient Email Section (Data Admin Tenant) */}
       {recipientEmail && (
         <div className="flex items-center gap-2.5 rounded-lg border border-border bg-surface-hover px-4 py-2.5 text-xs text-muted">
           <Mail className="h-4 w-4 shrink-0 text-primary" />
