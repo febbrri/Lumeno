@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Search, SlidersHorizontal, ArrowUpDown, Plus, MoreVertical, ChevronLeft, ChevronRight } from "lucide-react";
 import { fetchApi } from "@/lib/api";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 interface Tenant {
   no: number;
@@ -10,7 +11,7 @@ interface Tenant {
   id: string;
   name: string;
   owner: string;
-  status: "Aktif" | "Masa Percobaan" | "Berakhir";
+  status: "Aktif" | "Masa Percobaan" | "Berakhir" | string;
   plan: string;
 }
 
@@ -22,6 +23,7 @@ interface TenantTableSectionProps {
 const dummyTenants: Tenant[] = [
   { no: 1, initial: "AN", id: "TN-2023-001", name: "Akademi Nusantara", owner: "Budi Santoso", status: "Aktif", plan: "Premium" },
   { no: 2, initial: "GT", id: "TN-2023-089", name: "Global Tech Institute", owner: "Siti Aminah", status: "Masa Percobaan", plan: "Basic" },
+  { no: 3, initial: "SE", id: "TN-2023-104", name: "Surabaya Edukasi", owner: "Rizky Ramadhan", status: "Berakhir", plan: "Pro" },
 ];
 
 export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableSectionProps) {
@@ -40,7 +42,7 @@ export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableS
             id: item.id?.substring(0, 11) || `TN-${idx + 1}`,
             name: item.name,
             owner: item.slug || 'Admin',
-            status: item.status === 'ACTIVE' ? 'Aktif' : 'Berakhir',
+            status: item.status === 'ACTIVE' ? 'Aktif' : item.status === 'TRIAL' ? 'Masa Percobaan' : 'Berakhir',
             plan: item.planName || 'Basic',
           }));
           setTenants(mapped);
@@ -63,32 +65,32 @@ export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableS
   );
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden mt-6">
+    <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden mt-6">
       {}
-      <div className="p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-100">
+      <div className="p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-border">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-3 w-4 h-4 text-muted" />
           <input
             type="text"
             placeholder="Cari Tenant..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm placeholder:text-slate-400 focus:outline-none focus:border-blue-600 transition"
+            className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-xl text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-primary transition"
           />
         </div>
 
         <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-          <button className="flex items-center gap-2 px-4 py-2 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer">
-            <SlidersHorizontal className="w-4 h-4 text-slate-500" />
+          <button className="flex items-center gap-2 px-4 py-2 border border-border rounded-xl text-sm font-medium text-foreground hover:bg-surface-hover transition cursor-pointer">
+            <SlidersHorizontal className="w-4 h-4 text-muted" />
             <span>Filter Status</span>
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer">
-            <ArrowUpDown className="w-4 h-4 text-slate-500" />
+          <button className="flex items-center gap-2 px-4 py-2 border border-border rounded-xl text-sm font-medium text-foreground hover:bg-surface-hover transition cursor-pointer">
+            <ArrowUpDown className="w-4 h-4 text-muted" />
             <span>Urutkan</span>
           </button>
           <button
             onClick={onAddTenant}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium transition shadow-xs cursor-pointer">
+            className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl text-sm font-medium transition shadow-xs cursor-pointer">
             <Plus className="w-4 h-4" />
             <span>Tambah Tenant</span>
           </button>
@@ -99,7 +101,7 @@ export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableS
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50/50 border-b border-slate-100 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <tr className="bg-background border-b border-border text-[11px] font-semibold text-muted uppercase tracking-wider">
               <th className="py-3 px-6">No</th>
               <th className="py-3 px-6">Logo</th>
               <th className="py-3 px-6">ID</th>
@@ -110,31 +112,24 @@ export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableS
               <th className="py-3 px-6 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-sm">
+          <tbody className="divide-y divide-border text-sm">
             {filteredTenants.map((tenant) => (
-              <tr key={tenant.id} className="hover:bg-slate-50/60 transition">
-                <td className="py-4 px-6 text-slate-500 font-medium">{tenant.no}</td>
+              <tr key={tenant.id} className="hover:bg-surface-hover transition">
+                <td className="py-4 px-6 text-muted font-medium">{tenant.no}</td>
                 <td className="py-4 px-6">
-                  <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs">
+                  <div className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-xs">
                     {tenant.initial}
                   </div>
                 </td>
-                <td className="py-4 px-6 text-slate-500 text-xs font-mono">{tenant.id}</td>
-                <td className="py-4 px-6 font-semibold text-slate-900">{tenant.name}</td>
-                <td className="py-4 px-6 text-slate-600">{tenant.owner}</td>
+                <td className="py-4 px-6 text-muted text-xs font-mono">{tenant.id}</td>
+                <td className="py-4 px-6 font-semibold text-foreground">{tenant.name}</td>
+                <td className="py-4 px-6 text-muted">{tenant.owner}</td>
                 <td className="py-4 px-6">
-                  <span
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${tenant.status === "Aktif"
-                      ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
-                      : "bg-amber-100/70 text-amber-800 border border-amber-200"
-                      }`}
-                  >
-                    {tenant.status}
-                  </span>
+                  <StatusBadge status={tenant.status} type="tenant" />
                 </td>
-                <td className="py-4 px-6 text-slate-600">{tenant.plan}</td>
+                <td className="py-4 px-6 text-muted">{tenant.plan}</td>
                 <td className="py-4 px-6 text-right">
-                  <button className="p-1.5 hover:bg-slate-200/60 rounded-lg text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                  <button className="p-1.5 hover:bg-surface-hover rounded-lg text-muted hover:text-foreground transition cursor-pointer">
                     <MoreVertical className="w-4 h-4" />
                   </button>
                 </td>
@@ -144,18 +139,23 @@ export function TenantTableSection({ onAddTenant, refreshTrigger }: TenantTableS
         </table>
       </div>
 
+<<<<<<< HEAD
+      {}
+      <div className="p-4 px-6 flex items-center justify-between border-t border-border text-xs text-muted">
+=======
       {}
       <div className="p-4 px-6 flex items-center justify-between border-t border-slate-100 text-xs text-slate-500">
+>>>>>>> development
         <p>Menampilkan 1-{filteredTenants.length} dari {totalCount} tenant</p>
         <div className="flex items-center gap-1.5">
-          <button className="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 cursor-pointer">
+          <button className="p-2 border border-border rounded-lg hover:bg-surface-hover disabled:opacity-40 cursor-pointer">
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
-          <button className="px-3 py-1.5 bg-blue-600 text-white font-semibold rounded-lg shadow-xs">1</button>
-          <button className="px-3 py-1.5 hover:bg-slate-100 rounded-lg font-medium text-slate-600">2</button>
-          <button className="px-3 py-1.5 hover:bg-slate-100 rounded-lg font-medium text-slate-600">3</button>
-          <span className="px-1 text-slate-400">...</span>
-          <button className="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer">
+          <button className="px-3 py-1.5 bg-primary text-primary-foreground font-semibold rounded-lg shadow-xs">1</button>
+          <button className="px-3 py-1.5 hover:bg-surface-hover rounded-lg font-medium text-foreground">2</button>
+          <button className="px-3 py-1.5 hover:bg-surface-hover rounded-lg font-medium text-foreground">3</button>
+          <span className="px-1 text-muted">...</span>
+          <button className="p-2 border border-border rounded-lg hover:bg-surface-hover cursor-pointer">
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>

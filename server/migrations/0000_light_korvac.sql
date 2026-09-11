@@ -9,7 +9,7 @@ CREATE TABLE `classes` (
 	`created_at` timestamp DEFAULT (now()),
 	CONSTRAINT `classes_id` PRIMARY KEY(`id`)
 );
---> statement-breakpoint
+
 CREATE TABLE `courses` (
 	`id` varchar(36) NOT NULL,
 	`tenant_id` varchar(36) NOT NULL,
@@ -18,7 +18,7 @@ CREATE TABLE `courses` (
 	`created_at` timestamp DEFAULT (now()),
 	CONSTRAINT `courses_id` PRIMARY KEY(`id`)
 );
---> statement-breakpoint
+
 CREATE TABLE `enrollments` (
 	`id` varchar(36) NOT NULL,
 	`tenant_id` varchar(36) NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE `enrollments` (
 	`created_at` timestamp DEFAULT (now()),
 	CONSTRAINT `enrollments_id` PRIMARY KEY(`id`)
 );
---> statement-breakpoint
+
 CREATE TABLE `features` (
 	`id` varchar(36) NOT NULL,
 	`code` varchar(255) NOT NULL,
@@ -39,14 +39,14 @@ CREATE TABLE `features` (
 	CONSTRAINT `features_id` PRIMARY KEY(`id`),
 	CONSTRAINT `features_code_unique` UNIQUE(`code`)
 );
---> statement-breakpoint
+
 CREATE TABLE `plan_features` (
 	`plan_id` varchar(36) NOT NULL,
 	`feature_id` varchar(36) NOT NULL,
 	`limit_value` int,
 	CONSTRAINT `plan_features_plan_id_feature_id_pk` PRIMARY KEY(`plan_id`,`feature_id`)
 );
---> statement-breakpoint
+
 CREATE TABLE `plans` (
 	`id` varchar(36) NOT NULL,
 	`name` varchar(255) NOT NULL,
@@ -56,7 +56,7 @@ CREATE TABLE `plans` (
 	`created_at` timestamp DEFAULT (now()),
 	CONSTRAINT `plans_id` PRIMARY KEY(`id`)
 );
---> statement-breakpoint
+
 CREATE TABLE `subscriptions` (
 	`id` varchar(36) NOT NULL,
 	`tenant_id` varchar(36) NOT NULL,
@@ -68,7 +68,7 @@ CREATE TABLE `subscriptions` (
 	CONSTRAINT `subscriptions_id` PRIMARY KEY(`id`),
 	CONSTRAINT `subscriptions_tenant_id_unique` UNIQUE(`tenant_id`)
 );
---> statement-breakpoint
+
 CREATE TABLE `tenants` (
 	`id` varchar(36) NOT NULL,
 	`name` varchar(255) NOT NULL,
@@ -80,7 +80,7 @@ CREATE TABLE `tenants` (
 	CONSTRAINT `tenants_id` PRIMARY KEY(`id`),
 	CONSTRAINT `tenants_slug_unique` UNIQUE(`slug`)
 );
---> statement-breakpoint
+
 CREATE TABLE `users` (
 	`id` varchar(36) NOT NULL,
 	`tenant_id` varchar(36) NOT NULL,
@@ -92,18 +92,18 @@ CREATE TABLE `users` (
 	CONSTRAINT `users_id` PRIMARY KEY(`id`),
 	CONSTRAINT `users_email_unique` UNIQUE(`email`)
 );
---> statement-breakpoint
-ALTER TABLE `classes` ADD CONSTRAINT `classes_tenant_id_tenants_id_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `classes` ADD CONSTRAINT `classes_course_id_courses_id_fk` FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `classes` ADD CONSTRAINT `classes_teacher_id_users_id_fk` FOREIGN KEY (`teacher_id`) REFERENCES `users`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `courses` ADD CONSTRAINT `courses_tenant_id_tenants_id_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `enrollments` ADD CONSTRAINT `enrollments_tenant_id_tenants_id_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `enrollments` ADD CONSTRAINT `enrollments_student_id_users_id_fk` FOREIGN KEY (`student_id`) REFERENCES `users`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `enrollments` ADD CONSTRAINT `enrollments_course_id_courses_id_fk` FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `enrollments` ADD CONSTRAINT `enrollments_class_id_classes_id_fk` FOREIGN KEY (`class_id`) REFERENCES `classes`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `enrollments` ADD CONSTRAINT `enrollments_mentor_id_users_id_fk` FOREIGN KEY (`mentor_id`) REFERENCES `users`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `plan_features` ADD CONSTRAINT `plan_features_plan_id_plans_id_fk` FOREIGN KEY (`plan_id`) REFERENCES `plans`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `plan_features` ADD CONSTRAINT `plan_features_feature_id_features_id_fk` FOREIGN KEY (`feature_id`) REFERENCES `features`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `subscriptions` ADD CONSTRAINT `subscriptions_tenant_id_tenants_id_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `subscriptions` ADD CONSTRAINT `subscriptions_plan_id_plans_id_fk` FOREIGN KEY (`plan_id`) REFERENCES `plans`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+
+ALTER TABLE `classes` ADD CONSTRAINT `classes_tenant_id_tenants_id_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `classes` ADD CONSTRAINT `classes_course_id_courses_id_fk` FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `classes` ADD CONSTRAINT `classes_teacher_id_users_id_fk` FOREIGN KEY (`teacher_id`) REFERENCES `users`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `courses` ADD CONSTRAINT `courses_tenant_id_tenants_id_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `enrollments` ADD CONSTRAINT `enrollments_tenant_id_tenants_id_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `enrollments` ADD CONSTRAINT `enrollments_student_id_users_id_fk` FOREIGN KEY (`student_id`) REFERENCES `users`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `enrollments` ADD CONSTRAINT `enrollments_course_id_courses_id_fk` FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `enrollments` ADD CONSTRAINT `enrollments_class_id_classes_id_fk` FOREIGN KEY (`class_id`) REFERENCES `classes`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `enrollments` ADD CONSTRAINT `enrollments_mentor_id_users_id_fk` FOREIGN KEY (`mentor_id`) REFERENCES `users`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `plan_features` ADD CONSTRAINT `plan_features_plan_id_plans_id_fk` FOREIGN KEY (`plan_id`) REFERENCES `plans`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `plan_features` ADD CONSTRAINT `plan_features_feature_id_features_id_fk` FOREIGN KEY (`feature_id`) REFERENCES `features`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `subscriptions` ADD CONSTRAINT `subscriptions_tenant_id_tenants_id_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `subscriptions` ADD CONSTRAINT `subscriptions_plan_id_plans_id_fk` FOREIGN KEY (`plan_id`) REFERENCES `plans`(`id`) ON DELETE no action ON UPDATE no action;
 ALTER TABLE `users` ADD CONSTRAINT `users_tenant_id_tenants_id_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON DELETE no action ON UPDATE no action;

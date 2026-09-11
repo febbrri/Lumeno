@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { CloudUpload, X, Eye, EyeOff } from 'lucide-react';
+import Img from 'next/image';
 
 interface AddTenantDrawerProps {
     isOpen: boolean;
@@ -85,7 +86,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
     }
 
     return (
-        <div className="relative min-h-screen bg-gray-100 p-8">
+        <div className="relative min-h-screen bg-background p-8">
             {}
             <div
                 className={`fixed inset-0 bg-black/40 z-40 transition-opacity duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
@@ -95,18 +96,18 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
             {}
             <div
-                className={`fixed top-0 right-0 w-full max-w-[450px] h-full bg-slate-50 shadow-2xl z-50 flex flex-col transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'
+                className={`fixed top-0 right-0 w-full max-w-[450px] h-full bg-background shadow-2xl z-50 flex flex-col transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'
                     }`}
             >
                 {}
-                <div className="p-6 bg-white border-b border-gray-200 flex justify-between items-center">
+                <div className="p-6 bg-surface border-b border-border flex justify-between items-center">
                     <div>
-                        <h2 className="text-xl font-bold text-gray-900">Tambah Tenant Baru</h2>
-                        <p className="text-xs text-gray-600 mt-1">Daftarkan lembaga baru beserta akun admin perdana.</p>
+                        <h2 className="text-xl font-bold text-foreground">Tambah Tenant Baru</h2>
+                        <p className="text-xs text-muted mt-1">Daftarkan lembaga baru beserta akun admin perdana.</p>
                     </div>
                     <button
                         onClick={onClose}
-                        className="text-gray-400 hover:text-gray-600 text-2xl p-1 transition"
+                        className="text-muted hover:text-foreground text-2xl p-1 transition"
                     >
                         &times;
                     </button>
@@ -115,12 +116,12 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
 
                     {}
-                    <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-4">
-                        <h3 className="text-sm font-bold text-gray-800">Informasi Lembaga</h3>
+                    <div className="bg-surface p-5 rounded-xl border border-border shadow-sm space-y-4">
+                        <h3 className="text-sm font-bold text-foreground">Informasi Lembaga</h3>
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-gray-600 mb-2">Logo Lembaga</label>
+                            <label className="block text-xs font-semibold text-muted mb-2">Logo Lembaga</label>
 
                             <input
                                 ref={fileInputRef}
@@ -138,14 +139,14 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                                         onDragLeave={handleDragLeave}
                                         onDrop={handleDrop}
                                         className={`w-44 h-44 aspect-square border-2 border-dashed rounded-2xl flex flex-col items-center justify-center cursor-pointer transition p-4 text-center ${isDragging
-                                            ? 'border-blue-500 bg-blue-50/60 scale-[0.98]'
-                                            : 'border-gray-300 hover:border-blue-400 bg-gray-50/50 hover:bg-blue-50/20'
+                                            ? 'border-primary bg-primary/10 scale-[0.98]'
+                                            : 'border-border hover:border-primary bg-background hover:bg-primary/5'
                                             }`}
                                     >
-                                        <div className="text-slate-500 mb-2">
+                                        <div className="text-muted mb-2">
                                             <CloudUpload className="w-8 h-8 stroke-[1.75]" />
                                         </div>
-                                        <p className="text-xs text-slate-600 font-medium leading-relaxed">
+                                        <p className="text-xs text-muted font-medium leading-relaxed">
                                             Klik atau seret logo<br />ke sini
                                         </p>
                                     </div>
@@ -162,10 +163,10 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                                         </button>
                                         <div
                                             onClick={() => fileInputRef.current?.click()}
-                                            className="w-full h-full rounded-2xl border-2 border-gray-200 overflow-hidden bg-white p-2 flex items-center justify-center cursor-pointer relative group-hover:border-blue-400 transition shadow-xs"
+                                            className="w-full h-full rounded-2xl border-2 border-border overflow-hidden bg-surface p-2 flex items-center justify-center cursor-pointer relative group-hover:border-primary transition shadow-xs"
                                             title="Klik untuk mengganti gambar"
                                         >
-                                            <img
+                                            <Img
                                                 src={logoPreview}
                                                 alt="Preview Logo"
                                                 className="w-full h-full object-contain rounded-xl"
@@ -178,78 +179,78 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-gray-600 mb-1">Nama Lembaga</label>
+                            <label className="block text-xs font-semibold text-muted mb-1">Nama Lembaga</label>
                             <input
                                 type="text"
                                 placeholder="Masukkan nama lembaga"
-                                className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition placeholder:text-gray-400"
+                                className="w-full text-sm px-3 py-2.5 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition placeholder:text-muted"
                             />
                         </div>
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-gray-600 mb-1">Slug / Subdomain</label>
-                            <div className="flex rounded-lg border border-gray-200 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500">
+                            <label className="block text-xs font-semibold text-muted mb-1">Slug / Subdomain</label>
+                            <div className="flex rounded-lg border border-border overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary">
                                 <input
                                     type="text"
                                     placeholder="nama-slug"
-                                    className="w-full text-sm px-3 py-2.5 text-gray-900 focus:outline-none placeholder:text-gray-400"
+                                    className="w-full text-sm px-3 py-2.5 text-foreground bg-background focus:outline-none placeholder:text-muted"
                                 />
-                                <span className="bg-gray-100 border-l border-gray-200 px-3 py-2.5 text-sm text-gray-500 font-medium flex items-center">
+                                <span className="bg-surface-hover border-l border-border px-3 py-2.5 text-sm text-muted font-medium flex items-center">
                                     .lumeno.com
                                 </span>
                             </div>
-                            <p className="text-[10px] text-gray-400 mt-1">URL: lumeno.com/nama-slug</p>
+                            <p className="text-[10px] text-muted mt-1">URL: lumeno.com/nama-slug</p>
                         </div>
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-gray-600 mb-1">Deskripsi Lembaga</label>
+                            <label className="block text-xs font-semibold text-muted mb-1">Deskripsi Lembaga</label>
                             <textarea
                                 rows={3}
                                 placeholder="Masukkan deskripsi singkat lembaga"
-                                className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition placeholder:text-gray-400 resize-none"
+                                className="w-full text-sm px-3 py-2.5 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition placeholder:text-muted resize-none"
                             />
                         </div>
                     </div>
 
                     {}
-                    <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-4">
-                        <h3 className="text-sm font-bold text-gray-800">Akun Admin Perdana & Paket</h3>
+                    <div className="bg-surface p-5 rounded-xl border border-border shadow-sm space-y-4">
+                        <h3 className="text-sm font-bold text-foreground">Akun Admin Perdana &amp; Paket</h3>
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-gray-600 mb-1">Nama Lengkap Admin</label>
+                            <label className="block text-xs font-semibold text-muted mb-1">Nama Lengkap Admin</label>
                             <input
                                 type="text"
                                 placeholder="Masukkan nama lengkap admin"
-                                className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition placeholder:text-gray-400"
+                                className="w-full text-sm px-3 py-2.5 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition placeholder:text-muted"
                             />
                         </div>
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-gray-600 mb-1">Email Admin</label>
+                            <label className="block text-xs font-semibold text-muted mb-1">Email Admin</label>
                             <input
                                 type="email"
                                 placeholder="admin@lembaga.sch.id"
-                                className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition placeholder:text-gray-400"
+                                className="w-full text-sm px-3 py-2.5 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition placeholder:text-muted"
                             />
                         </div>
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-gray-600 mb-1">Password Admin</label>
+                            <label className="block text-xs font-semibold text-muted mb-1">Password Admin</label>
                             <div className="relative">
                                 <input
                                     type={showPassword ? "text" : "password"}
                                     placeholder="Masukkan password admin"
-                                    className="w-full text-sm px-3 py-2.5 pr-10 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition placeholder:text-gray-400"
+                                    className="w-full text-sm px-3 py-2.5 pr-10 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition placeholder:text-muted"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-foreground transition"
                                 >
                                     {showPassword ? (
                                         <EyeOff className="w-4 h-4" />
@@ -262,8 +263,8 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-gray-600 mb-1">Pilih Plan</label>
-                            <select className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition appearance-none cursor-pointer">
+                            <label className="block text-xs font-semibold text-muted mb-1">Pilih Plan</label>
+                            <select className="w-full text-sm px-3 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition appearance-none cursor-pointer">
                                 <option value="basic">Basic</option>
                                 <option value="pro">Pro</option>
                                 <option value="enterprise">Enterprise</option>
@@ -273,17 +274,17 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                         {}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-xs font-semibold text-gray-600 mb-1">Tanggal Mulai</label>
+                                <label className="block text-xs font-semibold text-muted mb-1">Tanggal Mulai</label>
                                 <input
                                     type="date"
-                                    className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                                    className="w-full text-sm px-3 py-2.5 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-gray-600 mb-1">Tanggal Berakhir</label>
+                                <label className="block text-xs font-semibold text-muted mb-1">Tanggal Berakhir</label>
                                 <input
                                     type="date"
-                                    className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                                    className="w-full text-sm px-3 py-2.5 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                                 />
                             </div>
                         </div>
@@ -291,18 +292,18 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                 </div>
 
                 {}
-                <div className="p-4 bg-white border-t border-gray-200 flex justify-between items-center gap-3">
+                <div className="p-4 bg-surface border-t border-border flex justify-between items-center gap-3">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-6 py-3 w-full max-w-[200px] border border-gray-200 text-sm font-semibold rounded-xl text-gray-700 hover:bg-gray-50 transition cursor-pointer"
+                        className="px-6 py-3 w-full max-w-[200px] border border-border text-sm font-semibold rounded-xl text-foreground hover:bg-surface-hover transition cursor-pointer"
                     >
                         Batal
                     </button>
                     <button
                         type="button"
                         onClick={handleSaveAndNext}
-                        className="px-6 py-3 w-full max-w-[200px] bg-blue-600 text-sm font-semibold text-white rounded-xl hover:bg-blue-700 shadow-sm transition cursor-pointer"
+                        className="px-6 py-3 w-full max-w-[200px] bg-primary text-sm font-semibold text-primary-foreground rounded-xl hover:bg-primary-hover shadow-sm transition cursor-pointer"
                     >
                         Selanjutnya
                     </button>

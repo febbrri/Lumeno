@@ -11,6 +11,18 @@ import type { DashboardStats } from '@/domain/dashboard';
 import type { PasswordResetOtp } from '@/domain/passwordReset';
 import type { Invoice, InvoiceStatus } from '@/domain/invoices';
 import type { SendEmailInput } from '@/infrastructure/email/EmailService';
+import type {
+  Feature,
+  FeatureType,
+  CreateFeatureInput,
+  Plan,
+  CreatePlanInput,
+  PlanFeatureItem,
+  Subscription,
+  SubscriptionStatus,
+  SubscriptionOverrideItem,
+} from '@/domain/entitlements';
+import { parseFeatureValue } from '@/domain/entitlements';
 
 export interface FakeUserRecord extends User {
   passwordHash: string;
@@ -21,6 +33,8 @@ export interface FakePlanRecord {
   name: string;
   price: number;
   billingCycle: string;
+  description?: string | null;
+  createdAt?: Date;
 }
 
 export interface FakeSubscriptionRecord {
@@ -28,6 +42,17 @@ export interface FakeSubscriptionRecord {
   tenantId: string;
   planId: string;
   status: string;
+  startDate?: Date;
+  endDate?: Date;
+  createdAt?: Date;
+}
+
+export interface FakeFeatureRecord {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  type: FeatureType;
 }
 
 export interface FakeStore {
@@ -37,6 +62,11 @@ export interface FakeStore {
   subscriptionsByTenantId: Map<string, FakeSubscriptionRecord>;
   passwordResetTokens: Map<string, PasswordResetOtp>;
   invoices: Map<string, Invoice>;
+  featuresByCode: Map<string, FakeFeatureRecord>;
+  
+  planFeaturesByPlanId: Map<string, Map<string, string>>;
+  
+  subscriptionOverrides: Map<string, Map<string, string>>;
 }
 
 export function createFakeStore(): FakeStore {
@@ -47,6 +77,9 @@ export function createFakeStore(): FakeStore {
     subscriptionsByTenantId: new Map(),
     passwordResetTokens: new Map(),
     invoices: new Map(),
+    featuresByCode: new Map(),
+    planFeaturesByPlanId: new Map(),
+    subscriptionOverrides: new Map(),
   };
 }
 
@@ -56,6 +89,43 @@ export function seedPlan(store: FakeStore, plan: FakePlanRecord) {
 
 export function seedSubscription(store: FakeStore, sub: Omit<FakeSubscriptionRecord, 'id'> & { id?: string }) {
   store.subscriptionsByTenantId.set(sub.tenantId, { id: sub.id ?? randomUUID(), ...sub });
+}
+
+export function seedFeature(
+  store: FakeStore,
+  feature: Omit<FakeFeatureRecord, 'id' | 'description'> & { id?: string; description?: string | null }
+): FakeFeatureRecord {
+  const record: FakeFeatureRecord = {
+    id: feature.id ?? randomUUID(),
+    code: feature.code,
+    name: feature.name,
+    description: feature.description ?? null,
+    type: feature.type,
+  };
+  store.featuresByCode.set(record.code, record);
+  return record;
+}
+
+
+
+export function seedPlanFeature(store: FakeStore, params: { planId: string; featureCode: string; value: string }) {
+  const feature = store.featuresByCode.get(params.featureCode);
+  if (!feature) {
+    throw new Error(`seedPlanFeature: feature code "${params.featureCode}" belum di-seed`);
+  }
+  const map = store.planFeaturesByPlanId.get(params.planId) ?? new Map<string, string>();
+  map.set(feature.id, params.value);
+  store.planFeaturesByPlanId.set(params.planId, map);
+}
+
+export function seedOverride(store: FakeStore, params: { subscriptionId: string; featureCode: string; value: string }) {
+  const feature = store.featuresByCode.get(params.featureCode);
+  if (!feature) {
+    throw new Error(`seedOverride: feature code "${params.featureCode}" belum di-seed`);
+  }
+  const map = store.subscriptionOverrides.get(params.subscriptionId) ?? new Map<string, string>();
+  map.set(feature.id, params.value);
+  store.subscriptionOverrides.set(params.subscriptionId, map);
 }
 
 export class FakeTenantRepository {
@@ -328,5 +398,210 @@ export class FakeEmailService {
 
   async send(input: SendEmailInput): Promise<void> {
     this.sentEmails.push(input);
+  }
+}
+
+export class FakeEntitlementRepository {
+  constructor(private store: FakeStore) {}
+
+  private toFeature(record: FakeFeatureRecord): Feature {
+    return { id: record.id, code: record.code, name: record.name, description: record.description, type: record.type };
+  }
+
+  private toPlan(record: FakePlanRecord): Plan {
+    return {
+      id: record.id,
+      name: record.name,
+      price: record.price,
+      billingCycle: record.billingCycle,
+      description: record.description ?? null,
+      createdAt: record.createdAt ?? null,
+    };
+  }
+
+  private toSubscription(record: FakeSubscriptionRecord): Subscription {
+    return {
+      id: record.id,
+      tenantId: record.tenantId,
+      planId: record.planId,
+      status: record.status as SubscriptionStatus,
+      startDate: record.startDate ?? new Date(),
+      endDate: record.endDate ?? new Date(),
+      createdAt: record.createdAt ?? null,
+    };
+  }
+
+  private findFeatureRecordById(id: string): FakeFeatureRecord | undefined {
+    return [...this.store.featuresByCode.values()].find((f) => f.id === id);
+  }
+
+  
+
+  async createFeature(input: CreateFeatureInput): Promise<Feature> {
+    const record: FakeFeatureRecord = {
+      id: randomUUID(),
+      code: input.code,
+      name: input.name,
+      description: input.description ?? null,
+      type: input.type,
+    };
+    this.store.featuresByCode.set(record.code, record);
+    return this.toFeature(record);
+  }
+
+  async findFeatureByCode(code: string): Promise<Feature | null> {
+    const record = this.store.featuresByCode.get(code);
+    return record ? this.toFeature(record) : null;
+  }
+
+  async findFeatureById(id: string): Promise<Feature | null> {
+    const record = this.findFeatureRecordById(id);
+    return record ? this.toFeature(record) : null;
+  }
+
+  async listFeatures(): Promise<Feature[]> {
+    return [...this.store.featuresByCode.values()].map((f) => this.toFeature(f));
+  }
+
+  
+
+  async createPlan(input: CreatePlanInput): Promise<Plan> {
+    const record: FakePlanRecord = {
+      id: randomUUID(),
+      name: input.name,
+      price: input.price,
+      billingCycle: input.billingCycle,
+      description: input.description ?? null,
+      createdAt: new Date(),
+    };
+    this.store.plansById.set(record.id, record);
+    return this.toPlan(record);
+  }
+
+  async findPlanById(id: string): Promise<Plan | null> {
+    const record = this.store.plansById.get(id);
+    return record ? this.toPlan(record) : null;
+  }
+
+  async listPlans(): Promise<Plan[]> {
+    return [...this.store.plansById.values()].map((p) => this.toPlan(p));
+  }
+
+  
+
+  async setPlanFeature(planId: string, featureId: string, value: string): Promise<void> {
+    const map = this.store.planFeaturesByPlanId.get(planId) ?? new Map<string, string>();
+    map.set(featureId, value);
+    this.store.planFeaturesByPlanId.set(planId, map);
+  }
+
+  async removePlanFeature(planId: string, featureId: string): Promise<void> {
+    this.store.planFeaturesByPlanId.get(planId)?.delete(featureId);
+  }
+
+  async getPlanFeatureValue(planId: string, featureId: string): Promise<string | null> {
+    return this.store.planFeaturesByPlanId.get(planId)?.get(featureId) ?? null;
+  }
+
+  async listPlanFeatures(planId: string): Promise<PlanFeatureItem[]> {
+    const map = this.store.planFeaturesByPlanId.get(planId);
+    if (!map) return [];
+
+    const items: PlanFeatureItem[] = [];
+    for (const [featureId, rawValue] of map.entries()) {
+      const feature = this.findFeatureRecordById(featureId);
+      if (!feature) continue;
+      items.push({
+        featureId,
+        featureCode: feature.code,
+        featureName: feature.name,
+        featureType: feature.type,
+        value: parseFeatureValue(feature.type, rawValue),
+      });
+    }
+    return items;
+  }
+
+  
+
+  async createSubscription(data: {
+    tenantId: string;
+    planId: string;
+    status: SubscriptionStatus;
+    startDate: Date;
+    endDate: Date;
+  }): Promise<Subscription> {
+    const record: FakeSubscriptionRecord = {
+      id: randomUUID(),
+      tenantId: data.tenantId,
+      planId: data.planId,
+      status: data.status,
+      startDate: data.startDate,
+      endDate: data.endDate,
+      createdAt: new Date(),
+    };
+    this.store.subscriptionsByTenantId.set(data.tenantId, record);
+    return this.toSubscription(record);
+  }
+
+  async findSubscriptionByTenantId(tenantId: string): Promise<Subscription | null> {
+    const record = this.store.subscriptionsByTenantId.get(tenantId);
+    return record ? this.toSubscription(record) : null;
+  }
+
+  async findSubscriptionById(id: string): Promise<Subscription | null> {
+    const record = [...this.store.subscriptionsByTenantId.values()].find((s) => s.id === id);
+    return record ? this.toSubscription(record) : null;
+  }
+
+  async updateSubscriptionPlan(tenantId: string, planId: string): Promise<Subscription> {
+    const record = this.store.subscriptionsByTenantId.get(tenantId);
+    if (!record) throw new Error('Subscription tidak ditemukan setelah proses update plan');
+    const updated = { ...record, planId };
+    this.store.subscriptionsByTenantId.set(tenantId, updated);
+    return this.toSubscription(updated);
+  }
+
+  async updateSubscriptionStatus(tenantId: string, status: SubscriptionStatus): Promise<Subscription> {
+    const record = this.store.subscriptionsByTenantId.get(tenantId);
+    if (!record) throw new Error('Subscription tidak ditemukan setelah proses update status');
+    const updated = { ...record, status };
+    this.store.subscriptionsByTenantId.set(tenantId, updated);
+    return this.toSubscription(updated);
+  }
+
+  
+
+  async setOverride(subscriptionId: string, featureId: string, value: string): Promise<void> {
+    const map = this.store.subscriptionOverrides.get(subscriptionId) ?? new Map<string, string>();
+    map.set(featureId, value);
+    this.store.subscriptionOverrides.set(subscriptionId, map);
+  }
+
+  async removeOverride(subscriptionId: string, featureId: string): Promise<void> {
+    this.store.subscriptionOverrides.get(subscriptionId)?.delete(featureId);
+  }
+
+  async findOverrideValue(subscriptionId: string, featureId: string): Promise<string | null> {
+    return this.store.subscriptionOverrides.get(subscriptionId)?.get(featureId) ?? null;
+  }
+
+  async listOverrides(subscriptionId: string): Promise<SubscriptionOverrideItem[]> {
+    const map = this.store.subscriptionOverrides.get(subscriptionId);
+    if (!map) return [];
+
+    const items: SubscriptionOverrideItem[] = [];
+    for (const [featureId, rawValue] of map.entries()) {
+      const feature = this.findFeatureRecordById(featureId);
+      if (!feature) continue;
+      items.push({
+        featureId,
+        featureCode: feature.code,
+        featureName: feature.name,
+        featureType: feature.type,
+        value: parseFeatureValue(feature.type, rawValue),
+      });
+    }
+    return items;
   }
 }

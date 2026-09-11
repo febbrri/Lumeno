@@ -65,8 +65,8 @@ export class TenantRepository {
     return updated;
   }
 
-  // Layar Tenant Management - "Edit". Sengaja partial update (cuma field
-  // yang dikirim yang diubah), slug & status gak disentuh di sini.
+  
+  
   async updateInfo(id: string, data: UpdateTenantInput): Promise<Tenant> {
     const database = assertDb();
 
@@ -87,9 +87,9 @@ export class TenantRepository {
     return updated;
   }
 
-  // Layar Tenant Management - tabel utama. LEFT JOIN subscriptions+plans
-  // aman dipake (bukan bikin baris dobel) karena subscriptions.tenantId
-  // itu UNIQUE - relasinya emang one-to-one/zero.
+  
+  
+  
   async listWithPlan(
     params: ListTenantsParams
   ): Promise<{ items: TenantListItem[]; totalItems: number }> {
@@ -146,8 +146,8 @@ export class TenantRepository {
     };
   }
 
-  // Dipake InvoiceRepository buat nentuin nominal invoice - ambil dari
-  // plan yang lagi aktif dilanggan tenant ini saat ini.
+  
+  
   async findActiveSubscriptionWithPlan(
     tenantId: string
   ): Promise<{ subscriptionId: string; planPrice: number } | null> {

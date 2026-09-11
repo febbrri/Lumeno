@@ -1,6 +1,6 @@
 This is a [Next.js](https:
 
-## Getting Started
+
 
 First, run the development server:
 
@@ -20,7 +20,7 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https:
 
-## Learn More
+
 
 To learn more about Next.js, take a look at the following resources:
 
@@ -29,7 +29,7 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https:
 
-## Deploy on Vercel
+
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https:
 

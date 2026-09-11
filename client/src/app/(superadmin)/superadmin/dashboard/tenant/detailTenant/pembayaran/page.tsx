@@ -1,20 +1,82 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import SubMenu from "@/components/layouts/superadmin/SubMenu";
 import Card from "@/components/ui/Card";
-import { Copy, Check, CloudUpload, FileText, CheckCircle2, X } from "lucide-react";
+import Invoice, {
+  InvoiceData,
+  InvoiceStatus,
+  calculateDueDate,
+} from "@/components/ui/Invoice";
+import PaymentHistory, {
+  PaymentHistoryItem,
+} from "@/components/ui/PaymentHistory";
+import {
+  Copy,
+  Check,
+  Send,
+  Loader2,
+  Info,
+  CheckCircle2,
+  X,
+  Mail,
+  User,
+  Sparkles,
+} from "lucide-react";
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "application/pdf", "image/jpg"];
+
+interface AdminTenantData {
+  name: string;
+  email: string;
+  role: string;
+  institution: string;
+}
+
+
+const dummyAdminTenant: AdminTenantData = {
+  name: "Shaka",
+  email: "admin@smklumeno.sch.id",
+  role: "Admin Tenant",
+  institution: "Neo One Academy",
+};
+
+
+const initialPayments: PaymentHistoryItem[] = [
+  {
+    id: "inv-prev-1",
+    receipt: "#INV-202608-001",
+    plan: "Pro (Bulanan)",
+    period: "24 Ags 2026 - 24 Sep 2026",
+    amount: 555000,
+    status: "paid",
+  },
+];
 
 export default function PembayaranPage() {
   const [copied, setCopied] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isSending, setIsSending] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "info";
+    title: string;
+    message: string;
+  } | null>(null);
+
+  
+  const [adminTenant] = useState<AdminTenantData>(dummyAdminTenant);
+
+  
+  const [payments, setPayments] = useState<PaymentHistoryItem[]>(initialPayments);
+
+  
+  const [currentInvoice, setCurrentInvoice] = useState<InvoiceData>({
+    invoiceNumber: "INV-202609-001",
+    amount: 555000,
+    status: "unpaid",
+    issuedAt: "2026-09-06",
+    dueDate: "2026-09-13", 
+    paidAt: null,
+  });
 
   const accountNumber = "1234567890";
 
@@ -24,67 +86,64 @@ export default function PembayaranPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const validateAndSetFile = (file: File) => {
-    setErrorMessage(null);
+  
+  const handleKirimInvoice = () => {
+    setIsSending(true);
+    setFeedback(null);
 
-    const fileType = file.type.toLowerCase();
-    const fileName = file.name.toLowerCase();
-    const isExtensionValid =
-      fileName.endsWith(".jpg") ||
-      fileName.endsWith(".jpeg") ||
-      fileName.endsWith(".png") ||
-      fileName.endsWith(".pdf");
+    
+    setTimeout(() => {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      const issuedAtStr = `${year}-${month}-${day}`; 
+      const dueDateStr = calculateDueDate(issuedAtStr); 
 
-    if (!ALLOWED_TYPES.includes(fileType) && !isExtensionValid) {
-      setErrorMessage("Format file tidak didukung. Gunakan JPG, PNG, atau PDF.");
-      return;
-    }
+      const generatedNumber = `INV-${year}${month}-${String(
+        payments.length + 1
+      ).padStart(3, "0")}`;
 
-    if (file.size > MAX_FILE_SIZE) {
-      setErrorMessage("Ukuran file melebihi batas maksimal 5MB.");
-      return;
-    }
+      const newInvoice: InvoiceData = {
+        invoiceNumber: generatedNumber,
+        amount: 555000,
+        status: "unpaid",
+        issuedAt: issuedAtStr,
+        dueDate: dueDateStr,
+        paidAt: null,
+      };
 
-    setSelectedFile(file);
+      
+      setCurrentInvoice(newInvoice);
+
+      
+      const newHistoryItem: PaymentHistoryItem = {
+        id: `inv-${Date.now()}`,
+        receipt: `#${generatedNumber}`,
+        plan: "Pro (Bulanan)",
+        period: "24 Sep 2026 - 24 Okt 2026",
+        amount: 555000,
+        status: "unpaid",
+      };
+
+      setPayments((prev) => [newHistoryItem, ...prev]);
+      setIsSending(false);
+
+      setFeedback({
+        type: "success",
+        title: "Invoice Berhasil Dibuat & Dikirim (Simulasi)",
+        message: `Invoice #${generatedNumber} telah dibuat dengan batas jatuh tempo 7 hari (${dueDateStr}) dan disiapkan untuk dikirim ke ${adminTenant.email}. (Mode Prototype: menunggu integrasi Backend).`,
+      });
+    }, 600);
   };
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      validateAndSetFile(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      validateAndSetFile(e.target.files[0]);
-    }
-  };
-
-  const handleRemoveFile = () => {
-    setSelectedFile(null);
-    setErrorMessage(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  const formatFileSize = (bytes: number) => {
-    if (bytes < 1024 * 1024) {
-      return `${(bytes / 1024).toFixed(1)} KB`;
-    }
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  
+  const handleSimulateStatusChange = (status: InvoiceStatus) => {
+    setCurrentInvoice((prev) => ({
+      ...prev,
+      status,
+      paidAt: status === "paid" ? "2026-09-07" : null,
+    }));
   };
 
   return (
@@ -94,6 +153,37 @@ export default function PembayaranPage() {
 
       <div className="space-y-8">
         {}
+        {feedback && (
+          <div
+            className={`flex items-start justify-between gap-3 rounded-xl border p-4 shadow-2xs transition-all ${
+              feedback.type === "success"
+                ? "border-success/30 bg-success/10 text-foreground"
+                : "border-primary/30 bg-primary/10 text-foreground"
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" />
+              <div>
+                <h4 className="text-sm font-bold text-foreground">
+                  {feedback.title}
+                </h4>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  {feedback.message}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFeedback(null)}
+              className="p-1 text-muted hover:text-foreground cursor-pointer transition-colors"
+              title="Tutup pemberitahuan"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        {}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {}
           <div className="lg:col-span-7 flex flex-col gap-6">
@@ -101,81 +191,114 @@ export default function PembayaranPage() {
             <Card title="Informasi Rekening Pembayaran">
               <div className="space-y-4 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Bank</span>
-                  <span className="font-bold text-slate-900">BCA</span>
+                  <span className="text-muted">Bank</span>
+                  <span className="font-bold text-foreground">BCA</span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">No Rekening</span>
+                  <span className="text-muted">No Rekening</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900">
+                    <span className="font-bold text-foreground">
                       {accountNumber}
                     </span>
                     <button
                       type="button"
                       onClick={handleCopy}
-                      className="text-blue-600 hover:text-blue-700 cursor-pointer p-0.5 inline-flex items-center"
+                      className="text-primary hover:text-primary-hover cursor-pointer p-0.5 inline-flex items-center"
                       title="Salin Nomor Rekening"
                     >
                       {copied ? (
-                        <Check className="w-4 h-4 text-emerald-600" />
+                        <Check className="w-4 h-4 text-success" />
                       ) : (
-                        <Copy className="w-3.5 h-3.5 text-blue-600" />
+                        <Copy className="w-3.5 h-3.5 text-primary" />
                       )}
                     </button>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Atas Nama</span>
-                  <span className="font-bold text-slate-900">PT Lumeno Indonesia</span>
+                  <span className="text-muted">Atas Nama</span>
+                  <span className="font-bold text-foreground">
+                    PT Lumeno Indonesia
+                  </span>
                 </div>
               </div>
             </Card>
 
             {}
-            <Card title="Instruksi Pembayaran">
-              <div className="space-y-3 text-sm text-slate-600 leading-relaxed">
-                <p>1. Lakukan transfer manual ke rekening yang tertera di atas.</p>
-                <p>2. Pastikan nominal transfer sesuai dengan total tagihan.</p>
-                <p>3. Simpan bukti transfer dalam format JPG, PNG, atau PDF.</p>
-                <p>4. Unggah bukti transfer pada form &quot;Bukti Pembayaran&quot; di bawah ini.</p>
-                <p>5. Klik tombol &quot;Kirim Bukti Pembayaran&quot;.</p>
-                <p>6. Tunggu verifikasi admin maksimal 1×24 jam untuk aktivasi tenant.</p>
+            <Card title="Instruksi Pengiriman Invoice">
+              <div className="space-y-3 text-sm text-muted leading-relaxed">
+                <p>
+                  1. Periksa rincian paket subscription dan nomor rekening tujuan pembayaran.
+                </p>
+                <p>
+                  2. Klik tombol <strong>&quot;Kirim Invoice&quot;</strong> di bawah untuk membuat invoice resmi sekaligus mengirimkannya secara otomatis ke email Admin Tenant.
+                </p>
+                <p>
+                  3. Invoice diterbitkan dengan tenggat waktu jatuh tempo <strong>7 hari</strong> (due date: issuedAt + 7 hari).
+                </p>
+                <p>
+                  4. Admin Tenant menerima invoice di email terdaftar dan melakukan pembayaran via transfer bank.
+                </p>
+                <p>
+                  5. Status invoice akan diperbarui secara otomatis (<code>UNPAID</code> &rarr; <code>PAID</code> / <code>OVERDUE</code> / <code>CANCELED</code>).
+                </p>
               </div>
             </Card>
           </div>
 
           {}
-          <div className="lg:col-span-5">
-            <Card title="Ringkasan Pembayaran">
+          <div className="lg:col-span-5 flex flex-col gap-6">
+            <Card title="Ringkasan Tagihan">
               <div className="space-y-4 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Plan</span>
-                  <span className="font-bold text-slate-900">Pro (Bulanan)</span>
+                  <span className="text-muted">Plan</span>
+                  <span className="font-bold text-foreground">Pro (Bulanan)</span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Nominal</span>
-                  <span className="text-slate-800">Rp 500.000</span>
+                  <span className="text-muted">Nominal</span>
+                  <span className="text-foreground">Rp 500.000</span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Pajak (11%)</span>
-                  <span className="text-slate-800">Rp 55.000</span>
+                  <span className="text-muted">Pajak (11%)</span>
+                  <span className="text-foreground">Rp 55.000</span>
                 </div>
 
-                <div className="my-4 border-t border-dashed border-slate-200" />
+                <div className="my-4 border-t border-dashed border-border" />
 
                 <div className="flex items-baseline justify-between">
-                  <span className="text-sm font-medium text-slate-600">TOTAL</span>
-                  <span className="text-3xl font-extrabold text-[#0058BD]">
+                  <span className="text-sm font-medium text-muted">TOTAL TAGIHAN</span>
+                  <span className="text-3xl font-extrabold text-primary">
                     Rp 555.000
                   </span>
                 </div>
 
-                <div className="mt-8 rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-500">
-                  Pembayaran Berikutnya: 24 Sep 2026
+                {}
+                <div className="mt-4 rounded-xl border border-border bg-background p-3.5 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                    <User className="h-3.5 w-3.5 text-primary" />
+                    <span>Penerima Tagihan:</span>
+                  </div>
+                  <div className="space-y-1 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted">Admin Tenant:</span>
+                      <span className="font-medium text-foreground">{adminTenant.name}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted">Lembaga:</span>
+                      <span className="font-medium text-foreground">{adminTenant.institution}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted">Email Terdaftar:</span>
+                      <span className="font-semibold text-primary">{adminTenant.email}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-lg bg-surface-hover p-3 text-center text-xs text-muted">
+                  Jatuh tempo pembayaran otomatis dihitung 7 hari setelah invoice dikirim.
                 </div>
               </div>
             </Card>
@@ -183,145 +306,74 @@ export default function PembayaranPage() {
         </div>
 
         {}
-        <div>
-          <h3 className="text-lg font-bold text-slate-900 mb-3">Bukti Pembayaran</h3>
-          <div
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 bg-white transition-colors ${
-              isDragging
-                ? "border-blue-500 bg-blue-50/40"
-                : selectedFile
-                ? "border-emerald-400 bg-emerald-50/20"
-                : "border-slate-300"
-            }`}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".jpg,.jpeg,.png,.pdf"
-              onChange={handleFileChange}
-              className="hidden"
+        <Card title="Faktur / Invoice Pembayaran">
+          <div className="space-y-5">
+            {}
+            <Invoice
+              invoice={currentInvoice}
+              recipientEmail={adminTenant.email}
             />
 
-            {!selectedFile ? (
-              <>
-                <CloudUpload className="w-10 h-10 text-[#0058BD] mb-3" />
-                <p className="text-base font-bold text-slate-900">
-                  Pilih atau seret file ke sini
-                </p>
-                <p className="text-xs text-slate-400 mt-1 mb-4">
-                  Format yang didukung: JPG, PNG, PDF. Maks ukuran 5MB.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="border border-slate-300 rounded-lg px-4 py-2 text-xs font-semibold bg-white text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors cursor-pointer"
-                >
-                  Telusuri File
-                </button>
-              </>
-            ) : (
-              <div className="flex items-center justify-between w-full max-w-md rounded-xl border border-emerald-200 bg-white p-4 shadow-xs">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-900">
-                      {selectedFile.name}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {formatFileSize(selectedFile.size)}
-                    </p>
-                  </div>
+            {}
+            <div className="border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-1.5 text-muted">
+                  <Sparkles className="h-3.5 w-3.5 text-primary" />
+                  <span>Uji Coba Tampilan Status (Mode Prototype):</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Siap
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleRemoveFile}
-                    className="p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
-                    title="Hapus file"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {(["unpaid", "paid", "overdue", "canceled"] as InvoiceStatus[]).map(
+                    (st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => handleSimulateStatusChange(st)}
+                        className={`rounded-md border px-2.5 py-1 text-xs font-medium uppercase transition-colors cursor-pointer ${
+                          currentInvoice.status === st
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-surface text-muted hover:bg-surface-hover hover:text-foreground"
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    )
+                  )}
                 </div>
               </div>
-            )}
-
-            {errorMessage && (
-              <p className="mt-3 text-xs font-medium text-red-600">
-                {errorMessage}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {}
-        <div>
-          <h3 className="text-lg font-bold text-slate-900 mb-3">Riwayat Pembayaran</h3>
-          <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm border-collapse">
-                <thead>
-                  <tr className="bg-slate-50/60 border-b border-slate-200 text-xs font-semibold text-slate-500">
-                    <th className="px-6 py-3.5">Receipt</th>
-                    <th className="px-6 py-3.5">Plan</th>
-                    <th className="px-6 py-3.5">Period</th>
-                    <th className="px-6 py-3.5">Amount</th>
-                    <th className="px-6 py-3.5">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200/80">
-                  <tr className="hover:bg-slate-50/50 transition-colors">
-                    <td className="px-6 py-4 font-semibold text-blue-600">
-                      #INV-202309-001
-                    </td>
-                    <td className="px-6 py-4 text-slate-700">
-                      Pro (Bulanan)
-                    </td>
-                    <td className="px-6 py-4 text-slate-700">
-                      24 Sep 2023 - 24 Okt 2023
-                    </td>
-                    <td className="px-6 py-4 font-bold text-slate-900">
-                      Rp 555.000
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-[#E69100] text-white">
-                        PENDING
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
             </div>
           </div>
-        </div>
+        </Card>
 
         {}
-        <div className="mt-8 border-t border-slate-200 pt-6 flex flex-wrap items-center justify-between gap-4">
+        <PaymentHistory payments={payments} />
+
+        {}
+        <div className="mt-8 border-t border-border pt-6 flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/superadmin/dashboard/tenant/detailTenant/plan"
-            className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            className="rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
           >
             Kembali
           </Link>
 
+          {}
           <button
             type="button"
-            disabled={!selectedFile}
-            className={`rounded-lg px-6 py-2.5 text-sm font-medium transition-colors ${
-              selectedFile
-                ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
-                : "bg-[#E2E8F0] text-slate-500 cursor-not-allowed"
-            }`}
+            onClick={handleKirimInvoice}
+            disabled={isSending}
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
           >
-            Kirim Bukti Pembayaran
+            {isSending ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Memproses &amp; Mengirim...</span>
+              </>
+            ) : (
+              <>
+                <Send className="h-4 w-4" />
+                <span>Kirim Invoice</span>
+              </>
+            )}
           </button>
         </div>
       </div>

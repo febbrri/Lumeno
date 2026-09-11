@@ -7,20 +7,24 @@ import {
   int,
   decimal,
   primaryKey,
+  unique,
 } from 'drizzle-orm/mysql-core';
 
-// ==========================================
-// ENUM VALUE LISTS
-// ==========================================
+
+
+
 export const TENANT_STATUS_VALUES = ['ACTIVE', 'SUSPENDED'] as const;
 export const USER_ROLE_VALUES = ['super_admin', 'tenant_admin', 'teacher', 'student'] as const;
 export const ENROLLMENT_STATUS_VALUES = ['active', 'completed', 'dropped'] as const;
 export const SUBSCRIPTION_STATUS_VALUES = ['active', 'past_due', 'canceled', 'trial'] as const;
 export const INVOICE_STATUS_VALUES = ['unpaid', 'paid', 'overdue', 'canceled'] as const;
 
-// ==========================================
-// CORE IDENTITY & MULTI-TENANT
-// ==========================================
+
+export const FEATURE_TYPE_VALUES = ['boolean', 'quantity', 'custom'] as const;
+
+
+
+
 export const tenants = mysqlTable('tenants', {
   id: varchar('id', { length: 36 }).primaryKey(),
   name: varchar('name', { length: 255 }).notNull(),
@@ -43,9 +47,9 @@ export const users = mysqlTable('users', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
-// ==========================================
-// SUBSCRIPTION & BILLING (SAAS CORE)
-// ==========================================
+
+
+
 export const plans = mysqlTable('plans', {
   id: varchar('id', { length: 36 }).primaryKey(),
   name: varchar('name', { length: 255 }).notNull(), 
@@ -60,7 +64,13 @@ export const features = mysqlTable('features', {
   code: varchar('code', { length: 255 }).notNull().unique(), 
   name: varchar('name', { length: 255 }).notNull(),
   description: text('description'),
+  
+  
+  type: mysqlEnum('type', FEATURE_TYPE_VALUES).notNull().default('boolean'),
 });
+
+
+
 
 export const planFeatures = mysqlTable(
   'plan_features',
@@ -71,7 +81,7 @@ export const planFeatures = mysqlTable(
     featureId: varchar('feature_id', { length: 36 })
       .references(() => features.id)
       .notNull(),
-    limitValue: int('limit_value'),
+    value: varchar('value', { length: 500 }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.planId, table.featureId] })]
 );
@@ -91,9 +101,35 @@ export const subscriptions = mysqlTable('subscriptions', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
-// ==========================================
-// LEARNING MANAGEMENT (TRANSACTIONAL)
-// ==========================================
+
+
+
+
+export const subscriptionOverrides = mysqlTable(
+  'subscription_overrides',
+  {
+    id: varchar('id', { length: 36 }).primaryKey(),
+    subscriptionId: varchar('subscription_id', { length: 36 })
+      .references(() => subscriptions.id)
+      .notNull(),
+    featureId: varchar('feature_id', { length: 36 })
+      .references(() => features.id)
+      .notNull(),
+    value: varchar('value', { length: 500 }).notNull(),
+    createdAt: timestamp('created_at').defaultNow(),
+  },
+  (table) => [
+    
+    unique('subscription_overrides_subscription_id_feature_id_unique').on(
+      table.subscriptionId,
+      table.featureId
+    ),
+  ]
+);
+
+
+
+
 export const courses = mysqlTable('courses', {
   id: varchar('id', { length: 36 }).primaryKey(),
   tenantId: varchar('tenant_id', { length: 36 })
@@ -134,9 +170,9 @@ export const enrollments = mysqlTable('enrollments', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
-// ==========================================
-// FORGOT PASSWORD
-// ==========================================
+
+
+
 export const passwordResetTokens = mysqlTable('password_reset_tokens', {
   id: varchar('id', { length: 36 }).primaryKey(),
   userId: varchar('user_id', { length: 36 })
@@ -149,9 +185,9 @@ export const passwordResetTokens = mysqlTable('password_reset_tokens', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
-// ==========================================
-// INVOICE
-// ==========================================
+
+
+
 export const invoices = mysqlTable('invoices', {
   id: varchar('id', { length: 36 }).primaryKey(),
   tenantId: varchar('tenant_id', { length: 36 })

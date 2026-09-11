@@ -13,6 +13,9 @@ import authRoutes from '@/presentation/routes/authRoutes';
 import dashboardRoutes from '@/presentation/routes/dashboardRoutes';
 import invoiceRoutes from '@/presentation/routes/invoiceRoutes';
 import uploadRoutes from '@/presentation/routes/uploadRoutes';
+import featureRoutes from '@/presentation/routes/featureRoutes';
+import planRoutes from '@/presentation/routes/planRoutes';
+import subscriptionRoutes from '@/presentation/routes/subscriptionRoutes';
 import { requireAuth } from '@/presentation/middleware/authMiddleware';
 
 const app = express();
@@ -37,6 +40,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/uploads', uploadRoutes);
+app.use('/api/features', featureRoutes);
+app.use('/api/plans', planRoutes);
+app.use('/api/subscriptions', subscriptionRoutes);
 
 app.get('/api/profile', requireAuth, (req: Request, res: Response) => {
   res.status(200).json({

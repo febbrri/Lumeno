@@ -76,14 +76,14 @@ export default function TableActivity({
   activities = DEFAULT_ACTIVITIES,
 }: TableActivityProps) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden mt-6">
+    <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden mt-6">
       {}
-      <div className="px-6 py-4 flex flex-row justify-between items-center border-b border-slate-100">
-        <h2 className="text-lg font-bold text-slate-800">{title}</h2>
+      <div className="px-6 py-4 flex flex-row justify-between items-center border-b border-border">
+        <h2 className="text-lg font-bold text-foreground">{title}</h2>
         {buttonText && (
           <button
             onClick={onButtonClick}
-            className="text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors"
+            className="text-sm font-medium text-primary hover:text-primary-hover transition-colors"
           >
             {buttonText}
           </button>
@@ -103,7 +103,7 @@ export default function TableActivity({
                 {}
                 {!isLast && (
                   <span
-                    className="absolute left-3.5 top-8 -bottom-2 w-0.5 bg-slate-200"
+                    className="absolute left-3.5 top-8 -bottom-2 w-0.5 bg-border"
                     aria-hidden="true"
                   />
                 )}
@@ -118,14 +118,14 @@ export default function TableActivity({
                 {}
                 <div className="flex flex-1 justify-between gap-4 pt-0.5">
                   <div className="space-y-1">
-                    <p className="text-sm font-bold text-slate-900 leading-tight">
+                    <p className="text-sm font-bold text-foreground leading-tight">
                       {item.title}
                     </p>
-                    <p className="text-sm text-slate-500 leading-relaxed">
+                    <p className="text-sm text-muted leading-relaxed">
                       {item.description}
                     </p>
                   </div>
-                  <span className="shrink-0 text-xs text-slate-400">
+                  <span className="shrink-0 text-xs text-muted">
                     {item.timestamp}
                   </span>
                 </div>

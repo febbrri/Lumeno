@@ -8,6 +8,13 @@
       "when": 1787720846459,
       "tag": "0000_light_korvac",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1789092338324,
+      "tag": "0001_bitter_dexter_bennett",
+      "breakpoints": true
     }
   ]
 }

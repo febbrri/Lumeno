@@ -20,11 +20,11 @@ declare global {
   }
 }
 
-// JWT_SECRET WAJIB di-set lewat environment variable, tanpa fallback default.
-// Kalau ada fallback hardcoded di sini, siapapun yang baca source code ini bisa
-// bikin token palsu ngaku jadi tenant/role manapun (termasuk super_admin) dan
-// membobol semua proteksi tenant isolation yang ada — makanya server sengaja
-// gak boleh nyala kalau secret ini belum diset dengan benar.
+
+
+
+
+
 const JWT_SECRET = process.env.JWT_SECRET;
 
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
