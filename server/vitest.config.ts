@@ -7,8 +7,6 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     env: {
-      
-      
       JWT_SECRET: 'vitest-only-secret-do-not-use-in-production-32chars-min',
     },
   },

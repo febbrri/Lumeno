@@ -6,9 +6,6 @@ export type FeatureType = (typeof FEATURE_TYPE_VALUES)[number];
 export const SUBSCRIPTION_STATUS_VALUES = ['active', 'past_due', 'canceled', 'trial'] as const;
 export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUS_VALUES)[number];
 
-
-
-
 export type FeatureValue = boolean | number | string;
 
 export interface Feature {
@@ -94,14 +91,6 @@ export interface EntitlementCheckResult {
   source: EntitlementSource;
 }
 
-
-
-
-
-
-
-
-
 export function validateFeatureValueForType(type: FeatureType, value: FeatureValue): void {
   if (type === 'boolean' && typeof value !== 'boolean') {
     throw new AppError('Value untuk feature bertipe boolean harus true atau false', 400);
@@ -118,14 +107,10 @@ export function validateFeatureValueForType(type: FeatureType, value: FeatureVal
   }
 }
 
-
-
-
 export function serializeFeatureValue(type: FeatureType, value: FeatureValue): string {
   validateFeatureValueForType(type, value);
   return String(value);
 }
-
 
 export function parseFeatureValue(type: FeatureType, rawValue: string): FeatureValue {
   switch (type) {
@@ -138,9 +123,6 @@ export function parseFeatureValue(type: FeatureType, rawValue: string): FeatureV
       return rawValue;
   }
 }
-
-
-
 
 export function isFeatureValueTruthy(type: FeatureType, value: FeatureValue): boolean {
   switch (type) {

@@ -63,9 +63,7 @@ export interface FakeStore {
   passwordResetTokens: Map<string, PasswordResetOtp>;
   invoices: Map<string, Invoice>;
   featuresByCode: Map<string, FakeFeatureRecord>;
-  
   planFeaturesByPlanId: Map<string, Map<string, string>>;
-  
   subscriptionOverrides: Map<string, Map<string, string>>;
 }
 
@@ -105,8 +103,6 @@ export function seedFeature(
   store.featuresByCode.set(record.code, record);
   return record;
 }
-
-
 
 export function seedPlanFeature(store: FakeStore, params: { planId: string; featureCode: string; value: string }) {
   const feature = store.featuresByCode.get(params.featureCode);
@@ -217,7 +213,8 @@ export class FakeTenantRepository {
 
   async createWithAdmin(
     tenantData: CreateTenantInput,
-    adminData: CreateAdminUserInput
+    adminData: CreateAdminUserInput,
+    subscriptionData: { planId: string; status: SubscriptionStatus; startDate: Date; endDate: Date }
   ): Promise<{ tenant: Tenant; admin: User }> {
     const tenantId = randomUUID();
     const adminId = randomUUID();
@@ -244,6 +241,15 @@ export class FakeTenantRepository {
 
     this.store.tenants.set(tenantId, tenant);
     this.store.usersByEmail.set(admin.email, admin);
+    this.store.subscriptionsByTenantId.set(tenantId, {
+      id: randomUUID(),
+      tenantId,
+      planId: subscriptionData.planId,
+      status: subscriptionData.status,
+      startDate: subscriptionData.startDate,
+      endDate: subscriptionData.endDate,
+      createdAt: new Date(),
+    });
 
     return { tenant, admin };
   }
@@ -435,8 +441,6 @@ export class FakeEntitlementRepository {
     return [...this.store.featuresByCode.values()].find((f) => f.id === id);
   }
 
-  
-
   async createFeature(input: CreateFeatureInput): Promise<Feature> {
     const record: FakeFeatureRecord = {
       id: randomUUID(),
@@ -463,8 +467,6 @@ export class FakeEntitlementRepository {
     return [...this.store.featuresByCode.values()].map((f) => this.toFeature(f));
   }
 
-  
-
   async createPlan(input: CreatePlanInput): Promise<Plan> {
     const record: FakePlanRecord = {
       id: randomUUID(),
@@ -486,8 +488,6 @@ export class FakeEntitlementRepository {
   async listPlans(): Promise<Plan[]> {
     return [...this.store.plansById.values()].map((p) => this.toPlan(p));
   }
-
-  
 
   async setPlanFeature(planId: string, featureId: string, value: string): Promise<void> {
     const map = this.store.planFeaturesByPlanId.get(planId) ?? new Map<string, string>();
@@ -521,8 +521,6 @@ export class FakeEntitlementRepository {
     }
     return items;
   }
-
-  
 
   async createSubscription(data: {
     tenantId: string;
@@ -569,8 +567,6 @@ export class FakeEntitlementRepository {
     this.store.subscriptionsByTenantId.set(tenantId, updated);
     return this.toSubscription(updated);
   }
-
-  
 
   async setOverride(subscriptionId: string, featureId: string, value: string): Promise<void> {
     const map = this.store.subscriptionOverrides.get(subscriptionId) ?? new Map<string, string>();

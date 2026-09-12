@@ -20,6 +20,8 @@ export const createTenantWithAdminSchema = z.object({
 
   adminPassword: z.string({ message: 'Password admin harus berupa teks' })
     .min(8, 'Password admin minimal 8 karakter'),
+
+  planId: z.string({ message: 'planId wajib diisi' }).uuid('planId harus berupa UUID yang valid'),
 });
 
 export const checkTenantSlugSchema = z.object({

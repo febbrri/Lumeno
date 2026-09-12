@@ -3,13 +3,6 @@ import { EntitlementService } from '@/application/services/EntitlementService';
 import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
 import { AppError } from '@/domain/errors';
 
-
-
-
-
-
-
-
 export const requireFeature = (featureCode: string) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {

@@ -5,11 +5,13 @@ import { RequestPasswordResetUseCase } from '@/application/use-cases/RequestPass
 import { ResetPasswordUseCase } from '@/application/use-cases/ResetPasswordUseCase';
 import { CreateTenantWithAdminUseCase } from '@/application/use-cases/CreateTenantWithAdminUseCase';
 import {
+  seedPlan,
   createFakeStore,
   FakeTenantRepository,
   FakeUserRepository,
   FakePasswordResetRepository,
   FakeEmailService,
+  FakeEntitlementRepository,
   type FakeStore,
 } from '../helpers/fakeRepositories';
 
@@ -28,6 +30,7 @@ describe('Fitur Forgot Password (OTP)', () => {
 
   beforeEach(async () => {
     store = createFakeStore();
+    seedPlan(store, { id: 'plan-test', name: 'Test Plan', price: 100000, billingCycle: 'monthly' });
     userRepo = new FakeUserRepository(store);
     const resetRepo = new FakePasswordResetRepository(store);
     emailService = new FakeEmailService();
@@ -36,10 +39,11 @@ describe('Fitur Forgot Password (OTP)', () => {
     resetPasswordUseCase = new ResetPasswordUseCase(userRepo, resetRepo);
 
     const tenantRepo = new FakeTenantRepository(store);
-    const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo as any, userRepo as any);
+    const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo as any, userRepo as any, new FakeEntitlementRepository(store) as any);
     await createUseCase.execute({
       name: 'X Academy', slug: 'x-academy',
       adminName: 'Budi', adminEmail: 'admin@x.test', adminPassword: 'passwordLama123',
+      planId: 'plan-test',
     });
   });
 

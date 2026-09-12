@@ -3,9 +3,11 @@ import bcrypt from 'bcrypt';
 import { CreateTenantWithAdminUseCase } from '@/application/use-cases/CreateTenantWithAdminUseCase';
 import { AppError } from '@/domain/errors';
 import {
+  seedPlan,
   createFakeStore,
   FakeTenantRepository,
   FakeUserRepository,
+  FakeEntitlementRepository,
   type FakeStore,
 } from '../helpers/fakeRepositories';
 
@@ -15,9 +17,11 @@ describe('Use Case 1: CreateTenantWithAdminUseCase', () => {
 
   beforeEach(() => {
     store = createFakeStore();
+    seedPlan(store, { id: 'plan-test', name: 'Test Plan', price: 100000, billingCycle: 'monthly' });
     useCase = new CreateTenantWithAdminUseCase(
       new FakeTenantRepository(store) as any,
-      new FakeUserRepository(store) as any
+      new FakeUserRepository(store) as any,
+      new FakeEntitlementRepository(store) as any
     );
   });
 
@@ -30,6 +34,7 @@ describe('Use Case 1: CreateTenantWithAdminUseCase', () => {
       adminName: 'Budi Admin',
       adminEmail: 'admin@xacademy.test',
       adminPassword: 'rahasia123',
+      planId: 'plan-test',
     });
 
     expect(result.tenant.slug).toBe('x-academy');
@@ -45,6 +50,7 @@ describe('Use Case 1: CreateTenantWithAdminUseCase', () => {
       adminName: 'Budi Admin',
       adminEmail: 'admin@xacademy.test',
       adminPassword: 'rahasia123',
+      planId: 'plan-test',
     });
 
     const stored = store.usersByEmail.get('admin@xacademy.test')!;
@@ -61,6 +67,7 @@ describe('Use Case 1: CreateTenantWithAdminUseCase', () => {
       adminName: 'Budi',
       adminEmail: 'admin@xacademy.test',
       adminPassword: 'rahasia123',
+      planId: 'plan-test',
     });
 
     await expect(
@@ -70,7 +77,8 @@ describe('Use Case 1: CreateTenantWithAdminUseCase', () => {
         adminName: 'Lain',
         adminEmail: 'admin-lain@test.com',
         adminPassword: 'rahasia123',
-      })
+      planId: 'plan-test',
+    })
     ).rejects.toMatchObject({ statusCode: 409 } satisfies Partial<AppError>);
   });
 
@@ -81,6 +89,7 @@ describe('Use Case 1: CreateTenantWithAdminUseCase', () => {
       adminName: 'Budi',
       adminEmail: 'admin@xacademy.test',
       adminPassword: 'rahasia123',
+      planId: 'plan-test',
     });
 
     await expect(
@@ -90,7 +99,8 @@ describe('Use Case 1: CreateTenantWithAdminUseCase', () => {
         adminName: 'Lain',
         adminEmail: 'admin@xacademy.test', 
         adminPassword: 'rahasia123',
-      })
+      planId: 'plan-test',
+    })
     ).rejects.toMatchObject({ statusCode: 409 });
   });
 });

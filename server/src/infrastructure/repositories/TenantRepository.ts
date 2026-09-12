@@ -11,6 +11,7 @@ import type {
   UpdateTenantInput,
 } from '@/domain/tenants';
 import type { CreateAdminUserInput, User } from '@/domain/users';
+import type { SubscriptionStatus } from '@/domain/entitlements';
 
 type TenantRow = typeof tenants.$inferSelect;
 
@@ -65,8 +66,6 @@ export class TenantRepository {
     return updated;
   }
 
-  
-  
   async updateInfo(id: string, data: UpdateTenantInput): Promise<Tenant> {
     const database = assertDb();
 
@@ -87,9 +86,6 @@ export class TenantRepository {
     return updated;
   }
 
-  
-  
-  
   async listWithPlan(
     params: ListTenantsParams
   ): Promise<{ items: TenantListItem[]; totalItems: number }> {
@@ -145,8 +141,6 @@ export class TenantRepository {
       totalItems,
     };
   }
-
-  
   
   async findActiveSubscriptionWithPlan(
     tenantId: string
@@ -168,7 +162,8 @@ export class TenantRepository {
 
   async createWithAdmin(
     tenantData: CreateTenantInput,
-    adminData: CreateAdminUserInput
+    adminData: CreateAdminUserInput,
+    subscriptionData: { planId: string; status: SubscriptionStatus; startDate: Date; endDate: Date }
   ): Promise<{ tenant: Tenant; admin: User }> {
     const database = assertDb();
 
@@ -191,6 +186,15 @@ export class TenantRepository {
         email: adminData.email,
         passwordHash: adminData.passwordHash,
         role: 'tenant_admin',
+      });
+
+      await tx.insert(subscriptions).values({
+        id: randomUUID(),
+        tenantId,
+        planId: subscriptionData.planId,
+        status: subscriptionData.status,
+        startDate: subscriptionData.startDate,
+        endDate: subscriptionData.endDate,
       });
     });
 

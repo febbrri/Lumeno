@@ -3,15 +3,6 @@ import { AppError } from '@/domain/errors';
 import { parseFeatureValue, isFeatureValueTruthy } from '@/domain/entitlements';
 import type { FeatureValue, EntitlementCheckResult } from '@/domain/entitlements';
 
-
-
-
-
-
-
-
-
-
 export class EntitlementService {
   constructor(private entitlementRepository: EntitlementRepository) {}
 
@@ -23,7 +14,6 @@ export class EntitlementService {
 
     const subscription = await this.entitlementRepository.findSubscriptionByTenantId(tenantId);
     if (!subscription) {
-      
       return { featureCode, hasFeature: false, value: null, source: 'none' };
     }
 
@@ -35,7 +25,6 @@ export class EntitlementService {
 
     const planRaw = await this.entitlementRepository.getPlanFeatureValue(subscription.planId, feature.id);
     if (planRaw === null) {
-      
       return { featureCode, hasFeature: false, value: null, source: 'none' };
     }
 

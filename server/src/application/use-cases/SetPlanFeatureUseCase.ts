@@ -9,9 +9,6 @@ export interface SetPlanFeatureInput {
   value: FeatureValue;
 }
 
-
-
-
 export class SetPlanFeatureUseCase {
   constructor(private entitlementRepository: EntitlementRepository) {}
 

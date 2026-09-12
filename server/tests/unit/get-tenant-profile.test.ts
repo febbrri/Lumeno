@@ -2,9 +2,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { GetTenantProfileUseCase } from '@/application/use-cases/GetTenantProfileUseCase';
 import { CreateTenantWithAdminUseCase } from '@/application/use-cases/CreateTenantWithAdminUseCase';
 import {
+  seedPlan,
   createFakeStore,
   FakeTenantRepository,
   FakeUserRepository,
+  FakeEntitlementRepository,
   type FakeStore,
 } from '../helpers/fakeRepositories';
 
@@ -15,10 +17,11 @@ describe('Use Case 4: GetTenantProfileUseCase', () => {
 
   beforeEach(async () => {
     store = createFakeStore();
+    seedPlan(store, { id: 'plan-test', name: 'Test Plan', price: 100000, billingCycle: 'monthly' });
     const tenantRepo = new FakeTenantRepository(store) as any;
     getProfileUseCase = new GetTenantProfileUseCase(tenantRepo);
 
-    const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo, new FakeUserRepository(store) as any);
+    const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo, new FakeUserRepository(store) as any, new FakeEntitlementRepository(store) as any);
     const { tenant } = await createUseCase.execute({
       name: 'X Academy',
       slug: 'x-academy',
@@ -27,6 +30,7 @@ describe('Use Case 4: GetTenantProfileUseCase', () => {
       adminName: 'Budi',
       adminEmail: 'admin@xacademy.test',
       adminPassword: 'rahasia123',
+      planId: 'plan-test',
     });
     tenantId = tenant.id;
   });

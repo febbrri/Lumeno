@@ -8,6 +8,7 @@ import { ListTenantsUseCase } from '@/application/use-cases/ListTenantsUseCase';
 import { UpdateTenantUseCase } from '@/application/use-cases/UpdateTenantUseCase';
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
+import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
 import {
   createTenantWithAdminSchema,
   checkTenantSlugSchema,
@@ -20,7 +21,7 @@ export class TenantController {
   static create = asyncHandler(async (req: Request, res: Response) => {
     const validatedData = createTenantWithAdminSchema.parse(req.body);
 
-    const useCase = new CreateTenantWithAdminUseCase(new TenantRepository(), new UserRepository());
+    const useCase = new CreateTenantWithAdminUseCase(new TenantRepository(), new UserRepository(), new EntitlementRepository());
     const result = await useCase.execute(validatedData);
 
     res.status(201).json({

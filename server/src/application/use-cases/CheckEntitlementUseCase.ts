@@ -1,9 +1,6 @@
 import { EntitlementService } from '@/application/services/EntitlementService';
 import type { EntitlementCheckResult } from '@/domain/entitlements';
 
-
-
-
 export class CheckEntitlementUseCase {
   constructor(private entitlementService: EntitlementService) {}
 

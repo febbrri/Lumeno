@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import { AppError } from '@/domain/errors';
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
+import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
 import type { CreateTenantWithAdminInput, CreateTenantWithAdminResult } from '@/domain/tenants';
 
 const SALT_ROUNDS = 10;
@@ -9,7 +10,8 @@ const SALT_ROUNDS = 10;
 export class CreateTenantWithAdminUseCase {
   constructor(
     private tenantRepository: TenantRepository,
-    private userRepository: UserRepository
+    private userRepository: UserRepository,
+    private entitlementRepository: EntitlementRepository
   ) {}
 
   async execute(data: CreateTenantWithAdminInput): Promise<CreateTenantWithAdminResult> {
@@ -23,7 +25,20 @@ export class CreateTenantWithAdminUseCase {
       throw new AppError(`Email '${data.adminEmail}' sudah terdaftar`, 409);
     }
 
+    const plan = await this.entitlementRepository.findPlanById(data.planId);
+    if (!plan) {
+      throw new AppError(`Plan dengan id '${data.planId}' tidak ditemukan`, 404);
+    }
+
     const passwordHash = await bcrypt.hash(data.adminPassword, SALT_ROUNDS);
+
+    const startDate = new Date();
+    const endDate = new Date(startDate);
+    if (plan.billingCycle === 'yearly') {
+      endDate.setFullYear(endDate.getFullYear() + 1);
+    } else {
+      endDate.setMonth(endDate.getMonth() + 1);
+    }
 
     const { tenant, admin } = await this.tenantRepository.createWithAdmin(
       {
@@ -36,7 +51,8 @@ export class CreateTenantWithAdminUseCase {
         name: data.adminName,
         email: data.adminEmail,
         passwordHash,
-      }
+      },
+      { planId: data.planId, status: 'active', startDate, endDate }
     );
 
     return { tenant, admin };

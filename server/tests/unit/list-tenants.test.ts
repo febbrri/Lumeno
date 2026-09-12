@@ -7,6 +7,7 @@ import {
   FakeUserRepository,
   seedPlan,
   seedSubscription,
+  FakeEntitlementRepository,
   type FakeStore,
 } from '../helpers/fakeRepositories';
 
@@ -16,35 +17,39 @@ describe('Use Case Baru: ListTenantsUseCase (Layar Tenant Management)', () => {
 
   beforeEach(async () => {
     store = createFakeStore();
+    seedPlan(store, { id: 'plan-test', name: 'Test Plan', price: 100000, billingCycle: 'monthly' });
     const tenantRepo = new FakeTenantRepository(store) as any;
     listUseCase = new ListTenantsUseCase(tenantRepo);
 
-    const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo, new FakeUserRepository(store) as any);
+    const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo, new FakeUserRepository(store) as any, new FakeEntitlementRepository(store) as any);
 
     await createUseCase.execute({
       name: 'X Academy', slug: 'x-academy',
       adminName: 'Budi', adminEmail: 'admin@x.test', adminPassword: 'rahasia123',
+      planId: 'plan-test',
     });
     const { tenant: yAcademy } = await createUseCase.execute({
       name: 'Y Academy', slug: 'y-academy',
       adminName: 'Sari', adminEmail: 'admin@y.test', adminPassword: 'rahasia123',
+      planId: 'plan-test',
     });
     await createUseCase.execute({
       name: 'Z Bootcamp', slug: 'z-bootcamp',
       adminName: 'Dedi', adminEmail: 'admin@z.test', adminPassword: 'rahasia123',
+      planId: 'plan-test',
     });
 
     seedPlan(store, { id: 'plan-pro', name: 'Pro', price: 500000, billingCycle: 'monthly' });
     seedSubscription(store, { tenantId: yAcademy.id, planId: 'plan-pro', status: 'active' });
   });
 
-  it('nampilin plan name buat tenant yang punya subscription, null buat yang belum', async () => {
+  it('nampilin plan name masing-masing tenant sesuai yang di-assign', async () => {
     const result = await listUseCase.execute({});
 
     const xAcademy = result.items.find((t) => t.slug === 'x-academy')!;
     const yAcademy = result.items.find((t) => t.slug === 'y-academy')!;
 
-    expect(xAcademy.planName).toBeNull();
+    expect(xAcademy.planName).toBe('Test Plan');
     expect(yAcademy.planName).toBe('Pro');
   });
 

@@ -7,10 +7,6 @@ export interface CreatePlanWithFeaturesInput extends CreatePlanInput {
   features?: Array<{ featureCode: string; value: FeatureValue }> | undefined;
 }
 
-
-
-
-
 export class CreatePlanUseCase {
   constructor(private entitlementRepository: EntitlementRepository) {}
 

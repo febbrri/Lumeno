@@ -3,9 +3,6 @@ import { TenantRepository } from '@/infrastructure/repositories/TenantRepository
 import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
 import type { CreateSubscriptionInput, Subscription } from '@/domain/entitlements';
 
-
-
-
 const CYCLE_DURATION_DAYS: Record<string, number> = {
   monthly: 30,
   yearly: 365,
@@ -18,9 +15,6 @@ function computeEndDate(startDate: Date, billingCycle: string): Date {
   endDate.setDate(endDate.getDate() + days);
   return endDate;
 }
-
-
-
 
 export class CreateSubscriptionUseCase {
   constructor(

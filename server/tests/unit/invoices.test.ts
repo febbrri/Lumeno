@@ -11,6 +11,7 @@ import {
   FakeEmailService,
   seedPlan,
   seedSubscription,
+  FakeEntitlementRepository,
   type FakeStore,
 } from '../helpers/fakeRepositories';
 
@@ -24,15 +25,17 @@ describe('Fitur Invoice', () => {
 
   beforeEach(async () => {
     store = createFakeStore();
+    seedPlan(store, { id: 'plan-test', name: 'Test Plan', price: 100000, billingCycle: 'monthly' });
     tenantRepo = new FakeTenantRepository(store);
     userRepo = new FakeUserRepository(store);
     invoiceRepo = new FakeInvoiceRepository(store);
     emailService = new FakeEmailService();
 
-    const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo as any, userRepo as any);
+    const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo as any, userRepo as any, new FakeEntitlementRepository(store) as any);
     const { tenant } = await createUseCase.execute({
       name: 'X Academy', slug: 'x-academy',
       adminName: 'Budi', adminEmail: 'admin@x.test', adminPassword: 'rahasia123',
+      planId: 'plan-test',
     });
     tenantId = tenant.id;
 
@@ -69,11 +72,13 @@ describe('Fitur Invoice', () => {
     });
 
     it('tenant tanpa subscription aktif -> ditolak, gak bisa dibikinin invoice', async () => {
-      const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo as any, userRepo as any);
+      const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo as any, userRepo as any, new FakeEntitlementRepository(store) as any);
       const { tenant: tenantTanpaPlan } = await createUseCase.execute({
         name: 'Y Academy', slug: 'y-academy',
         adminName: 'Sari', adminEmail: 'admin@y.test', adminPassword: 'rahasia123',
+        planId: 'plan-test',
       });
+      store.subscriptionsByTenantId.delete(tenantTanpaPlan.id);
 
       const useCase = new CreateInvoiceUseCase(tenantRepo as any, userRepo as any, invoiceRepo as any, emailService as any);
       await expect(useCase.execute(tenantTanpaPlan.id)).rejects.toMatchObject({ statusCode: 400 });

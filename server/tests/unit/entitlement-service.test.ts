@@ -11,9 +11,6 @@ import {
   type FakeStore,
 } from '../helpers/fakeRepositories';
 
-
-
-
 describe('EntitlementService - effective entitlement (override > plan)', () => {
   let store: FakeStore;
   let entitlementRepo: FakeEntitlementRepository;
@@ -37,10 +34,8 @@ describe('EntitlementService - effective entitlement (override > plan)', () => {
     seedPlanFeature(store, { planId, featureCode: 'max_student', value: '500' });
     seedPlanFeature(store, { planId, featureCode: 'support_tier', value: 'standard' });
 
-    
     seedSubscription(store, { id: 'sub-b', tenantId: tenantBId, planId, status: 'active' });
 
-    
     seedSubscription(store, { id: 'sub-a', tenantId: tenantAId, planId, status: 'active' });
     seedOverride(store, { subscriptionId: 'sub-a', featureCode: 'analytics', value: 'true' });
     seedOverride(store, { subscriptionId: 'sub-a', featureCode: 'max_student', value: '1000' });

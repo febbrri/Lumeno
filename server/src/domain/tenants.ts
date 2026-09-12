@@ -27,6 +27,7 @@ export interface CreateTenantWithAdminInput {
   adminName: string;
   adminEmail: string;
   adminPassword: string;
+  planId: string;
 }
 
 export interface CreateTenantWithAdminResult {

@@ -3,9 +3,11 @@ import { UpdateTenantStatusUseCase } from '@/application/use-cases/UpdateTenantS
 import { AuthenticateUserUseCase } from '@/application/use-cases/AuthenticateUserUseCase';
 import { CreateTenantWithAdminUseCase } from '@/application/use-cases/CreateTenantWithAdminUseCase';
 import {
+  seedPlan,
   createFakeStore,
   FakeTenantRepository,
   FakeUserRepository,
+  FakeEntitlementRepository,
   type FakeStore,
 } from '../helpers/fakeRepositories';
 
@@ -17,19 +19,21 @@ describe('Use Case 5: UpdateTenantStatusUseCase', () => {
 
   beforeEach(async () => {
     store = createFakeStore();
+    seedPlan(store, { id: 'plan-test', name: 'Test Plan', price: 100000, billingCycle: 'monthly' });
     const tenantRepo = new FakeTenantRepository(store) as any;
     const userRepo = new FakeUserRepository(store) as any;
 
     updateStatusUseCase = new UpdateTenantStatusUseCase(tenantRepo);
     authUseCase = new AuthenticateUserUseCase(userRepo, tenantRepo);
 
-    const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo, userRepo);
+    const createUseCase = new CreateTenantWithAdminUseCase(tenantRepo, userRepo, new FakeEntitlementRepository(store) as any);
     const { tenant } = await createUseCase.execute({
       name: 'X Academy',
       slug: 'x-academy',
       adminName: 'Budi Admin',
       adminEmail: 'admin@xacademy.test',
       adminPassword: 'rahasia123',
+      planId: 'plan-test',
     });
     tenantId = tenant.id;
   });

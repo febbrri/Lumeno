@@ -1,9 +1,6 @@
 import { z } from 'zod';
 import { FEATURE_TYPE_VALUES, SUBSCRIPTION_STATUS_VALUES } from '@/domain/entitlements';
 
-
-
-
 const featureValueSchema = z.union([z.boolean(), z.number(), z.string()], {
   message: 'value harus berupa boolean, number, atau string',
 });

@@ -4,10 +4,6 @@ import { requireAuth, requireRole, requireTenantAccess } from '@/presentation/mi
 
 const router = Router();
 
-
-
-
-
 router.post('/', requireAuth, requireRole(['super_admin']), SubscriptionController.create);
 
 router.get('/:tenantId', requireAuth, requireTenantAccess(), SubscriptionController.get);

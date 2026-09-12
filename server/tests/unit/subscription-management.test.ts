@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { randomUUID } from 'crypto';
 import { CreateSubscriptionUseCase } from '@/application/use-cases/CreateSubscriptionUseCase';
 import { GetSubscriptionUseCase } from '@/application/use-cases/GetSubscriptionUseCase';
 import { UpdateSubscriptionPlanUseCase } from '@/application/use-cases/UpdateSubscriptionPlanUseCase';
@@ -6,9 +7,9 @@ import { UpdateSubscriptionStatusUseCase } from '@/application/use-cases/UpdateS
 import { SetSubscriptionOverrideUseCase } from '@/application/use-cases/SetSubscriptionOverrideUseCase';
 import { RemoveSubscriptionOverrideUseCase } from '@/application/use-cases/RemoveSubscriptionOverrideUseCase';
 import { ListSubscriptionOverridesUseCase } from '@/application/use-cases/ListSubscriptionOverridesUseCase';
-import { CreateTenantWithAdminUseCase } from '@/application/use-cases/CreateTenantWithAdminUseCase';
 import { EntitlementService } from '@/application/services/EntitlementService';
 import {
+  seedPlan,
   createFakeStore,
   FakeEntitlementRepository,
   FakeTenantRepository,
@@ -27,19 +28,21 @@ describe('Fitur Subscription & Subscription Override', () => {
 
   beforeEach(async () => {
     store = createFakeStore();
+    seedPlan(store, { id: 'plan-test', name: 'Test Plan', price: 100000, billingCycle: 'monthly' });
     entitlementRepo = new FakeEntitlementRepository(store);
     tenantRepo = new FakeTenantRepository(store);
     userRepo = new FakeUserRepository(store);
 
-    const createTenantUseCase = new CreateTenantWithAdminUseCase(tenantRepo as any, userRepo as any);
-    const { tenant } = await createTenantUseCase.execute({
+    tenantId = randomUUID();
+    store.tenants.set(tenantId, {
+      id: tenantId,
       name: 'X Academy',
       slug: 'x-academy',
-      adminName: 'Budi',
-      adminEmail: 'admin@x.test',
-      adminPassword: 'rahasia123',
+      logoUrl: null,
+      description: null,
+      status: 'ACTIVE',
+      createdAt: new Date(),
     });
-    tenantId = tenant.id;
 
     seedFeature(store, { code: 'analytics', name: 'Analytics', type: 'boolean' });
     seedFeature(store, { code: 'max_student', name: 'Max Student', type: 'quantity' });
