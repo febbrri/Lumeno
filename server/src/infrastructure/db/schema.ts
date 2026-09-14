@@ -89,6 +89,8 @@ export const subscriptions = mysqlTable('subscriptions', {
     .references(() => plans.id)
     .notNull(),
   status: mysqlEnum('status', SUBSCRIPTION_STATUS_VALUES).notNull().default('trial'),
+  priceSnapshot: decimal('price_snapshot', { precision: 10, scale: 2 }),
+  billingCycleSnapshot: varchar('billing_cycle_snapshot', { length: 50 }),
   startDate: timestamp('start_date').notNull(),
   endDate: timestamp('end_date').notNull(),
   createdAt: timestamp('created_at').defaultNow(),
