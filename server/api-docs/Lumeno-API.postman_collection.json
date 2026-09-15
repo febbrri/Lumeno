@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Lumeno API",
-    "description": "Dokumentasi lengkap API backend Lumeno (state terkini hasil merge).\n\nCara pakai: pilih Environment \"Lumeno - Local\" di pojok kanan atas Postman sebelum mulai. Jalanin folder \"0. Login\" duluan - token & tenantId otomatis kesimpen ke environment buat request lain.",
+    "name": "Lumeno API - Lengkap",
+    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (29 endpoint, 8 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -16,7 +16,7 @@
   },
   "item": [
     {
-      "name": "0. Login & Forgot Password",
+      "name": "0. Auth",
       "item": [
         {
           "name": "Login",
@@ -42,7 +42,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@xacademy.test\",\n  \"password\": \"rahasia123\"\n}",
+              "raw": "{\n  \"email\": \"superadmin@lumeno.test\",\n  \"password\": \"superadmin123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -52,7 +52,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Sukses login otomatis nyimpen token & tenantId ke Environment (bukan ke Collection)."
+            "description": "Token & tenantId otomatis kesimpen ke Environment."
           },
           "response": [],
           "event": [
@@ -65,7 +65,6 @@
                   "    const data = pm.response.json();",
                   "    pm.environment.set('token', data.data.token);",
                   "    pm.environment.set('tenantId', data.data.user.tenantId ?? '');",
-                  "    console.log('token & tenantId tersimpan ke Environment');",
                   "}"
                 ]
               }
@@ -106,7 +105,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Kirim email berisi kode OTP 6 digit (berlaku 10 menit). Selalu balikin sukses walau email gak terdaftar (anti user-enumeration)."
+            "description": "Selalu balikin sukses walau email gak terdaftar (anti user-enumeration). Kode 6 digit, berlaku 10 menit."
           },
           "response": []
         },
@@ -144,17 +143,248 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "otp didapat dari email hasil request sebelumnya. Maks 5x salah coba sebelum terkunci."
+            "description": "Maks 5x salah coba sebelum kode terkunci."
           },
           "response": []
         }
       ]
     },
     {
-      "name": "1. Tenants (Publik - Tanpa Login)",
+      "name": "1. Plans (SuperAdmin)",
       "item": [
         {
-          "name": "Create Tenant + Admin",
+          "name": "List Plans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pro\",\n  \"price\": 500000,\n  \"billingCycle\": \"monthly\",\n  \"description\": \"Paket menengah\",\n  \"features\": [\n    {\n      \"featureCode\": \"max_student\",\n      \"value\": 200\n    },\n    {\n      \"featureCode\": \"analytics\",\n      \"value\": true\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "planId hasil create otomatis kesimpen ke Environment, dipake modul Tenant/Subscription."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('planId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Plan Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans/:planId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                ":planId"
+              ],
+              "variable": [
+                {
+                  "key": "planId",
+                  "value": "{{planId}}"
+                }
+              ]
+            },
+            "description": "Termasuk daftar feature yang di-attach ke plan ini."
+          },
+          "response": []
+        },
+        {
+          "name": "Set/Update Plan Feature",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans/:planId/features/:featureCode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                ":planId",
+                "features",
+                ":featureCode"
+              ],
+              "variable": [
+                {
+                  "key": "planId",
+                  "value": "{{planId}}"
+                },
+                {
+                  "key": "featureCode",
+                  "value": "max_student"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": 200\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "value boleh boolean/number/string tergantung tipe feature-nya."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Plan Feature",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans/:planId/features/:featureCode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                ":planId",
+                "features",
+                ":featureCode"
+              ],
+              "variable": [
+                {
+                  "key": "planId",
+                  "value": "{{planId}}"
+                },
+                {
+                  "key": "featureCode",
+                  "value": "max_student"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Features (SuperAdmin)",
+      "item": [
+        {
+          "name": "List Features",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/features",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "features"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Feature",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/features",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "features"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"analytics\",\n  \"name\": \"Analytics Dashboard\",\n  \"type\": \"boolean\",\n  \"description\": \"Akses ke dashboard analitik\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "type: boolean | quantity | custom."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Tenants",
+      "item": [
+        {
+          "name": "Create Tenant + Admin (Publik)",
           "request": {
             "method": "POST",
             "header": [
@@ -176,7 +406,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"X Academy\",\n  \"slug\": \"x-academy\",\n  \"logoUrl\": \"https://example.com/logo.png\",\n  \"description\": \"Lembaga bimbel X\",\n  \"adminName\": \"Budi Admin\",\n  \"adminEmail\": \"admin@xacademy.test\",\n  \"adminPassword\": \"rahasia123\"\n}",
+              "raw": "{\n  \"name\": \"X Academy\",\n  \"slug\": \"x-academy\",\n  \"logoUrl\": \"https://example.com/logo.png\",\n  \"description\": \"Lembaga bimbel X\",\n  \"adminName\": \"Budi Admin\",\n  \"adminEmail\": \"admin@xacademy.test\",\n  \"adminPassword\": \"rahasia123\",\n  \"planId\": \"{{planId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -186,12 +416,25 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Endpoint onboarding tenant baru sekaligus admin perdananya. Tidak butuh login (dipakai tim internal)."
+            "description": "planId WAJIB - jalanin Create Plan dulu di folder 1 kalau {{planId}} masih kosong. Bikin tenant+admin+subscription sekaligus, atomik."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('tenantId', pm.response.json().data.tenant.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Cek Ketersediaan Slug",
+          "name": "Cek Ketersediaan Slug (Publik)",
           "request": {
             "method": "GET",
             "header": [],
@@ -217,14 +460,9 @@
             }
           },
           "response": []
-        }
-      ]
-    },
-    {
-      "name": "2. Tenants (Butuh Login SuperAdmin)",
-      "item": [
+        },
         {
-          "name": "List Tenant",
+          "name": "List Tenant (SuperAdmin)",
           "request": {
             "method": "GET",
             "header": [],
@@ -248,7 +486,7 @@
                 }
               ]
             },
-            "description": "Query opsional: page, limit, search, status (ACTIVE/SUSPENDED)."
+            "description": "Query opsional: page, limit, search, status."
           },
           "response": []
         },
@@ -275,12 +513,12 @@
                 }
               ]
             },
-            "description": "tenantId otomatis kepake dari Environment."
+            "description": "SuperAdmin bebas akses semua; tenant_admin cuma bisa akses tenant-nya sendiri."
           },
           "response": []
         },
         {
-          "name": "Update Status Tenant",
+          "name": "Update Status Tenant (SuperAdmin)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -316,12 +554,13 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "SUSPENDED -> semua login dari tenant ini otomatis ditolak."
           },
           "response": []
         },
         {
-          "name": "Edit Info Tenant",
+          "name": "Edit Info Tenant (SuperAdmin)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -357,14 +596,298 @@
                 }
               }
             },
-            "description": "Minimal 1 field (name/logoUrl/description) harus diisi."
+            "description": "Minimal 1 field (name/logoUrl/description)."
           },
           "response": []
         }
       ]
     },
     {
-      "name": "3. Dashboard (SuperAdmin)",
+      "name": "4. Subscriptions",
+      "item": [
+        {
+          "name": "Create Subscription (SuperAdmin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"{{tenantId}}\",\n  \"planId\": \"{{planId}}\",\n  \"status\": \"trial\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Cuma buat tenant yang BELUM punya subscription (tenant dari 'Create Tenant' udah otomatis punya - pakai tenant lain kalau mau tes ini)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Subscription",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/:tenantId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subscriptions",
+                ":tenantId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "SuperAdmin bebas akses; tenant_admin cuma tenant-nya sendiri."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Plan Subscription (SuperAdmin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/:tenantId/plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subscriptions",
+                ":tenantId",
+                "plan"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": \"{{planId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Status Subscription (SuperAdmin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/:tenantId/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subscriptions",
+                ":tenantId",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "active | trial | past_due | canceled."
+          },
+          "response": []
+        },
+        {
+          "name": "List Subscription Overrides",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/:tenantId/overrides",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subscriptions",
+                ":tenantId",
+                "overrides"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set Override (SuperAdmin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/:tenantId/overrides/:featureCode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subscriptions",
+                ":tenantId",
+                "overrides",
+                ":featureCode"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "featureCode",
+                  "value": "analytics"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Nilai di sini menang di atas nilai default dari plan-nya (dipakai buat pengecualian khusus 1 tenant)."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Override (SuperAdmin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/:tenantId/overrides/:featureCode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subscriptions",
+                ":tenantId",
+                "overrides",
+                ":featureCode"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "featureCode",
+                  "value": "analytics"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cek Entitlement",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/:tenantId/entitlements/:featureCode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subscriptions",
+                ":tenantId",
+                "entitlements",
+                ":featureCode"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "featureCode",
+                  "value": "analytics"
+                }
+              ]
+            },
+            "description": "Urutan resolusi: override tenant > setting plan > tidak ada akses."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Dashboard (SuperAdmin)",
       "item": [
         {
           "name": "Get Dashboard Stats",
@@ -388,7 +911,7 @@
       ]
     },
     {
-      "name": "4. Invoices (SuperAdmin)",
+      "name": "6. Invoices (SuperAdmin)",
       "item": [
         {
           "name": "List Invoices",
@@ -405,7 +928,7 @@
                 "invoices"
               ]
             },
-            "description": "Query opsional: page, limit, tenantId, status (unpaid/paid/overdue/canceled)."
+            "description": "Query opsional: page, limit, tenantId, status."
           },
           "response": []
         },
@@ -439,7 +962,7 @@
                 }
               }
             },
-            "description": "Nominal otomatis diambil dari plan aktif tenant ini. tenantId-nya harus punya subscription status active."
+            "description": "Nominal otomatis dari plan aktif tenant. Tenant harus punya subscription status active."
           },
           "response": [],
           "event": [
@@ -449,9 +972,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "if (pm.response.code === 201) {",
-                  "    const data = pm.response.json();",
-                  "    pm.environment.set('invoiceId', data.data.id);",
-                  "    console.log('invoiceId tersimpan ke Environment');",
+                  "    pm.environment.set('invoiceId', pm.response.json().data.id);",
                   "}"
                 ]
               }
@@ -487,10 +1008,10 @@
       ]
     },
     {
-      "name": "5. Upload",
+      "name": "7. Upload",
       "item": [
         {
-          "name": "Upload Logo",
+          "name": "Upload Logo (SuperAdmin)",
           "request": {
             "method": "POST",
             "header": [],
@@ -505,7 +1026,7 @@
                 "logo"
               ]
             },
-            "description": "Field name WAJIB \"logo\". Cuma nerima PNG/JPEG/WEBP, maks 2MB.",
+            "description": "Field name WAJIB \"logo\". Cuma PNG/JPEG/WEBP, maks 2MB.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -522,7 +1043,7 @@
       ]
     },
     {
-      "name": "6. Lain-lain",
+      "name": "8. Lain-lain",
       "item": [
         {
           "name": "Get My Profile",
@@ -538,7 +1059,8 @@
                 "api",
                 "profile"
               ]
-            }
+            },
+            "description": "Data dari JWT yang lagi login."
           },
           "response": []
         },
