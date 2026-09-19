@@ -42,6 +42,8 @@ export interface FakeSubscriptionRecord {
   tenantId: string;
   planId: string;
   status: string;
+  priceSnapshot?: number | string | null;
+  billingCycleSnapshot?: string | null;
   startDate?: Date;
   endDate?: Date;
   createdAt?: Date;
@@ -214,7 +216,14 @@ export class FakeTenantRepository {
   async createWithAdmin(
     tenantData: CreateTenantInput,
     adminData: CreateAdminUserInput,
-    subscriptionData: { planId: string; status: SubscriptionStatus; startDate: Date; endDate: Date }
+    subscriptionData: {
+      planId: string;
+      status: SubscriptionStatus;
+      startDate: Date;
+      endDate: Date;
+      priceSnapshot?: number | string | null;
+      billingCycleSnapshot?: string | null;
+    }
   ): Promise<{ tenant: Tenant; admin: User }> {
     const tenantId = randomUUID();
     const adminId = randomUUID();
@@ -246,6 +255,8 @@ export class FakeTenantRepository {
       tenantId,
       planId: subscriptionData.planId,
       status: subscriptionData.status,
+      priceSnapshot: subscriptionData.priceSnapshot ?? null,
+      billingCycleSnapshot: subscriptionData.billingCycleSnapshot ?? null,
       startDate: subscriptionData.startDate,
       endDate: subscriptionData.endDate,
       createdAt: new Date(),
@@ -431,6 +442,11 @@ export class FakeEntitlementRepository {
       tenantId: record.tenantId,
       planId: record.planId,
       status: record.status as SubscriptionStatus,
+      priceSnapshot:
+        record.priceSnapshot !== undefined && record.priceSnapshot !== null
+          ? Number(record.priceSnapshot)
+          : null,
+      billingCycleSnapshot: record.billingCycleSnapshot ?? null,
       startDate: record.startDate ?? new Date(),
       endDate: record.endDate ?? new Date(),
       createdAt: record.createdAt ?? null,
@@ -526,6 +542,8 @@ export class FakeEntitlementRepository {
     tenantId: string;
     planId: string;
     status: SubscriptionStatus;
+    priceSnapshot?: number | string | null;
+    billingCycleSnapshot?: string | null;
     startDate: Date;
     endDate: Date;
   }): Promise<Subscription> {
@@ -534,6 +552,8 @@ export class FakeEntitlementRepository {
       tenantId: data.tenantId,
       planId: data.planId,
       status: data.status,
+      priceSnapshot: data.priceSnapshot ?? null,
+      billingCycleSnapshot: data.billingCycleSnapshot ?? null,
       startDate: data.startDate,
       endDate: data.endDate,
       createdAt: new Date(),
