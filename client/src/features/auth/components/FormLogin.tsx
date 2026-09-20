@@ -6,7 +6,7 @@ import { loginSchema } from '@/lib/schemas/auth';
 import { fetchApi } from '@/lib/api';
 import { useAuthStore } from '@/features/auth/store/useAuthStore'; 
 
-export default function LoginForm({
+export default function FormLogin({
   onLoginSuccess,
 }: {
   onLoginSuccess: () => void;

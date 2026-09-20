@@ -1,22 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { Building2, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Building2, CheckCircle2, Users, XCircle } from "lucide-react";
 import StatisticCard from "@/components/ui/StatisticCard";
 import { TenantTableSection } from "@/components/ui/TableSection"; 
 import AddTenantDrawer from "@/components/ui/AddTenantDrawer";
+import { fetchApi } from "@/lib/api";
 
-interface MainContentProps {
-  isDark: boolean;
-}
-
-export default function TenantPage({ isDark }: MainContentProps) {
+export default function TenantPage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [statsError, setStatsError] = useState(false);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [stats, setStats] = useState({
+    totalTenants: 0,
+    activeTenants: 0,
+    suspendedTenants: 0,
+    totalUsers: 0,
+  });
 
   const handleRefresh = () => {
     setRefreshTrigger((prev) => prev + 1);
   };
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchApi("/dashboard/stats", { signal: controller.signal })
+      .then((response) => { if (!controller.signal.aborted) { setStats(response.data); setStatsError(false); } })
+      .catch(() => { if (!controller.signal.aborted) setStatsError(true); })
+      .finally(() => { if (!controller.signal.aborted) setStatsLoading(false); });
+    return () => controller.abort();
+  }, [refreshTrigger]);
 
   return (
     <div className="">
@@ -30,36 +44,38 @@ export default function TenantPage({ isDark }: MainContentProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         <StatisticCard
           title="TOTAL TENANT"
-          value="1,248"
+          value={statsLoading ? "..." : statsError ? "—" : stats.totalTenants.toLocaleString("id-ID")}
           icon={<Building2 className="w-5 h-5 text-primary" />}
           iconBgColor="bg-primary/10"
         />
         <StatisticCard
           title="TENANT AKTIF"
-          value="1,102"
+          value={statsLoading ? "..." : statsError ? "—" : stats.activeTenants.toLocaleString("id-ID")}
           icon={<CheckCircle2 className="w-5 h-5 text-success" />}
           iconBgColor="bg-success/10"
         />
         <StatisticCard
-          title="TENANT MASA PERCOBAAN"
-          value="98"
-          icon={<Clock className="w-5 h-5 text-warning" />}
-          iconBgColor="bg-warning/10"
-        />
-        <StatisticCard
-          title="TENANT BERAKHIR"
-          value="48"
+          title="TENANT SUSPENDED"
+          value={statsLoading ? "..." : statsError ? "—" : stats.suspendedTenants.toLocaleString("id-ID")}
           icon={<XCircle className="w-5 h-5 text-danger" />}
           iconBgColor="bg-danger/10"
+        />
+        <StatisticCard
+          title="TOTAL PENGGUNA"
+          value={statsLoading ? '...' : statsError ? '—' : stats.totalUsers.toLocaleString("id-ID")}
+          icon={<Users className="w-5 h-5 text-primary" />}
+          iconBgColor="bg-primary/10"
         />
 
 
       </div>
 
       {}
+      {statsError && <p role="alert" className="text-sm text-danger">Statistik gagal dimuat. <button type="button" onClick={handleRefresh} className="underline">Coba lagi</button></p>}
       <TenantTableSection
         onAddTenant={() => setIsDrawerOpen(true)}
         refreshTrigger={refreshTrigger}
+        onStatusChanged={handleRefresh}
       />
 
       <AddTenantDrawer

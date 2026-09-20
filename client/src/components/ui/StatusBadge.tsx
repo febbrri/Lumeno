@@ -36,6 +36,10 @@ export function StatusBadge({ status, type = "general", className = "" }: Status
         badgeStyle = "bg-danger/15 text-danger border-danger/30";
         displayLabel = "Berakhir";
         break;
+      case "SUSPENDED":
+        badgeStyle = "bg-danger/15 text-danger border-danger/30";
+        displayLabel = "Suspended";
+        break;
     }
   }
 

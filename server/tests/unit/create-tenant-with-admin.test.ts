@@ -97,10 +97,26 @@ describe('Use Case 1: CreateTenantWithAdminUseCase', () => {
         name: 'Y Academy',
         slug: 'y-academy',
         adminName: 'Lain',
-        adminEmail: 'admin@xacademy.test', 
+        adminEmail: 'admin@xacademy.test',
         adminPassword: 'rahasia123',
-      planId: 'plan-test',
-    })
+        planId: 'plan-test',
+      })
     ).rejects.toMatchObject({ statusCode: 409 });
+  });
+
+  it('menyimpan priceSnapshot dan billingCycleSnapshot dari plan saat subscription tenant dibuat', async () => {
+    const result = await useCase.execute({
+      name: 'X Academy',
+      slug: 'x-academy-snapshot',
+      adminName: 'Budi Snapshot',
+      adminEmail: 'budi@snapshot.test',
+      adminPassword: 'rahasia123',
+      planId: 'plan-test',
+    });
+
+    const subscription = store.subscriptionsByTenantId.get(result.tenant.id);
+    expect(subscription).toBeDefined();
+    expect(subscription?.priceSnapshot).toBe(100000);
+    expect(subscription?.billingCycleSnapshot).toBe('monthly');
   });
 });

@@ -82,7 +82,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
   return (
     <aside
-      className={`sticky top-0 z-40 flex h-screen flex-col overflow-hidden border-r border-border bg-surface transition-[width,min-width,colors] duration-300 ease-in-out ${collapsed ? "w-[68px] min-w-[68px]" : "w-60 min-w-[240px]"
+      className={`sticky top-0 z-40 flex h-screen flex-col overflow-hidden border-r border-border bg-surface transition-[width,min-width,colors] duration-300 ease-in-out ${collapsed ? "w-[68px] min-w-[68px]" : "w-[68px] min-w-[68px] md:w-60 md:min-w-[240px]"
         } `}
     >
       <button
@@ -94,13 +94,13 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
         <div className="flex items-center gap-2.5">
           <Image src={logo} alt="Lumeno" width={28} height={28} />
           {!collapsed && (
-            <span className="text-lg font-bold tracking-tight text-foreground">
+            <span className="hidden text-lg font-bold tracking-tight text-foreground md:inline">
               Lumeno
             </span>
           )}
         </div>
         {!collapsed && (
-          <span className="flex items-center text-muted transition-colors group-hover:text-foreground">
+          <span className="hidden items-center text-muted transition-colors group-hover:text-foreground md:flex">
             <Menu className="w-5 h-5" />
           </span>
         )}
@@ -118,13 +118,14 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
               <Link
                 key={item.label}
                 href={item.href}
+                aria-label={item.label}
                 title={collapsed ? item.label : undefined}
                 className={`group flex items-center gap-2.5 rounded-xl text-sm transition-colors ${collapsed
                   ? "justify-center py-2.5 px-0"
                   : "justify-start py-2.5 px-3"
                   } ${active
                     ? "bg-primary/10 font-semibold text-primary"
-                    : "font-normal text-foreground hover:bg-surface-hover hover:text-foreground"
+                    : "font-normal text-muted hover:bg-surface-hover hover:text-foreground"
                   }`}
               >
                 <span
@@ -135,7 +136,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 >
                   {item.icon}
                 </span>
-                {!collapsed && <span>{item.label}</span>}
+                {!collapsed && <span className="hidden md:inline">{item.label}</span>}
               </Link>
             );
           }
@@ -153,19 +154,19 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                   }`}
               >
                 <span className="flex items-center gap-2.5">
-                  <span className="shrink-0 text-muted">{item.icon}</span>
-                  {!collapsed && <span>{item.label}</span>}
+                  <span className="shrink-0">{item.icon}</span>
+                  {!collapsed && <span className="hidden md:inline">{item.label}</span>}
                 </span>
                 {!collapsed && (
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : "rotate-0"
+                    className={`hidden md:block w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : "rotate-0"
                       }`}
                   />
                 )}
               </button>
 
               {!collapsed && open && (
-                <div className="pl-3 space-y-0.5">
+                <div className="hidden md:block pl-3 space-y-0.5">
                   {item.children?.map((child) => {
                     const childActive = isActive(child.href);
                     return (
@@ -174,7 +175,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                         href={child.href}
                         className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${childActive
                           ? "bg-primary/10 font-semibold text-primary"
-                          : "font-normal text-foreground hover:bg-surface-hover hover:text-foreground"
+                          : "font-normal text-muted hover:bg-surface-hover hover:text-foreground"
                           }`}
                       >
                         <span
@@ -192,8 +193,8 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 </div>
               )}
 
-              {collapsed && (
-                <div className="flex flex-col items-center gap-1 mt-1">
+              {(
+                <div className={`${collapsed ? 'flex' : 'flex md:hidden'} flex-col items-center gap-1 mt-1`}>
                   {item.children?.map((child) => {
                     const childActive = isActive(child.href);
                     return (
@@ -201,6 +202,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                         key={child.label}
                         href={child.href}
                         title={child.label}
+                        aria-label={child.label}
                         className={`flex h-9 w-10 items-center justify-center rounded-lg transition-colors ${childActive
                           ? "bg-primary/10 text-primary"
                           : "text-muted hover:bg-surface-hover hover:text-foreground"
@@ -223,6 +225,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
       >
         <Link
           href="/superadmin/dashboard/settings"
+          aria-label="Settings"
           title={collapsed ? "Settings" : undefined}
           className={`group flex items-center gap-2.5 rounded-xl text-sm font-normal text-muted transition-colors hover:bg-surface-hover hover:text-foreground ${collapsed
             ? "justify-center py-2.5 px-0"
@@ -230,7 +233,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
             }`}
         >
           <Settings className="w-[18px] h-[18px] text-muted transition-colors group-hover:text-foreground" />
-          {!collapsed && <span>Settings</span>}
+          {!collapsed && <span className="hidden md:inline">Settings</span>}
         </Link>
 
         {collapsed && (

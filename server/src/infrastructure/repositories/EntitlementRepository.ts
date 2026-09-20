@@ -59,6 +59,11 @@ function toSubscription(row: SubscriptionRow): Subscription {
     tenantId: row.tenantId,
     planId: row.planId,
     status: row.status as SubscriptionStatus,
+    priceSnapshot:
+      row.priceSnapshot !== null && row.priceSnapshot !== undefined
+        ? Number(row.priceSnapshot)
+        : null,
+    billingCycleSnapshot: row.billingCycleSnapshot ?? null,
     startDate: row.startDate,
     endDate: row.endDate,
     createdAt: row.createdAt,
@@ -197,6 +202,8 @@ export class EntitlementRepository {
     tenantId: string;
     planId: string;
     status: SubscriptionStatus;
+    priceSnapshot?: number | string | null;
+    billingCycleSnapshot?: string | null;
     startDate: Date;
     endDate: Date;
   }): Promise<Subscription> {
@@ -208,6 +215,11 @@ export class EntitlementRepository {
       tenantId: data.tenantId,
       planId: data.planId,
       status: data.status,
+      priceSnapshot:
+        data.priceSnapshot !== undefined && data.priceSnapshot !== null
+          ? String(data.priceSnapshot)
+          : null,
+      billingCycleSnapshot: data.billingCycleSnapshot ?? null,
       startDate: data.startDate,
       endDate: data.endDate,
     });
