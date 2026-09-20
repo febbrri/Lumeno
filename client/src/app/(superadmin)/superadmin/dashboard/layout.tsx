@@ -1,21 +1,21 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Sidebar from "@/components/layouts/superadmin/Sidebar";
 import TopBar from "@/components/layouts/superadmin/TopBar";
+
+const subscribe = () => () => {};
+const getSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 export default function SuperadminDashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   
   if (!isMounted) {
@@ -55,7 +55,7 @@ export default function SuperadminDashboardLayout({
         <TopBar isDark={isDark} onToggleDark={() => setIsDark((v) => !v)} />
 
         {}
-        <main style={{ flex: 1, padding: "28px 32px", overflowY: "auto" }}>
+        <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:px-8 sm:py-7">
           {children}
         </main>
       </div>

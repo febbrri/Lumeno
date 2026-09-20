@@ -1,32 +1,52 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { useAuthStore } from '@/features/auth/store/useAuthStore';
+import React, { useEffect, useSyncExternalStore, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Cookies from 'js-cookie';
 import StatisticCard from '@/components/ui/StatisticCard';
 import { Building2, Banknote } from 'lucide-react';
 import TableActivity from '@/components/ui/TableActivity';
+import { fetchApi } from '@/lib/api';
+
+const subscribe = () => () => {};
+const getSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 export default function SuperadminDashboardPage() {
   const router = useRouter();
-  const [isMounted, setIsMounted] = useState(false); 
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const isMounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const [stats, setStats] = useState({
+    totalTenants: 0,
+    activeTenants: 0,
+    suspendedTenants: 0,
+    totalUsers: 0,
+    mrr: 0,
+  });
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const { user, logout } = useAuthStore();
-
-  
   useEffect(() => {
-    setIsMounted(true);
-  }, []);
+    if (!isMounted) return;
 
-  const handleLogout = () => {
-    logout();
-    Cookies.remove('token');
-    router.push('/login');
-  };
+    const fetchStats = async () => {
+      setIsLoading(true);
+      setError(null);
 
-  
+      try {
+        const response = await fetchApi('/dashboard/stats');
+        setStats(response.data);
+      } catch (requestError) {
+        setError(requestError instanceof Error ? requestError.message : 'Gagal memuat statistik dashboard');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [isMounted]);
+
+  const formatNumber = (value: number) => value.toLocaleString('id-ID');
+  const formatCurrency = (value: number) => `Rp ${value.toLocaleString('id-ID')}`;
+
   if (!isMounted) {
     return <div className="p-8 text-muted">Memuat halaman...</div>;
   }
@@ -34,42 +54,38 @@ export default function SuperadminDashboardPage() {
   return (
     <div className="flex min-h-screen">
       <main className="flex-1 flex flex-col">
-
-        {}
         <h1 className="text-4xl font-bold text-slate-800 mb-1">Super Admin Dashboard</h1>
-        <p className="text-slate-500 text-smS">Pantau performa dan aktivitas platform Lumeno secara keseluruhan.</p>
+        <p className="text-slate-500 text-sm">Pantau performa dan aktivitas platform Lumeno secara keseluruhan.</p>
 
-        {}
+        {error && (
+          <p className="mt-4 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+            {error}
+          </p>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
-          <div className="mt-6">
-            <StatisticCard
-              title="TOTAL TENANT AKTIF"
-              value="1,248"
-              icon={<Building2 className="w-5 h-5 text-primary" />}
-              iconBgColor="bg-primary/10"
-            />
-          </div>
+          <StatisticCard
+            title="TOTAL TENANT AKTIF"
+            value={isLoading ? "..." : formatNumber(stats.activeTenants)}
+            icon={<Building2 className="w-5 h-5 text-primary" />}
+            iconBgColor="bg-primary/10"
+          />
 
-          <div className="mt-6">
-            <StatisticCard
-              title="TOTAL PENDAPATAN (MRR)"
-              value="Rp 3M"
-              icon={<Banknote className="w-5 h-5 text-success" />}
-              iconBgColor="bg-success/10"
-            />
-          </div>
+          <StatisticCard
+            title="TOTAL PENDAPATAN (MRR)"
+            value={isLoading ? "..." : formatCurrency(stats.mrr)}
+            icon={<Banknote className="w-5 h-5 text-success" />}
+            iconBgColor="bg-success/10"
+          />
 
-          <div className="mt-6">
-            <StatisticCard
-              title="TOTAL PENGGUNA"
-              value="15.234"
-              icon={<Building2 className="w-5 h-5 text-primary" />}
-              iconBgColor="bg-primary/10"
-            />
-          </div>
+          <StatisticCard
+            title="TOTAL PENGGUNA"
+            value={isLoading ? "..." : formatNumber(stats.totalUsers)}
+            icon={<Building2 className="w-5 h-5 text-primary" />}
+            iconBgColor="bg-primary/10"
+          />
         </div>
 
-        {}
         <div className="mt-6">
           <TableActivity
             title="Tenant Baru Dibuat"
@@ -100,8 +116,8 @@ export default function SuperadminDashboardPage() {
             ]}
           />
         </div>
-
       </main>
     </div>
   );
 }
+

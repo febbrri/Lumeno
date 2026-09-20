@@ -56,6 +56,8 @@ export interface Subscription {
   tenantId: string;
   planId: string;
   status: SubscriptionStatus;
+  priceSnapshot?: number | null;
+  billingCycleSnapshot?: string | null;
   startDate: Date;
   endDate: Date;
   createdAt: Date | null;
@@ -65,6 +67,8 @@ export interface CreateSubscriptionInput {
   tenantId: string;
   planId: string;
   status?: SubscriptionStatus | undefined;
+  priceSnapshot?: number | null | undefined;
+  billingCycleSnapshot?: string | null | undefined;
   startDate?: Date | undefined;
   endDate?: Date | undefined;
 }

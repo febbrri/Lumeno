@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 const tabs = [
   {
@@ -19,17 +19,18 @@ const tabs = [
   },
 ] as const;
 
-export default function SubMenu() {
+export default function SubMenu({ blocked = false }: { blocked?: boolean }) {
   const pathname = usePathname();
+  const tenantId = useSearchParams().get("tenantId");
 
   return (
     <div className="w-full mb-6">
       <h1 className="text-3xl font-extrabold text-foreground tracking-tight">Detail Tenant</h1>
       <p className="mt-2 text-sm text-muted">
-        Periksa informasi tenant, atur subscription, dan selesaikan pembayaran untuk mengaktifkan tenant.
+        Kelola informasi tenant, paket langganan, dan pembayaran.
       </p>
 
-      <nav className="mt-6 flex gap-8 border-b border-border">
+      <nav className="mt-6 flex gap-8 overflow-x-auto border-b border-border">
         {tabs.map((tab) => {
           const normalizedPathname = pathname?.replace(/\/$/, "") || "";
           const normalizedHref = tab.href.replace(/\/$/, "");
@@ -38,7 +39,9 @@ export default function SubMenu() {
           return (
             <Link
               key={tab.href}
-              href={tab.href}
+              href={tenantId ? `${tab.href}?${new URLSearchParams({ tenantId })}` : tab.href}
+              aria-disabled={blocked || !tenantId}
+              onNavigate={(event) => { if (blocked || !tenantId) event.preventDefault(); }}
               className={`whitespace-nowrap border-b-2 px-0 pb-3 text-sm font-medium transition-colors ${
                 isActive
                   ? "border-primary text-primary font-semibold"

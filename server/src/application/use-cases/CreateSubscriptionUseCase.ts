@@ -45,6 +45,8 @@ export class CreateSubscriptionUseCase {
       tenantId: input.tenantId,
       planId: input.planId,
       status: input.status ?? 'trial',
+      priceSnapshot: input.priceSnapshot ?? plan.price,
+      billingCycleSnapshot: input.billingCycleSnapshot ?? plan.billingCycle,
       startDate,
       endDate,
     });
