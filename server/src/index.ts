@@ -16,7 +16,11 @@ import uploadRoutes from '@/presentation/routes/uploadRoutes';
 import featureRoutes from '@/presentation/routes/featureRoutes';
 import planRoutes from '@/presentation/routes/planRoutes';
 import subscriptionRoutes from '@/presentation/routes/subscriptionRoutes';
+import activityLogRoutes from '@/presentation/routes/activityLogRoutes';
 import { requireAuth } from '@/presentation/middleware/authMiddleware';
+import { createActivityLogMiddleware } from '@/presentation/middleware/activityLogMiddleware';
+import { ActivityLogService } from '@/application/services/ActivityLogService';
+import { ActivityLogRepository } from '@/infrastructure/repositories/ActivityLogRepository';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -25,6 +29,7 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use(morgan('dev'));
+app.use(createActivityLogMiddleware(new ActivityLogService(new ActivityLogRepository())));
 
 app.use(
   '/uploads',
@@ -43,6 +48,7 @@ app.use('/api/uploads', uploadRoutes);
 app.use('/api/features', featureRoutes);
 app.use('/api/plans', planRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
+app.use('/api/activity-logs', activityLogRoutes);
 
 app.get('/api/profile', requireAuth, (req: Request, res: Response) => {
   res.status(200).json({

@@ -9,6 +9,7 @@ import {
   subscriptionOverrides,
 } from '@/src/infrastructure/db/schema';
 import { parseFeatureValue } from '@/domain/entitlements';
+import type { PlanSnapshot } from '@/domain/billing';
 import type {
   Feature,
   FeatureType,
@@ -245,9 +246,16 @@ export class EntitlementRepository {
     return row ? toSubscription(row) : null;
   }
 
-  async updateSubscriptionPlan(tenantId: string, planId: string): Promise<Subscription> {
+  async updateSubscriptionPlan(tenantId: string, planId: string, snapshot: PlanSnapshot): Promise<Subscription> {
     const database = assertDb();
-    await database.update(subscriptions).set({ planId }).where(eq(subscriptions.tenantId, tenantId));
+    await database
+      .update(subscriptions)
+      .set({
+        planId,
+        priceSnapshot: snapshot.priceSnapshot.toFixed(2),
+        billingCycleSnapshot: snapshot.billingCycleSnapshot,
+      })
+      .where(eq(subscriptions.tenantId, tenantId));
 
     const updated = await this.findSubscriptionByTenantId(tenantId);
     if (!updated) {

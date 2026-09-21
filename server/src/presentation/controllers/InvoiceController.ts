@@ -6,6 +6,7 @@ import { ListInvoicesUseCase } from '@/application/use-cases/ListInvoicesUseCase
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import { InvoiceRepository } from '@/infrastructure/repositories/InvoiceRepository';
+import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
 import { EmailService } from '@/infrastructure/email/EmailService';
 import { createInvoiceSchema, listInvoicesQuerySchema } from '@/presentation/dtos/InvoiceDTO';
 
@@ -31,7 +32,8 @@ export class InvoiceController {
       new InvoiceRepository(),
       new TenantRepository(),
       new UserRepository(),
-      new EmailService()
+      new EmailService(),
+      new EntitlementRepository()
     );
     const invoice = await useCase.execute(invoiceId);
 

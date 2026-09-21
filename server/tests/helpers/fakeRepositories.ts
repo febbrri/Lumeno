@@ -10,7 +10,15 @@ import type { CreateAdminUserInput, User } from '@/domain/users';
 import type { DashboardStats } from '@/domain/dashboard';
 import type { PasswordResetOtp } from '@/domain/passwordReset';
 import type { Invoice, InvoiceStatus } from '@/domain/invoices';
+import type {
+  ActivityLog,
+  CreateActivityLogInput,
+  ListActivityLogsParams,
+} from '@/domain/activityLogs';
+import type { ActiveSubscriptionBilling, PlanSnapshot, SubscriptionRenewal } from '@/domain/billing';
+import { monthlyRecurringAmount, resolveBillingTerms } from '@/domain/billing';
 import type { SendEmailInput } from '@/infrastructure/email/EmailService';
+import { AppError } from '@/domain/errors';
 import type {
   Feature,
   FeatureType,
@@ -67,6 +75,7 @@ export interface FakeStore {
   featuresByCode: Map<string, FakeFeatureRecord>;
   planFeaturesByPlanId: Map<string, Map<string, string>>;
   subscriptionOverrides: Map<string, Map<string, string>>;
+  activityLogs: ActivityLog[];
 }
 
 export function createFakeStore(): FakeStore {
@@ -80,6 +89,7 @@ export function createFakeStore(): FakeStore {
     featuresByCode: new Map(),
     planFeaturesByPlanId: new Map(),
     subscriptionOverrides: new Map(),
+    activityLogs: [],
   };
 }
 
@@ -201,16 +211,19 @@ export class FakeTenantRepository {
     return { items, totalItems };
   }
 
-  async findActiveSubscriptionWithPlan(
-    tenantId: string
-  ): Promise<{ subscriptionId: string; planPrice: number } | null> {
+  async findActiveSubscriptionWithPlan(tenantId: string): Promise<ActiveSubscriptionBilling | null> {
     const sub = this.store.subscriptionsByTenantId.get(tenantId);
     if (!sub || sub.status !== 'active') return null;
 
     const plan = this.store.plansById.get(sub.planId);
     if (!plan) return null;
 
-    return { subscriptionId: sub.id, planPrice: plan.price };
+    return {
+      subscriptionId: sub.id,
+      planPrice: plan.price,
+      priceSnapshot:
+        sub.priceSnapshot !== undefined && sub.priceSnapshot !== null ? Number(sub.priceSnapshot) : null,
+    };
   }
 
   async createWithAdmin(
@@ -306,7 +319,15 @@ export class FakeDashboardRepository {
       if (sub.status !== 'active') continue;
       const plan = this.store.plansById.get(sub.planId);
       if (!plan) continue;
-      mrr += plan.billingCycle.toLowerCase() === 'yearly' ? plan.price / 12 : plan.price;
+      const terms = resolveBillingTerms(
+        {
+          priceSnapshot:
+            sub.priceSnapshot !== undefined && sub.priceSnapshot !== null ? Number(sub.priceSnapshot) : null,
+          billingCycleSnapshot: sub.billingCycleSnapshot ?? null,
+        },
+        plan
+      );
+      mrr += monthlyRecurringAmount(terms);
     }
 
     return {
@@ -386,11 +407,28 @@ export class FakeInvoiceRepository {
     return invoice;
   }
 
-  async markPaid(id: string): Promise<Invoice> {
+  async markPaid(id: string, renewal?: SubscriptionRenewal | null): Promise<Invoice> {
     const invoice = this.store.invoices.get(id);
     if (!invoice) throw new Error('Invoice tidak ditemukan setelah proses update');
+    if (invoice.status !== 'unpaid' && invoice.status !== 'overdue') {
+      throw new AppError('Invoice ini udah berstatus paid atau dibatalkan, gak bisa ditandai lunas', 409);
+    }
+
     const updated: Invoice = { ...invoice, status: 'paid', paidAt: new Date() };
     this.store.invoices.set(id, updated);
+
+    if (renewal) {
+      for (const [tenantId, sub] of this.store.subscriptionsByTenantId.entries()) {
+        if (sub.id === renewal.subscriptionId) {
+          this.store.subscriptionsByTenantId.set(tenantId, {
+            ...sub,
+            endDate: renewal.endDate,
+            status: renewal.status,
+          });
+        }
+      }
+    }
+
     return updated;
   }
 
@@ -572,10 +610,15 @@ export class FakeEntitlementRepository {
     return record ? this.toSubscription(record) : null;
   }
 
-  async updateSubscriptionPlan(tenantId: string, planId: string): Promise<Subscription> {
+  async updateSubscriptionPlan(tenantId: string, planId: string, snapshot: PlanSnapshot): Promise<Subscription> {
     const record = this.store.subscriptionsByTenantId.get(tenantId);
     if (!record) throw new Error('Subscription tidak ditemukan setelah proses update plan');
-    const updated = { ...record, planId };
+    const updated = {
+      ...record,
+      planId,
+      priceSnapshot: snapshot.priceSnapshot,
+      billingCycleSnapshot: snapshot.billingCycleSnapshot,
+    };
     this.store.subscriptionsByTenantId.set(tenantId, updated);
     return this.toSubscription(updated);
   }
@@ -619,5 +662,32 @@ export class FakeEntitlementRepository {
       });
     }
     return items;
+  }
+}
+
+export class FakeActivityLogRepository {
+  constructor(private store: FakeStore) {}
+
+  async create(data: CreateActivityLogInput): Promise<void> {
+    const tenant = data.tenantId ? this.store.tenants.get(data.tenantId) : undefined;
+    this.store.activityLogs.push({
+      id: randomUUID(),
+      ...data,
+      tenantName: tenant?.name ?? null,
+      tenantSlug: tenant?.slug ?? null,
+      createdAt: new Date(),
+    });
+  }
+
+  async list(params: ListActivityLogsParams): Promise<{ items: ActivityLog[]; totalItems: number }> {
+    let all = [...this.store.activityLogs].reverse();
+    if (params.tenantId) all = all.filter((log) => log.tenantId === params.tenantId);
+    if (params.role) all = all.filter((log) => log.role === params.role);
+    if (params.status) all = all.filter((log) => log.status === params.status);
+
+    all.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    const start = (params.page - 1) * params.limit;
+    return { items: all.slice(start, start + params.limit), totalItems: all.length };
   }
 }

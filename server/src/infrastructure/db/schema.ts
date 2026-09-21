@@ -8,21 +8,17 @@ import {
   decimal,
   primaryKey,
   unique,
+  index,
 } from 'drizzle-orm/mysql-core';
 
-// ==========================================
-// ENUM VALUE LISTS
-// ==========================================
 export const TENANT_STATUS_VALUES = ['ACTIVE', 'SUSPENDED'] as const;
 export const USER_ROLE_VALUES = ['super_admin', 'tenant_admin', 'teacher', 'student'] as const;
 export const ENROLLMENT_STATUS_VALUES = ['active', 'completed', 'dropped'] as const;
 export const SUBSCRIPTION_STATUS_VALUES = ['active', 'past_due', 'canceled', 'trial'] as const;
 export const INVOICE_STATUS_VALUES = ['unpaid', 'paid', 'overdue', 'canceled'] as const;
 export const FEATURE_TYPE_VALUES = ['boolean', 'quantity', 'custom'] as const;
+export const ACTIVITY_STATUS_VALUES = ['success', 'failed', 'error'] as const;
 
-// ==========================================
-// CORE IDENTITY & MULTI-TENANT
-// ==========================================
 export const tenants = mysqlTable('tenants', {
   id: varchar('id', { length: 36 }).primaryKey(),
   name: varchar('name', { length: 255 }).notNull(),
@@ -45,9 +41,6 @@ export const users = mysqlTable('users', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
-// ==========================================
-// SUBSCRIPTION & BILLING (SAAS CORE)
-// ==========================================
 export const plans = mysqlTable('plans', {
   id: varchar('id', { length: 36 }).primaryKey(),
   name: varchar('name', { length: 255 }).notNull(), 
@@ -117,9 +110,6 @@ export const subscriptionOverrides = mysqlTable(
   ]
 );
 
-// ==========================================
-// LEARNING MANAGEMENT (TRANSACTIONAL)
-// ==========================================
 export const courses = mysqlTable('courses', {
   id: varchar('id', { length: 36 }).primaryKey(),
   tenantId: varchar('tenant_id', { length: 36 })
@@ -160,9 +150,6 @@ export const enrollments = mysqlTable('enrollments', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
-// ==========================================
-// FORGOT PASSWORD
-// ==========================================
 export const passwordResetTokens = mysqlTable('password_reset_tokens', {
   id: varchar('id', { length: 36 }).primaryKey(),
   userId: varchar('user_id', { length: 36 })
@@ -175,9 +162,6 @@ export const passwordResetTokens = mysqlTable('password_reset_tokens', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
-// ==========================================
-// INVOICE
-// ==========================================
 export const invoices = mysqlTable('invoices', {
   id: varchar('id', { length: 36 }).primaryKey(),
   tenantId: varchar('tenant_id', { length: 36 })
@@ -191,3 +175,30 @@ export const invoices = mysqlTable('invoices', {
   dueDate: timestamp('due_date').notNull(),
   paidAt: timestamp('paid_at'),
 });
+
+export const activityLogs = mysqlTable(
+  'activity_logs',
+  {
+    id: varchar('id', { length: 36 }).primaryKey(),
+    tenantId: varchar('tenant_id', { length: 36 }),
+    userId: varchar('user_id', { length: 36 }),
+    actorName: varchar('actor_name', { length: 255 }),
+    actorEmail: varchar('actor_email', { length: 255 }),
+    role: mysqlEnum('role', USER_ROLE_VALUES),
+    action: varchar('action', { length: 100 }).notNull(),
+    method: varchar('method', { length: 10 }).notNull(),
+    path: varchar('path', { length: 500 }).notNull(),
+    statusCode: int('status_code').notNull(),
+    status: mysqlEnum('status', ACTIVITY_STATUS_VALUES).notNull(),
+    message: varchar('message', { length: 500 }),
+    ipAddress: varchar('ip_address', { length: 45 }),
+    userAgent: varchar('user_agent', { length: 500 }),
+    createdAt: timestamp('created_at', { fsp: 3 }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('activity_logs_created_at_idx').on(table.createdAt),
+    index('activity_logs_tenant_id_created_at_idx').on(table.tenantId, table.createdAt),
+    index('activity_logs_role_created_at_idx').on(table.role, table.createdAt),
+    index('activity_logs_status_created_at_idx').on(table.status, table.createdAt),
+  ]
+);

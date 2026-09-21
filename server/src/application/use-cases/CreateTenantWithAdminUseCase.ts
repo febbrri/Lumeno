@@ -3,6 +3,7 @@ import { AppError } from '@/domain/errors';
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
+import { snapshotFromPlan } from '@/domain/billing';
 import type { CreateTenantWithAdminInput, CreateTenantWithAdminResult } from '@/domain/tenants';
 
 const SALT_ROUNDS = 10;
@@ -52,7 +53,7 @@ export class CreateTenantWithAdminUseCase {
         email: data.adminEmail,
         passwordHash,
       },
-      { planId: data.planId, status: 'active', startDate, endDate }
+      { planId: data.planId, status: 'active', startDate, endDate, ...snapshotFromPlan(plan) }
     );
 
     return { tenant, admin };

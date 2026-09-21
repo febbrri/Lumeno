@@ -2,6 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { db } from '@/src/infrastructure/db/index';
 import { tenants, users, subscriptions, plans } from '@/src/infrastructure/db/schema';
 import type { DashboardStats } from '@/domain/dashboard';
+import { monthlyRecurringAmount, resolveBillingTerms } from '@/domain/billing';
 
 function assertDb() {
   if (!db) {
@@ -23,7 +24,12 @@ export class DashboardRepository {
       database.select({ count: sql<number>`count(*)` }).from(users),
 
       database
-        .select({ price: plans.price, billingCycle: plans.billingCycle })
+        .select({
+          planPrice: plans.price,
+          planBillingCycle: plans.billingCycle,
+          priceSnapshot: subscriptions.priceSnapshot,
+          billingCycleSnapshot: subscriptions.billingCycleSnapshot,
+        })
         .from(subscriptions)
         .innerJoin(plans, eq(plans.id, subscriptions.planId))
         .where(eq(subscriptions.status, 'active')),
@@ -37,9 +43,14 @@ export class DashboardRepository {
     }
 
     const mrr = activeSubs.reduce((sum, sub) => {
-      const price = Number(sub.price);
-      const isYearly = sub.billingCycle?.toLowerCase() === 'yearly';
-      return sum + (isYearly ? price / 12 : price);
+      const terms = resolveBillingTerms(
+        {
+          priceSnapshot: sub.priceSnapshot !== null ? Number(sub.priceSnapshot) : null,
+          billingCycleSnapshot: sub.billingCycleSnapshot,
+        },
+        { price: Number(sub.planPrice), billingCycle: sub.planBillingCycle }
+      );
+      return sum + monthlyRecurringAmount(terms);
     }, 0);
 
     return {

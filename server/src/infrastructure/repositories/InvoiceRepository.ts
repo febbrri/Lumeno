@@ -1,7 +1,9 @@
-import { eq, and, sql } from 'drizzle-orm';
+import { eq, and, inArray, sql } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { db } from '@/src/infrastructure/db/index';
-import { invoices } from '@/src/infrastructure/db/schema';
+import { invoices, subscriptions } from '@/src/infrastructure/db/schema';
+import { AppError } from '@/domain/errors';
+import type { SubscriptionRenewal } from '@/domain/billing';
 import type { Invoice, InvoiceStatus, ListInvoicesParams } from '@/domain/invoices';
 
 type Row = typeof invoices.$inferSelect;
@@ -61,9 +63,26 @@ export class InvoiceRepository {
     return created;
   }
 
-  async markPaid(id: string): Promise<Invoice> {
+  async markPaid(id: string, renewal?: SubscriptionRenewal | null): Promise<Invoice> {
     const database = assertDb();
-    await database.update(invoices).set({ status: 'paid', paidAt: new Date() }).where(eq(invoices.id, id));
+
+    await database.transaction(async (tx) => {
+      const [result] = await tx
+        .update(invoices)
+        .set({ status: 'paid', paidAt: new Date() })
+        .where(and(eq(invoices.id, id), inArray(invoices.status, ['unpaid', 'overdue'])));
+
+      if (result.affectedRows === 0) {
+        throw new AppError('Invoice ini udah berstatus paid atau dibatalkan, gak bisa ditandai lunas', 409);
+      }
+
+      if (renewal) {
+        await tx
+          .update(subscriptions)
+          .set({ endDate: renewal.endDate, status: renewal.status })
+          .where(eq(subscriptions.id, renewal.subscriptionId));
+      }
+    });
 
     const updated = await this.findById(id);
     if (!updated) {

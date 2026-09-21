@@ -9,6 +9,8 @@ import { PasswordResetRepository } from '@/infrastructure/repositories/PasswordR
 import { EmailService } from '@/infrastructure/email/EmailService';
 import { loginSchema } from '@/presentation/dtos/AuthDTO';
 import { forgotPasswordSchema, resetPasswordSchema } from '@/presentation/dtos/PasswordResetDTO';
+import { setActivityActor } from '@/presentation/middleware/activityLogMiddleware';
+import type { UserRole } from '@/domain/users';
 
 export class AuthController {
   static login = asyncHandler(async (req: Request, res: Response) => {
@@ -16,6 +18,14 @@ export class AuthController {
 
     const useCase = new AuthenticateUserUseCase(new UserRepository(), new TenantRepository());
     const result = await useCase.execute(validatedData);
+
+    setActivityActor(res, {
+      id: result.user.id,
+      name: result.user.name,
+      email: result.user.email,
+      role: result.user.role as UserRole,
+      tenantId: result.user.tenantId,
+    });
 
     res.status(200).json({
       success: true,

@@ -41,7 +41,7 @@ export class CreateInvoiceUseCase {
       tenantId,
       subscriptionId: activeSubscription.subscriptionId,
       invoiceNumber: generateInvoiceNumber(),
-      amount: activeSubscription.planPrice,
+      amount: activeSubscription.priceSnapshot ?? activeSubscription.planPrice,
       dueDate,
     });
 
