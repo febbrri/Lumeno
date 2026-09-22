@@ -12,12 +12,12 @@ import {
 } from 'drizzle-orm/mysql-core';
 
 export const TENANT_STATUS_VALUES = ['ACTIVE', 'SUSPENDED'] as const;
-export const USER_ROLE_VALUES = ['super_admin', 'tenant_admin', 'teacher', 'student'] as const;
 export const ENROLLMENT_STATUS_VALUES = ['active', 'completed', 'dropped'] as const;
 export const SUBSCRIPTION_STATUS_VALUES = ['active', 'past_due', 'canceled', 'trial'] as const;
 export const INVOICE_STATUS_VALUES = ['unpaid', 'paid', 'overdue', 'canceled'] as const;
 export const FEATURE_TYPE_VALUES = ['boolean', 'quantity', 'custom'] as const;
 export const ACTIVITY_STATUS_VALUES = ['success', 'failed', 'error'] as const;
+export const LEARNING_TYPE_VALUES = ['sequential', 'free_roam'] as const;
 
 export const tenants = mysqlTable('tenants', {
   id: varchar('id', { length: 36 }).primaryKey(),
@@ -29,6 +29,37 @@ export const tenants = mysqlTable('tenants', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
+// ============================================================
+// RBAC dinamis 
+// ============================================================
+
+export const roles = mysqlTable('roles', {
+  id: varchar('id', { length: 36 }).primaryKey(),
+  tenantId: varchar('tenant_id', { length: 36 }).references(() => tenants.id),
+  name: varchar('name', { length: 50 }).notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export const permissions = mysqlTable('permissions', {
+  id: varchar('id', { length: 36 }).primaryKey(),
+  code: varchar('code', { length: 100 }).notNull().unique(),
+  name: varchar('name', { length: 255 }).notNull(),
+  description: text('description'),
+});
+
+export const rolePermissions = mysqlTable(
+  'role_permissions',
+  {
+    roleId: varchar('role_id', { length: 36 })
+      .references(() => roles.id)
+      .notNull(),
+    permissionId: varchar('permission_id', { length: 36 })
+      .references(() => permissions.id)
+      .notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.roleId, table.permissionId] })]
+);
+
 export const users = mysqlTable('users', {
   id: varchar('id', { length: 36 }).primaryKey(),
   tenantId: varchar('tenant_id', { length: 36 })
@@ -37,22 +68,24 @@ export const users = mysqlTable('users', {
   name: varchar('name', { length: 255 }).notNull(),
   email: varchar('email', { length: 255 }).notNull().unique(),
   passwordHash: varchar('password_hash', { length: 255 }).notNull(),
-  role: mysqlEnum('role', USER_ROLE_VALUES).notNull().default('student'),
+  roleId: varchar('role_id', { length: 36 })
+    .references(() => roles.id)
+    .notNull(),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
 export const plans = mysqlTable('plans', {
   id: varchar('id', { length: 36 }).primaryKey(),
-  name: varchar('name', { length: 255 }).notNull(), 
+  name: varchar('name', { length: 255 }).notNull(),
   price: decimal('price', { precision: 10, scale: 2 }).notNull(),
-  billingCycle: varchar('billing_cycle', { length: 50 }).notNull(), 
+  billingCycle: varchar('billing_cycle', { length: 50 }).notNull(),
   description: text('description'),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
 export const features = mysqlTable('features', {
   id: varchar('id', { length: 36 }).primaryKey(),
-  code: varchar('code', { length: 255 }).notNull().unique(), 
+  code: varchar('code', { length: 255 }).notNull().unique(),
   name: varchar('name', { length: 255 }).notNull(),
   description: text('description'),
   type: mysqlEnum('type', FEATURE_TYPE_VALUES).notNull().default('boolean'),
@@ -82,8 +115,8 @@ export const subscriptions = mysqlTable('subscriptions', {
     .references(() => plans.id)
     .notNull(),
   status: mysqlEnum('status', SUBSCRIPTION_STATUS_VALUES).notNull().default('trial'),
-  priceSnapshot: decimal('price_snapshot', { precision: 10, scale: 2 }),
-  billingCycleSnapshot: varchar('billing_cycle_snapshot', { length: 50 }),
+  priceSnapshot: decimal('price_snapshot', { precision: 12, scale: 2 }).notNull(),
+  billingCycleSnapshot: varchar('billing_cycle_snapshot', { length: 50 }).notNull(),
   startDate: timestamp('start_date').notNull(),
   endDate: timestamp('end_date').notNull(),
   createdAt: timestamp('created_at').defaultNow(),
@@ -116,7 +149,9 @@ export const courses = mysqlTable('courses', {
     .references(() => tenants.id)
     .notNull(),
   strapiCourseId: varchar('strapi_course_id', { length: 255 }).notNull(),
-  name: varchar('name', { length: 255 }).notNull(), 
+  name: varchar('name', { length: 255 }).notNull(),
+  learningType: mysqlEnum('learning_type', LEARNING_TYPE_VALUES).notNull().default('sequential'),
+  gradingStyle: varchar('grading_style', { length: 50 }),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -128,8 +163,9 @@ export const classes = mysqlTable('classes', {
   courseId: varchar('course_id', { length: 36 })
     .references(() => courses.id)
     .notNull(),
-  teacherId: varchar('teacher_id', { length: 36 }).references(() => users.id), 
-  name: varchar('name', { length: 255 }).notNull(), 
+  teacherId: varchar('teacher_id', { length: 36 }).references(() => users.id),
+  name: varchar('name', { length: 255 }).notNull(),
+  gradingStyle: varchar('grading_style', { length: 50 }),
   startDate: timestamp('start_date'),
   endDate: timestamp('end_date'),
   createdAt: timestamp('created_at').defaultNow(),
@@ -145,9 +181,24 @@ export const enrollments = mysqlTable('enrollments', {
     .notNull(),
   courseId: varchar('course_id', { length: 36 }).references(() => courses.id),
   classId: varchar('class_id', { length: 36 }).references(() => classes.id),
-  mentorId: varchar('mentor_id', { length: 36 }).references(() => users.id), 
+  mentorId: varchar('mentor_id', { length: 36 }).references(() => users.id),
+  gradingStyle: varchar('grading_style', { length: 50 }),
   status: mysqlEnum('status', ENROLLMENT_STATUS_VALUES).notNull().default('active'),
+  startDate: timestamp('start_date'),
+  endDate: timestamp('end_date'),
   createdAt: timestamp('created_at').defaultNow(),
+});
+
+export const studentProgress = mysqlTable('student_progress', {
+  id: varchar('id', { length: 36 }).primaryKey(),
+  enrollmentId: varchar('enrollment_id', { length: 36 })
+    .references(() => enrollments.id)
+    .notNull(),
+  strapiLessonId: varchar('strapi_lesson_id', { length: 255 }).notNull(),
+  status: varchar('status', { length: 20 }).notNull().default('completed'),
+  score: decimal('score', { precision: 5, scale: 2 }),
+  feedback: text('feedback'),
+  completedAt: timestamp('completed_at'),
 });
 
 export const passwordResetTokens = mysqlTable('password_reset_tokens', {
@@ -184,7 +235,7 @@ export const activityLogs = mysqlTable(
     userId: varchar('user_id', { length: 36 }),
     actorName: varchar('actor_name', { length: 255 }),
     actorEmail: varchar('actor_email', { length: 255 }),
-    role: mysqlEnum('role', USER_ROLE_VALUES),
+    role: varchar('role', { length: 50 }),
     action: varchar('action', { length: 100 }).notNull(),
     method: varchar('method', { length: 10 }).notNull(),
     path: varchar('path', { length: 500 }).notNull(),
