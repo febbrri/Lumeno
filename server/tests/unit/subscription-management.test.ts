@@ -41,6 +41,7 @@ describe('Fitur Subscription & Subscription Override', () => {
       logoUrl: null,
       description: null,
       status: 'ACTIVE',
+      storageUsedMb: 0,
       createdAt: new Date(),
     });
 

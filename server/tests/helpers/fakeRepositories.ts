@@ -248,6 +248,7 @@ export class FakeTenantRepository {
       logoUrl: tenantData.logoUrl ?? null,
       description: tenantData.description ?? null,
       status: 'ACTIVE',
+      storageUsedMb: 0,
       createdAt: new Date(),
     };
 
@@ -302,6 +303,32 @@ export class FakeUserRepository {
         (u) => u.tenantId === tenantId && u.role === 'tenant_admin'
       ) ?? null
     );
+  }
+
+  async countStaffByTenant(tenantId: string): Promise<number> {
+    return [...this.store.usersByEmail.values()].filter(
+      (u) => u.tenantId === tenantId && (u.role === 'tenant_admin' || u.role === 'teacher')
+    ).length;
+  }
+
+  async create(input: {
+    tenantId: string;
+    name: string;
+    email: string;
+    passwordHash: string;
+    role: FakeUserRecord['role'];
+  }): Promise<FakeUserRecord> {
+    const user: FakeUserRecord = {
+      id: randomUUID(),
+      tenantId: input.tenantId,
+      name: input.name,
+      email: input.email,
+      passwordHash: input.passwordHash,
+      role: input.role,
+      createdAt: new Date(),
+    };
+    this.store.usersByEmail.set(user.email, user);
+    return user;
   }
 }
 

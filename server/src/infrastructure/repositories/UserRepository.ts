@@ -1,7 +1,11 @@
-import { eq, and } from 'drizzle-orm';
+import { eq, and, count, inArray } from 'drizzle-orm';
+import { randomUUID } from 'crypto';
 import { db } from '@/src/infrastructure/db/index';
 import { users } from '@/src/infrastructure/db/schema';
 import type { User, UserRole } from '@/domain/users';
+
+/** Role yang dihitung sebagai "akun internal tenant" buat kuota MAX_ADMIN_ROLES. */
+const STAFF_ROLES: UserRole[] = ['tenant_admin', 'teacher'];
 
 type UserRow = typeof users.$inferSelect;
 
@@ -64,5 +68,43 @@ export class UserRepository {
 
     const row = rows[0];
     return row ? toUser(row) : null;
+  }
+
+  /** Dipakai buat ngecek kuota MAX_ADMIN_ROLES sebelum bikin akun staff baru. */
+  async countStaffByTenant(tenantId: string): Promise<number> {
+    const database = assertDb();
+
+    const rows = await database
+      .select({ total: count() })
+      .from(users)
+      .where(and(eq(users.tenantId, tenantId), inArray(users.role, STAFF_ROLES)));
+
+    return Number(rows[0]?.total ?? 0);
+  }
+
+  async create(input: {
+    tenantId: string;
+    name: string;
+    email: string;
+    passwordHash: string;
+    role: UserRole;
+  }): Promise<UserWithPasswordHash> {
+    const database = assertDb();
+    const id = randomUUID();
+
+    await database.insert(users).values({
+      id,
+      tenantId: input.tenantId,
+      name: input.name,
+      email: input.email,
+      passwordHash: input.passwordHash,
+      role: input.role,
+    });
+
+    const created = await this.findById(id);
+    if (!created) {
+      throw new Error('Gagal mengambil data user setelah dibuat');
+    }
+    return created;
   }
 }

@@ -85,6 +85,10 @@ const ACTION_RULES: ActionRule[] = [
   { method: 'POST', pattern: /^\/api\/invoices$/, action: 'invoice.create' },
   { method: 'PATCH', pattern: /^\/api\/invoices\/[^/]+\/mark-paid$/, action: 'invoice.mark_paid' },
   { method: 'POST', pattern: /^\/api\/uploads\/logo$/, action: 'upload.logo' },
+  { method: 'POST', pattern: /^\/api\/tenants\/[^/]+\/staff$/, action: 'tenant.add_staff' },
+  { method: 'POST', pattern: /^\/api\/tenants\/[^/]+\/storage\/reserve$/, action: 'tenant.reserve_storage' },
+  { method: 'POST', pattern: /^\/api\/enrollments$/, action: 'enrollment.create' },
+  { method: 'POST', pattern: /^\/api\/courses$/, action: 'course.create' },
 ];
 
 function isRecord(value: unknown): value is Record<string, unknown> {

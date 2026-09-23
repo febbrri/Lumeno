@@ -31,4 +31,19 @@ router.patch(
   TenantController.update
 );
 
+router.post(
+  '/:tenantId/staff',
+  requireAuth,
+  requireRole(['super_admin', 'tenant_admin']),
+  requireTenantAccess('tenantId'),
+  TenantController.addStaff
+);
+
+router.post(
+  '/:tenantId/storage/reserve',
+  requireAuth,
+  requireTenantAccess('tenantId'),
+  TenantController.reserveStorage
+);
+
 export default router;

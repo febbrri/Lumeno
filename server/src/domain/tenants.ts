@@ -9,6 +9,7 @@ export interface Tenant {
   logoUrl: string | null;
   description: string | null;
   status: TenantStatus;
+  storageUsedMb: number;
   createdAt: Date | null;
 }
 

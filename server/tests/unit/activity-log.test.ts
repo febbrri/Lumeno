@@ -42,7 +42,7 @@ function baseEntry(overrides: Partial<CreateActivityLogInput> = {}): CreateActiv
 }
 
 function fakeTenant(id: string, name: string, slug: string): Tenant {
-  return { id, name, slug, logoUrl: null, description: null, status: 'ACTIVE', createdAt: new Date() };
+  return { id, name, slug, logoUrl: null, description: null, status: 'ACTIVE', storageUsedMb: 0, createdAt: new Date() };
 }
 
 describe('Activity log - helper domain', () => {

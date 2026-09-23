@@ -1,7 +1,8 @@
 import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
 import { AppError } from '@/domain/errors';
-import { parseFeatureValue, isFeatureValueTruthy } from '@/domain/entitlements';
+import { parseFeatureValue, isFeatureValueTruthy, UNLIMITED_QUANTITY } from '@/domain/entitlements';
 import type { FeatureValue, EntitlementCheckResult } from '@/domain/entitlements';
+import type { QuotaCheckResult } from '@/domain/quotas';
 
 export class EntitlementService {
   constructor(private entitlementRepository: EntitlementRepository) {}
@@ -40,5 +41,50 @@ export class EntitlementService {
   async getFeatureValue(tenantId: string, featureCode: string): Promise<FeatureValue | null> {
     const result = await this.check(tenantId, featureCode);
     return result.value;
+  }
+
+  /**
+   * Cek kuota numerik (Kategori A: Limitasi & Kuota).
+   * `projectedUsage` adalah angka yang mau divalidasi terhadap limit -
+   * biasanya "jumlah sekarang + 1" untuk aksi create, atau proyeksi total
+   * setelah aksi (mis. storage) untuk kasus akumulatif.
+   * Limit -1 di plan/override dianggap unlimited.
+   */
+  async checkQuota(tenantId: string, featureCode: string, projectedUsage: number): Promise<QuotaCheckResult> {
+    const result = await this.check(tenantId, featureCode);
+
+    if (result.value === null || typeof result.value !== 'number') {
+      // Tenant belum punya subscription/plan yang nyertain quota ini -> paling aman, tolak.
+      return { allowed: false, limit: 0, projectedUsage, unlimited: false };
+    }
+
+    if (result.value === UNLIMITED_QUANTITY) {
+      return { allowed: true, limit: null, projectedUsage, unlimited: true };
+    }
+
+    return {
+      allowed: projectedUsage <= result.value,
+      limit: result.value,
+      projectedUsage,
+      unlimited: false,
+    };
+  }
+
+  /** Sama seperti checkQuota, tapi langsung throw AppError (403) kalau kuota kelampauan. */
+  async assertWithinQuota(
+    tenantId: string,
+    featureCode: string,
+    projectedUsage: number,
+    itemLabel: string
+  ): Promise<void> {
+    const quota = await this.checkQuota(tenantId, featureCode, projectedUsage);
+
+    if (!quota.allowed) {
+      const message =
+        quota.limit === 0
+          ? `Tenant ini belum punya kuota "${featureCode}" pada plan-nya saat ini`
+          : `Kuota ${itemLabel} sudah mencapai batas maksimal (${quota.limit}). Upgrade plan untuk menambah kuota.`;
+      throw new AppError(message, 403);
+    }
   }
 }

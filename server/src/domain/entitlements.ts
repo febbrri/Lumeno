@@ -8,6 +8,9 @@ export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUS_VALUES)[number];
 
 export type FeatureValue = boolean | number | string;
 
+/** Sentinel value for feature bertipe quantity yang artinya "tidak dibatasi". */
+export const UNLIMITED_QUANTITY = -1;
+
 export interface Feature {
   id: string;
   code: string;
@@ -101,8 +104,13 @@ export function validateFeatureValueForType(type: FeatureType, value: FeatureVal
   }
 
   if (type === 'quantity') {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
-      throw new AppError('Value untuk feature bertipe quantity harus berupa bilangan bulat dan tidak negatif', 400);
+    const isValidNonNegative = typeof value === 'number' && Number.isInteger(value) && value >= 0;
+    const isUnlimitedSentinel = value === UNLIMITED_QUANTITY;
+    if (!isValidNonNegative && !isUnlimitedSentinel) {
+      throw new AppError(
+        `Value untuk feature bertipe quantity harus berupa bilangan bulat >= 0, atau ${UNLIMITED_QUANTITY} untuk unlimited`,
+        400
+      );
     }
   }
 
@@ -133,7 +141,7 @@ export function isFeatureValueTruthy(type: FeatureType, value: FeatureValue): bo
     case 'boolean':
       return value === true;
     case 'quantity':
-      return typeof value === 'number' && value > 0;
+      return typeof value === 'number' && (value === UNLIMITED_QUANTITY || value > 0);
     case 'custom':
       return typeof value === 'string' && value.trim().length > 0;
   }

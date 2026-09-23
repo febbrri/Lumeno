@@ -31,6 +31,7 @@ function toTenant(row: TenantRow): Tenant {
     logoUrl: row.logoUrl,
     description: row.description,
     status: row.status as TenantStatus,
+    storageUsedMb: row.storageUsedMb,
     createdAt: row.createdAt,
   };
 }
@@ -165,6 +166,22 @@ export class TenantRepository {
       planPrice: Number(row.planPrice),
       priceSnapshot: row.priceSnapshot !== null ? Number(row.priceSnapshot) : null,
     };
+  }
+
+  async incrementStorageUsage(tenantId: string, additionalMb: number): Promise<Tenant> {
+    const database = assertDb();
+
+    await database
+      .update(tenants)
+      .set({ storageUsedMb: sql`${tenants.storageUsedMb} + ${additionalMb}` })
+      .where(eq(tenants.id, tenantId));
+
+    const updated = await this.findById(tenantId);
+    if (!updated) {
+      throw new Error('Tenant tidak ditemukan setelah update storage usage');
+    }
+
+    return updated;
   }
 
   async createWithAdmin(

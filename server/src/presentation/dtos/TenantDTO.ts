@@ -50,3 +50,18 @@ export const updateTenantSchema = z
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Minimal harus ada 1 field yang diubah (name, logoUrl, atau description)',
   });
+
+export const addTenantStaffSchema = z.object({
+  name: z.string({ message: 'Nama staff harus berupa teks' }).min(3, 'Nama staff minimal 3 karakter'),
+  email: z.string({ message: 'Email staff harus berupa teks' }).email('Format email staff tidak valid'),
+  password: z.string({ message: 'Password staff harus berupa teks' }).min(8, 'Password staff minimal 8 karakter'),
+  role: z.enum(['tenant_admin', 'teacher'], {
+    message: 'role harus salah satu dari: tenant_admin, teacher',
+  }),
+});
+
+export const reserveTenantStorageSchema = z.object({
+  additionalMb: z.coerce
+    .number({ message: 'additionalMb wajib diisi' })
+    .positive('additionalMb harus lebih dari 0'),
+});

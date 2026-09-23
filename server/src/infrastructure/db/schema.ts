@@ -18,6 +18,7 @@ export const INVOICE_STATUS_VALUES = ['unpaid', 'paid', 'overdue', 'canceled'] a
 export const FEATURE_TYPE_VALUES = ['boolean', 'quantity', 'custom'] as const;
 export const ACTIVITY_STATUS_VALUES = ['success', 'failed', 'error'] as const;
 export const LEARNING_TYPE_VALUES = ['sequential', 'free_roam'] as const;
+export const USER_ROLE_VALUES = ['super_admin', 'tenant_admin', 'teacher', 'student'] as const;
 
 export const tenants = mysqlTable('tenants', {
   id: varchar('id', { length: 36 }).primaryKey(),
@@ -26,6 +27,7 @@ export const tenants = mysqlTable('tenants', {
   logoUrl: varchar('logo_url', { length: 500 }),
   description: text('description'),
   status: mysqlEnum('status', TENANT_STATUS_VALUES).notNull().default('ACTIVE'),
+  storageUsedMb: int('storage_used_mb').notNull().default(0),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -68,9 +70,7 @@ export const users = mysqlTable('users', {
   name: varchar('name', { length: 255 }).notNull(),
   email: varchar('email', { length: 255 }).notNull().unique(),
   passwordHash: varchar('password_hash', { length: 255 }).notNull(),
-  roleId: varchar('role_id', { length: 36 })
-    .references(() => roles.id)
-    .notNull(),
+  role: mysqlEnum('role', USER_ROLE_VALUES).notNull().default('student'),
   createdAt: timestamp('created_at').defaultNow(),
 });
 

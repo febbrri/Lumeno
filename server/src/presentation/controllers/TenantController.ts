@@ -6,15 +6,20 @@ import { GetTenantProfileUseCase } from '@/application/use-cases/GetTenantProfil
 import { UpdateTenantStatusUseCase } from '@/application/use-cases/UpdateTenantStatusUseCase';
 import { ListTenantsUseCase } from '@/application/use-cases/ListTenantsUseCase';
 import { UpdateTenantUseCase } from '@/application/use-cases/UpdateTenantUseCase';
+import { AddTenantStaffUseCase } from '@/application/use-cases/AddTenantStaffUseCase';
+import { ReserveTenantStorageUseCase } from '@/application/use-cases/ReserveTenantStorageUseCase';
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
+import { EntitlementService } from '@/application/services/EntitlementService';
 import {
   createTenantWithAdminSchema,
   checkTenantSlugSchema,
   updateTenantStatusSchema,
   listTenantsQuerySchema,
   updateTenantSchema,
+  addTenantStaffSchema,
+  reserveTenantStorageSchema,
 } from '@/presentation/dtos/TenantDTO';
 
 export class TenantController {
@@ -91,6 +96,39 @@ export class TenantController {
       success: true,
       message: 'Data tenant berhasil diperbarui',
       data: tenant,
+    });
+  });
+
+  static addStaff = asyncHandler(async (req: Request, res: Response) => {
+    const tenantId = req.params.tenantId as string;
+    const data = addTenantStaffSchema.parse(req.body);
+
+    const useCase = new AddTenantStaffUseCase(new UserRepository(), new EntitlementService(new EntitlementRepository()));
+    const staff = await useCase.execute({ tenantId, ...data });
+
+    res.status(201).json({
+      success: true,
+      message: 'Akun staff tenant berhasil dibuat',
+      data: {
+        id: staff.id,
+        name: staff.name,
+        email: staff.email,
+        role: staff.role,
+      },
+    });
+  });
+
+  static reserveStorage = asyncHandler(async (req: Request, res: Response) => {
+    const tenantId = req.params.tenantId as string;
+    const { additionalMb } = reserveTenantStorageSchema.parse(req.body);
+
+    const useCase = new ReserveTenantStorageUseCase(new TenantRepository(), new EntitlementService(new EntitlementRepository()));
+    const tenant = await useCase.execute({ tenantId, additionalMb });
+
+    res.status(200).json({
+      success: true,
+      message: 'Storage usage berhasil diupdate',
+      data: { storageUsedMb: tenant.storageUsedMb },
     });
   });
 }
