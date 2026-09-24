@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Lumeno API - Lengkap",
-    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (29 endpoint, 8 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen",
+    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (36 endpoint, 12 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen\n4. Buat nyoba modul Course/Enrollment, jalanin \"8. Courses\" > Create Course dulu - courseId otomatis kesimpen. studentId perlu diisi manual di environment (UUID user ber-role student).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -599,6 +599,91 @@
             "description": "Minimal 1 field (name/logoUrl/description)."
           },
           "response": []
+        },
+        {
+          "name": "Tambah Staff Tenant (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "staff"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Teacher\",\n  \"email\": \"budi.teacher@xacademy.test\",\n  \"password\": \"rahasia123\",\n  \"role\": \"teacher\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "role harus tenant_admin atau teacher. Dicek terhadap kuota MAX_ADMIN_ROLES plan tenant. SuperAdmin bebas akses semua tenant; tenant_admin cuma bisa akses tenant-nya sendiri."
+          },
+          "response": []
+        },
+        {
+          "name": "Reserve Storage Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/storage/reserve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "storage",
+                "reserve"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"additionalMb\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Nambahin storageUsedMb tenant sebesar additionalMb, dicek dulu terhadap kuota STORAGE_LIMIT_GB plan tenant. Biasanya dipanggil sebelum file disimpan (mis. dari webhook/lifecycle hook Strapi)."
+          },
+          "response": []
         }
       ]
     },
@@ -1043,7 +1128,145 @@
       ]
     },
     {
-      "name": "8. Lain-lain",
+      "name": "8. Courses",
+      "item": [
+        {
+          "name": "Create Course",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"{{tenantId}}\",\n  \"strapiCourseId\": \"strapi-course-001\",\n  \"name\": \"Belajar Aljabar Dasar\",\n  \"learningType\": \"sequential\",\n  \"gradingStyle\": \"average\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "tenantId wajib diisi di body (dicek lewat requireTenantAccess). learningType: sequential | free_roam (default sequential kalau kosong). Dicek terhadap kuota MAX_COURSES plan tenant. strapiCourseId harus unik per tenant."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('courseId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Enrollments",
+      "item": [
+        {
+          "name": "Create Enrollment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"{{tenantId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"courseId\": \"{{courseId}}\",\n  \"classId\": null,\n  \"mentorId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "studentId wajib (UUID user dengan role student). courseId/classId/mentorId opsional (nullable). Dicek terhadap kuota MAX_ACTIVE_STUDENTS plan tenant."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('enrollmentId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10. Activity Logs (SuperAdmin)",
+      "item": [
+        {
+          "name": "List Activity Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/activity-logs?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activity-logs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Query opsional: page, limit, tenantId (UUID), role (super_admin|tenant_admin|teacher|student), status (success|failed|error). Hanya bisa diakses super_admin."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "11. Lain-lain",
       "item": [
         {
           "name": "Get My Profile",
