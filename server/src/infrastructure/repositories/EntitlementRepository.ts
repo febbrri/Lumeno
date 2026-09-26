@@ -203,8 +203,8 @@ export class EntitlementRepository {
     tenantId: string;
     planId: string;
     status: SubscriptionStatus;
-    priceSnapshot?: number | string | null;
-    billingCycleSnapshot?: string | null;
+    priceSnapshot: number | string;
+    billingCycleSnapshot: string;
     startDate: Date;
     endDate: Date;
   }): Promise<Subscription> {
@@ -216,11 +216,8 @@ export class EntitlementRepository {
       tenantId: data.tenantId,
       planId: data.planId,
       status: data.status,
-      priceSnapshot:
-        data.priceSnapshot !== undefined && data.priceSnapshot !== null
-          ? String(data.priceSnapshot)
-          : null,
-      billingCycleSnapshot: data.billingCycleSnapshot ?? null,
+      priceSnapshot: String(data.priceSnapshot),
+      billingCycleSnapshot: data.billingCycleSnapshot,
       startDate: data.startDate,
       endDate: data.endDate,
     });
