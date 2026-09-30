@@ -10,6 +10,7 @@ import { EmailService } from '@/infrastructure/email/EmailService';
 import { loginSchema } from '@/presentation/dtos/AuthDTO';
 import { forgotPasswordSchema, resetPasswordSchema } from '@/presentation/dtos/PasswordResetDTO';
 import { setActivityActor } from '@/presentation/middleware/activityLogMiddleware';
+import { sessionRevocation } from '@/infrastructure/redis/authCache';
 import type { UserRole } from '@/domain/users';
 
 export class AuthController {
@@ -53,7 +54,7 @@ export class AuthController {
   static resetPassword = asyncHandler(async (req: Request, res: Response) => {
     const { email, otp, newPassword } = resetPasswordSchema.parse(req.body);
 
-    const useCase = new ResetPasswordUseCase(new UserRepository(), new PasswordResetRepository());
+    const useCase = new ResetPasswordUseCase(new UserRepository(), new PasswordResetRepository(), sessionRevocation);
     await useCase.execute(email, otp, newPassword);
 
     res.status(200).json({

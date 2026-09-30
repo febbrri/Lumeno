@@ -8,6 +8,8 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     env: {
       JWT_SECRET: 'vitest-only-secret-do-not-use-in-production-32chars-min',
+      // Kosong = test gak pernah nyambung ke Redis beneran, walau .env dev punya REDIS_URL.
+      REDIS_URL: '',
     },
   },
 });

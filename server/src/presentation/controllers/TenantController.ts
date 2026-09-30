@@ -12,6 +12,7 @@ import { TenantRepository } from '@/infrastructure/repositories/TenantRepository
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
 import { EntitlementService } from '@/application/services/EntitlementService';
+import { tenantStatusCache } from '@/infrastructure/redis/authCache';
 import {
   createTenantWithAdminSchema,
   checkTenantSlugSchema,
@@ -66,7 +67,7 @@ export class TenantController {
     const tenantId = req.params.tenantId as string;
     const { status } = updateTenantStatusSchema.parse(req.body);
 
-    const useCase = new UpdateTenantStatusUseCase(new TenantRepository());
+    const useCase = new UpdateTenantStatusUseCase(new TenantRepository(), tenantStatusCache);
     const tenant = await useCase.execute(tenantId, status);
 
     res.status(200).json({

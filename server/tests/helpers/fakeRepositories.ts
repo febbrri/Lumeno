@@ -392,16 +392,18 @@ export class FakePasswordResetRepository {
     return candidates[0] ?? null;
   }
 
-  async incrementAttempts(id: string): Promise<void> {
+  async reserveAttempt(id: string, maxAttempts: number): Promise<boolean> {
     const otp = this.store.passwordResetTokens.get(id);
-    if (!otp) return;
+    if (!otp || otp.usedAt || otp.expiresAt <= new Date() || otp.attempts >= maxAttempts) return false;
     this.store.passwordResetTokens.set(id, { ...otp, attempts: otp.attempts + 1 });
+    return true;
   }
 
-  async markUsed(id: string): Promise<void> {
+  async markUsed(id: string): Promise<boolean> {
     const otp = this.store.passwordResetTokens.get(id);
-    if (!otp) return;
+    if (!otp || otp.usedAt) return false;
     this.store.passwordResetTokens.set(id, { ...otp, usedAt: new Date() });
+    return true;
   }
 }
 

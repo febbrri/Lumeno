@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { TenantController } from '@/presentation/controllers/TenantController';
 import { requireAuth, requireRole, requireTenantAccess } from '@/presentation/middleware/authMiddleware';
+import { createTenantLimiter } from '@/presentation/middleware/rateLimitMiddleware';
 
 const router = Router();
 
-router.post('/', TenantController.create);
+router.post('/', createTenantLimiter, TenantController.create);
 
 router.get('/check-slug', TenantController.checkSlug);
 
