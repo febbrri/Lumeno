@@ -9,6 +9,8 @@ import {
   subscriptionOverrides,
 } from '@/src/infrastructure/db/schema';
 import { parseFeatureValue } from '@/domain/entitlements';
+import { entitlementCache } from '@/infrastructure/redis/entitlementCache';
+import type { EntitlementCacheInvalidator } from '@/infrastructure/redis/entitlementCache';
 import type { PlanSnapshot } from '@/domain/billing';
 import type {
   Feature,
@@ -72,7 +74,11 @@ function toSubscription(row: SubscriptionRow): Subscription {
 }
 
 export class EntitlementRepository {
-  
+  /**
+   * Semua penulisan yang mempengaruhi EntitlementService.check() lewat repository ini, jadi invalidasi cache
+   * ditaruh di sini (bukan di tiap use case) supaya gak ada jalur tulis yang kelewat.
+   */
+  constructor(private cache: EntitlementCacheInvalidator = entitlementCache) {}
 
   async createFeature(input: CreateFeatureInput): Promise<Feature> {
     const database = assertDb();
@@ -155,6 +161,8 @@ export class EntitlementRepository {
       .insert(planFeatures)
       .values({ planId, featureId, value })
       .onDuplicateKeyUpdate({ set: { value } });
+
+    await this.cache.invalidateAll();
   }
 
   async removePlanFeature(planId: string, featureId: string): Promise<void> {
@@ -162,6 +170,8 @@ export class EntitlementRepository {
     await database
       .delete(planFeatures)
       .where(and(eq(planFeatures.planId, planId), eq(planFeatures.featureId, featureId)));
+
+    await this.cache.invalidateAll();
   }
 
   async getPlanFeatureValue(planId: string, featureId: string): Promise<string | null> {
@@ -222,6 +232,8 @@ export class EntitlementRepository {
       endDate: data.endDate,
     });
 
+    await this.cache.invalidateTenant(data.tenantId);
+
     const created = await this.findSubscriptionByTenantId(data.tenantId);
     if (!created) {
       throw new Error('Gagal mengambil data subscription setelah dibuat');
@@ -254,6 +266,8 @@ export class EntitlementRepository {
       })
       .where(eq(subscriptions.tenantId, tenantId));
 
+    await this.cache.invalidateTenant(tenantId);
+
     const updated = await this.findSubscriptionByTenantId(tenantId);
     if (!updated) {
       throw new Error('Subscription tidak ditemukan setelah proses update plan');
@@ -264,6 +278,8 @@ export class EntitlementRepository {
   async updateSubscriptionStatus(tenantId: string, status: SubscriptionStatus): Promise<Subscription> {
     const database = assertDb();
     await database.update(subscriptions).set({ status }).where(eq(subscriptions.tenantId, tenantId));
+
+    await this.cache.invalidateTenant(tenantId);
 
     const updated = await this.findSubscriptionByTenantId(tenantId);
     if (!updated) {
@@ -282,6 +298,8 @@ export class EntitlementRepository {
       .insert(subscriptionOverrides)
       .values({ id, subscriptionId, featureId, value })
       .onDuplicateKeyUpdate({ set: { value } });
+
+    await this.invalidateBySubscriptionId(subscriptionId);
   }
 
   async removeOverride(subscriptionId: string, featureId: string): Promise<void> {
@@ -289,6 +307,16 @@ export class EntitlementRepository {
     await database
       .delete(subscriptionOverrides)
       .where(and(eq(subscriptionOverrides.subscriptionId, subscriptionId), eq(subscriptionOverrides.featureId, featureId)));
+
+    await this.invalidateBySubscriptionId(subscriptionId);
+  }
+
+  /** Cache dikunci per tenant, sedangkan override menunjuk subscription, jadi cari dulu tenant-nya. */
+  private async invalidateBySubscriptionId(subscriptionId: string): Promise<void> {
+    const subscription = await this.findSubscriptionById(subscriptionId);
+    if (subscription) {
+      await this.cache.invalidateTenant(subscription.tenantId);
+    }
   }
 
   async findOverrideValue(subscriptionId: string, featureId: string): Promise<string | null> {

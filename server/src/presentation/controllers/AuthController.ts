@@ -6,7 +6,7 @@ import { ResetPasswordUseCase } from '@/application/use-cases/ResetPasswordUseCa
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { PasswordResetRepository } from '@/infrastructure/repositories/PasswordResetRepository';
-import { EmailService } from '@/infrastructure/email/EmailService';
+import { queuedEmailService } from '@/infrastructure/queue/emailQueue';
 import { loginSchema } from '@/presentation/dtos/AuthDTO';
 import { forgotPasswordSchema, resetPasswordSchema } from '@/presentation/dtos/PasswordResetDTO';
 import { setActivityActor } from '@/presentation/middleware/activityLogMiddleware';
@@ -41,7 +41,7 @@ export class AuthController {
     const useCase = new RequestPasswordResetUseCase(
       new UserRepository(),
       new PasswordResetRepository(),
-      new EmailService()
+      queuedEmailService
     );
     await useCase.execute(email);
 

@@ -7,7 +7,7 @@ import { TenantRepository } from '@/infrastructure/repositories/TenantRepository
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import { InvoiceRepository } from '@/infrastructure/repositories/InvoiceRepository';
 import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
-import { EmailService } from '@/infrastructure/email/EmailService';
+import { queuedEmailService } from '@/infrastructure/queue/emailQueue';
 import { createInvoiceSchema, listInvoicesQuerySchema } from '@/presentation/dtos/InvoiceDTO';
 
 export class InvoiceController {
@@ -18,7 +18,7 @@ export class InvoiceController {
       new TenantRepository(),
       new UserRepository(),
       new InvoiceRepository(),
-      new EmailService()
+      queuedEmailService
     );
     const invoice = await useCase.execute(tenantId);
 
@@ -32,7 +32,7 @@ export class InvoiceController {
       new InvoiceRepository(),
       new TenantRepository(),
       new UserRepository(),
-      new EmailService(),
+      queuedEmailService,
       new EntitlementRepository()
     );
     const invoice = await useCase.execute(invoiceId);

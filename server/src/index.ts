@@ -17,6 +17,8 @@ import featureRoutes from '@/presentation/routes/featureRoutes';
 import planRoutes from '@/presentation/routes/planRoutes';
 import subscriptionRoutes from '@/presentation/routes/subscriptionRoutes';
 import activityLogRoutes from '@/presentation/routes/activityLogRoutes';
+import { startEmailWorker } from '@/infrastructure/queue/emailWorker';
+import { emailQueue } from '@/infrastructure/queue/emailQueue';
 import { requireAuth } from '@/presentation/middleware/authMiddleware';
 import { createActivityLogMiddleware } from '@/presentation/middleware/activityLogMiddleware';
 import { ActivityLogService } from '@/application/services/ActivityLogService';
@@ -102,6 +104,28 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`🚀 Server ready at http://localhost:${PORT}`);
 });
+
+const emailWorker = startEmailWorker();
+
+// Tutup rapi: worker nunggu job yang lagi jalan selesai dulu, jadi email gak kekirim dobel gara-gara restart.
+const SHUTDOWN_TIMEOUT_MS = 10_000;
+let shuttingDown = false;
+
+async function shutdown(signal: string) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`[shutdown] ${signal} diterima, menutup server...`);
+
+  const forceExit = setTimeout(() => process.exit(1), SHUTDOWN_TIMEOUT_MS);
+  forceExit.unref();
+
+  server.close();
+  await Promise.allSettled([emailWorker?.close(), emailQueue?.close()]);
+  process.exit(0);
+}
+
+process.once('SIGTERM', () => void shutdown('SIGTERM'));
+process.once('SIGINT', () => void shutdown('SIGINT'));
