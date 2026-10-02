@@ -7,10 +7,6 @@ import { redis, logRedisIssue } from '@/infrastructure/redis/client';
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 
-/**
- * Semua angka rate limit ada di sini. Sekolah/kampus biasanya satu IP publik buat banyak user,
- * jadi batas per-IP sengaja longgar; batas ketat ada di per-email.
- */
 export const RATE_LIMITS = {
   loginFailedPerIp: { windowMs: 15 * MINUTE, limit: 30 },
   loginFailedPerEmail: { windowMs: 15 * MINUTE, limit: 5 },
@@ -21,11 +17,6 @@ export const RATE_LIMITS = {
   createTenantPerIp: { windowMs: HOUR, limit: 10 },
 } as const;
 
-/**
- * rate-limit-redis v6 cuma load script Lua sekali waktu limiter dibuat dan cuma reload kalau error NOSCRIPT.
- * Kalau Redis belum nyala waktu itu, promise-nya rejected selamanya dan rate limit mati permanen
- * sampai server restart. Subclass ini coba load ulang tiap kali script-nya belum ada.
- */
 class SelfHealingRedisStore extends RedisStore {
   override async retryableIncrement(key: string): Promise<RedisReply> {
     try {
@@ -39,7 +30,7 @@ class SelfHealingRedisStore extends RedisStore {
 
 function createStore(name: string) {
   const client = redis;
-  if (!client) return undefined; // fallback ke MemoryStore bawaan (cuma cocok buat dev / 1 instance)
+  if (!client) return undefined;
 
   return new SelfHealingRedisStore({
     prefix: `rl:${name}:`,
@@ -47,11 +38,6 @@ function createStore(name: string) {
   });
 }
 
-/**
- * Logger default express-rate-limit nge-print stack trace LENGKAP tiap request kalau Redis mati.
- * Error store diringkas jadi 1 baris (throttle), sedangkan salah konfigurasi (kode ERR_ERL_*, mis. trust proxy)
- * tetap ditampilkan utuh karena itu info penting buat kamu.
- */
 const limiterLogger = {
   warn: (error: unknown) => console.warn(error),
   error: (error: unknown, message?: string) => {
@@ -75,7 +61,6 @@ interface LimiterOptions {
   name: string;
   windowMs: number;
   limit: number;
-  /** true: cuma request gagal (status >= 400) yang dihitung. Dipakai buat login. */
   countFailuresOnly?: boolean;
 }
 
@@ -88,7 +73,6 @@ function baseLimiter({ name, windowMs, limit, countFailuresOnly = false }: Limit
     standardHeaders: 'draft-7' as const,
     legacyHeaders: false,
     skipSuccessfulRequests: countFailuresOnly,
-    // Redis error -> request tetap lolos (fail-open) daripada login/reset ikut mati.
     passOnStoreError: true,
     logger: limiterLogger,
     ...(store ? { store } : {}),
@@ -109,11 +93,9 @@ const byEmail = (options: LimiterOptions): RequestHandler =>
   rateLimit({
     ...baseLimiter(options),
     keyGenerator: (req) => emailFromBody(req) ?? '',
-    // Body tanpa email valid dibiarin lewat; validasi Zod di controller yang nolak, dan batas IP tetap berlaku.
     skip: (req) => emailFromBody(req) === null,
   });
 
-/** IP dulu (murah, gak butuh body), baru email. Urutan ini juga yang jaga jumlah key email di Redis tetap kecil. */
 export const loginLimiters: RequestHandler[] = [
   byIp({ name: 'login-ip', ...RATE_LIMITS.loginFailedPerIp, countFailuresOnly: true }),
   byEmail({ name: 'login-email', ...RATE_LIMITS.loginFailedPerEmail, countFailuresOnly: true }),

@@ -29,7 +29,6 @@ function toEnrollment(row: EnrollmentRow): Enrollment {
 }
 
 export class EnrollmentRepository {
-  /** Dipakai buat ngecek kuota MAX_ACTIVE_STUDENTS sebelum bikin enrollment baru. */
   async countActiveByTenant(tenantId: string): Promise<number> {
     const database = assertDb();
 

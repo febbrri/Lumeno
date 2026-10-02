@@ -27,8 +27,6 @@ import { ActivityLogRepository } from '@/infrastructure/repositories/ActivityLog
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-// Di belakang reverse proxy (nginx, Cloudflare, dll) req.ip harus dibaca dari X-Forwarded-For,
-// kalau nggak, semua user kelihatan satu IP dan kena rate limit bareng. Isi jumlah proxy, mis. TRUST_PROXY=1.
 const trustProxy = process.env.TRUST_PROXY?.trim();
 if (trustProxy) {
   app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
@@ -110,7 +108,6 @@ const server = app.listen(PORT, () => {
 
 const emailWorker = startEmailWorker();
 
-// Tutup rapi: worker nunggu job yang lagi jalan selesai dulu, jadi email gak kekirim dobel gara-gara restart.
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 let shuttingDown = false;
 

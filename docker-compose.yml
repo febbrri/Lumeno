@@ -21,11 +21,9 @@ services:
     image: redis:7-alpine
     container_name: nama-project-redis
     restart: unless-stopped
-    # AOF biar key pencabutan sesi gak hilang kalau container restart.
-    # Semua key kita punya TTL, jadi volatile-lru aman kalau memori penuh.
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-lru"]
     ports:
-      - "127.0.0.1:6379:6379" # cuma bisa diakses dari mesin ini, Redis-nya tanpa password
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:

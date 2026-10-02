@@ -13,7 +13,6 @@ export class EntitlementService {
   ) {}
 
   async check(tenantId: string, featureCode: string): Promise<EntitlementCheckResult> {
-    // lookup() harus dipanggil SEBELUM DB dibaca: dia mengunci versi cache yang berlaku (lihat EntitlementCache).
     const { hit, slot } = await this.cache.lookup(tenantId, featureCode);
     if (hit) return hit;
 
@@ -58,18 +57,10 @@ export class EntitlementService {
     return result.value;
   }
 
-  /**
-   * Cek kuota numerik (Kategori A: Limitasi & Kuota).
-   * `projectedUsage` adalah angka yang mau divalidasi terhadap limit -
-   * biasanya "jumlah sekarang + 1" untuk aksi create, atau proyeksi total
-   * setelah aksi (mis. storage) untuk kasus akumulatif.
-   * Limit -1 di plan/override dianggap unlimited.
-   */
   async checkQuota(tenantId: string, featureCode: string, projectedUsage: number): Promise<QuotaCheckResult> {
     const result = await this.check(tenantId, featureCode);
 
     if (result.value === null || typeof result.value !== 'number') {
-      // Tenant belum punya subscription/plan yang nyertain quota ini -> paling aman, tolak.
       return { allowed: false, limit: 0, projectedUsage, unlimited: false };
     }
 
@@ -85,7 +76,6 @@ export class EntitlementService {
     };
   }
 
-  /** Sama seperti checkQuota, tapi langsung throw AppError (403) kalau kuota kelampauan. */
   async assertWithinQuota(
     tenantId: string,
     featureCode: string,

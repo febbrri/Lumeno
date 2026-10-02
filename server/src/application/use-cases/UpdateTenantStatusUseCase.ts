@@ -21,7 +21,6 @@ export class UpdateTenantStatusUseCase {
 
     const updated = await this.tenantRepository.updateStatus(tenantId, newStatus);
 
-    // Biar suspend/aktif langsung berlaku di requireAuth, gak nunggu TTL cache habis.
     await this.statusCache?.set(tenantId, updated.status);
 
     return updated;

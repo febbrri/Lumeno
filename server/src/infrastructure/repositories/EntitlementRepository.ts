@@ -74,10 +74,6 @@ function toSubscription(row: SubscriptionRow): Subscription {
 }
 
 export class EntitlementRepository {
-  /**
-   * Semua penulisan yang mempengaruhi EntitlementService.check() lewat repository ini, jadi invalidasi cache
-   * ditaruh di sini (bukan di tiap use case) supaya gak ada jalur tulis yang kelewat.
-   */
   constructor(private cache: EntitlementCacheInvalidator = entitlementCache) {}
 
   async createFeature(input: CreateFeatureInput): Promise<Feature> {
@@ -311,7 +307,6 @@ export class EntitlementRepository {
     await this.invalidateBySubscriptionId(subscriptionId);
   }
 
-  /** Cache dikunci per tenant, sedangkan override menunjuk subscription, jadi cari dulu tenant-nya. */
   private async invalidateBySubscriptionId(subscriptionId: string): Promise<void> {
     const subscription = await this.findSubscriptionById(subscriptionId);
     if (subscription) {

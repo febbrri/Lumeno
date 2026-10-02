@@ -11,11 +11,6 @@ export interface ReserveTenantStorageInput {
   additionalMb: number;
 }
 
-/**
- * Dipanggil SEBELUM sebuah file disimpan (mis. lewat webhook/lifecycle hook dari
- * Strapi, atau upload endpoint lain) buat mastiin tenant belum ngelewatin
- * STORAGE_LIMIT_GB. Kalau lolos, langsung nambahin storageUsedMb tenant.
- */
 export class ReserveTenantStorageUseCase {
   constructor(
     private tenantRepository: TenantRepository,

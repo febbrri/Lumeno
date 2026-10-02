@@ -23,8 +23,6 @@ import {
   type FakeStore,
 } from '../helpers/fakeRepositories';
 
-// ---------- helper ----------
-
 async function listen(app: Express): Promise<{ baseUrl: string; close: () => Promise<void> }> {
   const server: Server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
@@ -33,7 +31,6 @@ async function listen(app: Express): Promise<{ baseUrl: string; close: () => Pro
   return { baseUrl: `http://127.0.0.1:${port}`, close: () => new Promise((r) => server.close(() => r())) };
 }
 
-/** Redis palsu minimal: cukup get/set (+ opsi EX/NX) yang dipakai authCache. */
 class FakeRedis {
   data = new Map<string, string>();
   down = false;
@@ -52,8 +49,6 @@ class FakeRedis {
 }
 
 const asRedis = (fake: FakeRedis) => fake as unknown as Redis;
-
-// ---------- 1. OTP: percobaan paralel ----------
 
 function extractOtpFromEmail(html: string): string {
   const match = html.match(/<h2[^>]*>(\d{6})<\/h2>/);
@@ -129,8 +124,6 @@ describe('Reset password - percobaan OTP paralel & pencabutan sesi', () => {
     expect(record.otpHash).toBe(createHash('sha256').update(otp).digest('hex'));
   });
 });
-
-// ---------- 2. requireAuth ----------
 
 describe('requireAuth - status tenant & pencabutan sesi', () => {
   const TENANT_ID = randomUUID();
@@ -210,8 +203,6 @@ describe('requireAuth - status tenant & pencabutan sesi', () => {
     expect((await call('bukan-jwt')).status).toBe(401);
   });
 });
-
-// ---------- 3. cache Redis ----------
 
 describe('TenantStatusCache', () => {
   let fake: FakeRedis;
@@ -307,8 +298,6 @@ describe('SessionRevocation', () => {
   });
 });
 
-// ---------- 4. rate limiter ----------
-
 describe('Rate limiter auth', () => {
   let baseUrl: string;
   let close: () => Promise<void>;
@@ -322,7 +311,6 @@ describe('Rate limiter auth', () => {
     });
 
   beforeEach(async () => {
-    // Modul di-load ulang tiap test supaya counter (MemoryStore) mulai dari nol.
     vi.resetModules();
     const mod = await import('@/presentation/middleware/rateLimitMiddleware');
     limits = mod.RATE_LIMITS;

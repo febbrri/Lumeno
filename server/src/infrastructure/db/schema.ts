@@ -31,10 +31,6 @@ export const tenants = mysqlTable('tenants', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
-// ============================================================
-// RBAC dinamis 
-// ============================================================
-
 export const roles = mysqlTable('roles', {
   id: varchar('id', { length: 36 }).primaryKey(),
   tenantId: varchar('tenant_id', { length: 36 }).references(() => tenants.id),

@@ -26,7 +26,6 @@ function toCourse(row: CourseRow): Course {
 }
 
 export class CourseRepository {
-  /** Dipakai buat ngecek kuota MAX_COURSES sebelum registrasi course baru. */
   async countByTenant(tenantId: string): Promise<number> {
     const database = assertDb();
 

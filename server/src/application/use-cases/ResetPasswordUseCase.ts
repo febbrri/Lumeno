@@ -34,7 +34,6 @@ export class ResetPasswordUseCase {
       throw new AppError(GENERIC_ERROR, 400);
     }
 
-    // Jatah percobaan diambil atomik SEBELUM OTP dicek, jadi request paralel gak bisa nebak > MAX_ATTEMPTS kali.
     const attemptReserved = await this.passwordResetRepository.reserveAttempt(resetOtp.id, MAX_ATTEMPTS);
     if (!attemptReserved) {
       throw new AppError(GENERIC_ERROR, 400);
@@ -44,7 +43,6 @@ export class ResetPasswordUseCase {
       throw new AppError(GENERIC_ERROR, 400);
     }
 
-    // OTP sekali pakai: kalau dua request dengan OTP benar masuk bareng, cuma satu yang lolos klaim.
     const claimed = await this.passwordResetRepository.markUsed(resetOtp.id);
     if (!claimed) {
       throw new AppError(GENERIC_ERROR, 400);
@@ -53,7 +51,6 @@ export class ResetPasswordUseCase {
     const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
     await this.userRepository.updatePasswordHash(user.id, passwordHash);
 
-    // Token login lama (yang mungkin dipegang orang lain) ikut dicabut.
     await this.sessionRevoker?.revokeAll(user.id);
   }
 }

@@ -13,7 +13,6 @@ interface JwtPayload {
   tenantId?: string | null;
   tenantSlug?: string | null;
   role?: string;
-  /** Waktu token dibuat (detik). Otomatis diisi jsonwebtoken saat sign. */
   iat?: number;
 }
 
@@ -60,9 +59,7 @@ export const signAuthToken = (user: AuthUser) => {
 };
 
 export interface AuthGuardDeps {
-  /** null = tenant gak ditemukan. Implementasi default: cache Redis, fallback ke DB. */
   resolveTenantStatus(tenantId: string): Promise<TenantStatus | null>;
-  /** Detik (unix). Token dengan iat lebih lama dari ini dianggap sudah dicabut. null = gak ada pencabutan. */
   getRevokedBefore(userId: string): Promise<number | null>;
 }
 
@@ -108,7 +105,6 @@ export const createRequireAuth = (deps: AuthGuardDeps) => {
     };
 
     try {
-      // super_admin gak terikat status tenant (sama seperti di requireTenantAccess / requireFeature).
       const needsTenantCheck = user.role !== 'super_admin' && user.tenantId !== null;
 
       const [revokedBefore, tenantStatus] = await Promise.all([

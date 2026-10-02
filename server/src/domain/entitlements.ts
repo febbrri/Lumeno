@@ -8,7 +8,6 @@ export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUS_VALUES)[number];
 
 export type FeatureValue = boolean | number | string;
 
-/** Sentinel value for feature bertipe quantity yang artinya "tidak dibatasi". */
 export const UNLIMITED_QUANTITY = -1;
 
 export interface Feature {

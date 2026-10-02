@@ -13,7 +13,6 @@ import {
   type FakeStore,
 } from '../helpers/fakeRepositories';
 
-/** Redis palsu: cukup command yang dipakai EntitlementCache (get, mget, set EX, incr, multi.incr.expire.exec). */
 class FakeRedis {
   data = new Map<string, string>();
   down = false;
@@ -120,16 +119,13 @@ describe('EntitlementService + EntitlementCache', () => {
   });
 
   it('RACE: data berubah SETELAH DB dibaca tapi SEBELUM hasil disimpan -> hasil basi gak pernah dilayani', async () => {
-    // Pembaca A: lookup (miss) -> baca DB (lihat 500) ...
     const lookup = await cache.lookup('tenant-a', 'max_student');
     expect(lookup.hit).toBeNull();
     const staleResult = { featureCode: 'max_student', hasFeature: true, value: 500, source: 'plan' as const };
 
-    // ... di tengah jalan admin menurunkan limit jadi 50 dan cache di-invalidate ...
     seedPlanFeature(store, { planId, featureCode: 'max_student', value: '50' });
     await cache.invalidateAll();
 
-    // ... baru pembaca A menyimpan hasil lamanya.
     await cache.store(lookup.slot, staleResult);
 
     expect(await service.getFeatureValue('tenant-a', 'max_student')).toBe(50);

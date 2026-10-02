@@ -4,7 +4,6 @@ import { db } from '@/src/infrastructure/db/index';
 import { users } from '@/src/infrastructure/db/schema';
 import type { User, UserRole } from '@/domain/users';
 
-/** Role yang dihitung sebagai "akun internal tenant" buat kuota MAX_ADMIN_ROLES. */
 const STAFF_ROLES: UserRole[] = ['tenant_admin', 'teacher'];
 
 type UserRow = typeof users.$inferSelect;
@@ -70,7 +69,6 @@ export class UserRepository {
     return row ? toUser(row) : null;
   }
 
-  /** Dipakai buat ngecek kuota MAX_ADMIN_ROLES sebelum bikin akun staff baru. */
   async countStaffByTenant(tenantId: string): Promise<number> {
     const database = assertDb();
 

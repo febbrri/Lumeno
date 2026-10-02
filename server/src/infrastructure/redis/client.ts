@@ -7,7 +7,6 @@ const LOG_THROTTLE_MS = 30_000;
 
 let lastLogAt = 0;
 
-/** Log masalah Redis maksimal 1x per 30 detik, biar log gak banjir pas Redis mati. */
 export function logRedisIssue(context: string, error: unknown): void {
   const now = Date.now();
   if (now - lastLogAt < LOG_THROTTLE_MS) return;
@@ -15,14 +14,9 @@ export function logRedisIssue(context: string, error: unknown): void {
   console.warn(`[redis] ${context}:`, error instanceof Error ? error.message : error);
 }
 
-/**
- * null kalau REDIS_URL gak di-set. Semua pemakai HARUS tahan terhadap null / error Redis:
- * Redis cuma akselerator + rate limit, sumber kebenaran tetap MySQL.
- */
 export const redis: Redis | null = REDIS_URL
   ? new Redis(REDIS_URL, {
       lazyConnect: true,
-      // Redis mati -> command langsung gagal (bukan nunggu antrean) supaya request gak ikut lambat.
       enableOfflineQueue: false,
       maxRetriesPerRequest: 1,
       connectTimeout: BOOT_CONNECT_TIMEOUT_MS,
@@ -50,7 +44,6 @@ async function connectAtBoot(client: Redis): Promise<void> {
 }
 
 if (redis) {
-  // Top-level await: modul yang import file ini (mis. rate limiter) baru dievaluasi setelah koneksi dicoba.
   await connectAtBoot(redis);
 } else if (process.env.NODE_ENV !== 'test') {
   console.warn(

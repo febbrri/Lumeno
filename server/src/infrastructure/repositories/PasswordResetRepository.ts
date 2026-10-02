@@ -55,11 +55,6 @@ export class PasswordResetRepository {
     return row ? toOtp(row) : null;
   }
 
-  /**
-   * Ambil 1 jatah percobaan SECARA ATOMIK (satu UPDATE bersyarat), harus dipanggil SEBELUM OTP dibandingkan.
-   * false = jatah habis / OTP sudah dipakai / sudah expired. Dengan begini request paralel gak bisa
-   * nebak lebih dari `maxAttempts` kali (dulu: baca attempts, bandingin, baru increment -> bisa kelewat).
-   */
   async reserveAttempt(id: string, maxAttempts: number): Promise<boolean> {
     const database = assertDb();
 
@@ -78,7 +73,6 @@ export class PasswordResetRepository {
     return result.affectedRows > 0;
   }
 
-  /** Klaim OTP sekali pakai secara atomik. false = udah dipakai request lain duluan. */
   async markUsed(id: string): Promise<boolean> {
     const database = assertDb();
 
