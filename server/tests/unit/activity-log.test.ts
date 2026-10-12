@@ -67,6 +67,10 @@ describe('Activity log - helper domain', () => {
     expect(resolveActivityAction('PUT', `/api/subscriptions/${TENANT_A}/overrides/live_exam`).action).toBe(
       'subscription.set_override'
     );
+    expect(resolveActivityAction('PATCH', `/api/plans/${TENANT_A}`)).toEqual({ action: 'plan.update', known: true });
+    expect(resolveActivityAction('PATCH', `/api/plans/${TENANT_A}/status`)).toEqual({ action: 'plan.update_status', known: true });
+    expect(resolveActivityAction('PATCH', '/api/profile')).toEqual({ action: 'profile.update', known: true });
+    expect(resolveActivityAction('PATCH', '/api/profile/password')).toEqual({ action: 'profile.change_password', known: true });
   });
 
   it('route yang gak dikenal jatuh ke label generik dengan UUID dinormalisasi', () => {

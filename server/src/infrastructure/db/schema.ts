@@ -17,6 +17,7 @@ export const SUBSCRIPTION_STATUS_VALUES = ['active', 'past_due', 'canceled', 'tr
 export const INVOICE_STATUS_VALUES = ['unpaid', 'paid', 'overdue', 'canceled'] as const;
 export const FEATURE_TYPE_VALUES = ['boolean', 'quantity', 'custom'] as const;
 export const ACTIVITY_STATUS_VALUES = ['success', 'failed', 'error'] as const;
+export const PLAN_STATUS_VALUES = ['active', 'inactive', 'archived'] as const;
 export const LEARNING_TYPE_VALUES = ['sequential', 'free_roam'] as const;
 export const USER_ROLE_VALUES = ['super_admin', 'tenant_admin', 'teacher', 'student'] as const;
 
@@ -76,6 +77,7 @@ export const plans = mysqlTable('plans', {
   price: decimal('price', { precision: 10, scale: 2 }).notNull(),
   billingCycle: varchar('billing_cycle', { length: 50 }).notNull(),
   description: text('description'),
+  status: mysqlEnum('status', PLAN_STATUS_VALUES).notNull().default('active'),
   createdAt: timestamp('created_at').defaultNow(),
 });
 

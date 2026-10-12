@@ -1,4 +1,4 @@
-import { eq, and } from 'drizzle-orm';
+import { eq, and, asc, ne } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { db } from '@/src/infrastructure/db/index';
 import {
@@ -18,6 +18,9 @@ import type {
   CreateFeatureInput,
   Plan,
   CreatePlanInput,
+  UpdatePlanInput,
+  ListPlansParams,
+  PlanStatus,
   PlanFeatureItem,
   Subscription,
   SubscriptionStatus,
@@ -52,6 +55,7 @@ function toPlan(row: PlanRow): Plan {
     price: Number(row.price),
     billingCycle: row.billingCycle,
     description: row.description,
+    status: row.status as PlanStatus,
     createdAt: row.createdAt,
   };
 }
@@ -127,6 +131,7 @@ export class EntitlementRepository {
       price: input.price.toFixed(2),
       billingCycle: input.billingCycle,
       description: input.description ?? null,
+      status: 'active',
     });
 
     const created = await this.findPlanById(id);
@@ -143,10 +148,52 @@ export class EntitlementRepository {
     return row ? toPlan(row) : null;
   }
 
-  async listPlans(): Promise<Plan[]> {
+  async listPlans(params: ListPlansParams = {}): Promise<Plan[]> {
     const database = assertDb();
-    const rows = await database.select().from(plans);
+    const whereClause = params.status ? eq(plans.status, params.status) : undefined;
+    const rows = await database.select().from(plans).where(whereClause).orderBy(asc(plans.price), asc(plans.name));
     return rows.map(toPlan);
+  }
+
+  async findPlanByName(name: string, excludePlanId?: string): Promise<Plan | null> {
+    const database = assertDb();
+    const condition = excludePlanId
+      ? and(eq(plans.name, name), ne(plans.id, excludePlanId))
+      : eq(plans.name, name);
+    const rows = await database.select().from(plans).where(condition).limit(1);
+    const row = rows[0];
+    return row ? toPlan(row) : null;
+  }
+
+  async updatePlan(id: string, input: UpdatePlanInput): Promise<Plan> {
+    const database = assertDb();
+
+    const changes: Partial<typeof plans.$inferInsert> = {};
+    if (input.name !== undefined) changes.name = input.name;
+    if (input.price !== undefined) changes.price = input.price.toFixed(2);
+    if (input.billingCycle !== undefined) changes.billingCycle = input.billingCycle;
+    if (input.description !== undefined) changes.description = input.description;
+
+    if (Object.keys(changes).length > 0) {
+      await database.update(plans).set(changes).where(eq(plans.id, id));
+    }
+
+    const updated = await this.findPlanById(id);
+    if (!updated) {
+      throw new Error('Plan tidak ditemukan setelah proses update');
+    }
+    return updated;
+  }
+
+  async updatePlanStatus(id: string, status: PlanStatus): Promise<Plan> {
+    const database = assertDb();
+    await database.update(plans).set({ status }).where(eq(plans.id, id));
+
+    const updated = await this.findPlanById(id);
+    if (!updated) {
+      throw new Error('Plan tidak ditemukan setelah proses update status');
+    }
+    return updated;
   }
 
   

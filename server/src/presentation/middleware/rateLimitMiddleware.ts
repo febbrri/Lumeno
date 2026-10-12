@@ -15,6 +15,7 @@ export const RATE_LIMITS = {
   resetPasswordPerIp: { windowMs: HOUR, limit: 30 },
   resetPasswordPerEmail: { windowMs: HOUR, limit: 10 },
   createTenantPerIp: { windowMs: HOUR, limit: 10 },
+  changePasswordFailedPerUser: { windowMs: 15 * MINUTE, limit: 5 },
 } as const;
 
 class SelfHealingRedisStore extends RedisStore {
@@ -96,6 +97,13 @@ const byEmail = (options: LimiterOptions): RequestHandler =>
     skip: (req) => emailFromBody(req) === null,
   });
 
+const byUser = (options: LimiterOptions): RequestHandler =>
+  rateLimit({
+    ...baseLimiter(options),
+    keyGenerator: (req) => req.user?.id ?? '',
+    skip: (req) => !req.user?.id,
+  });
+
 export const loginLimiters: RequestHandler[] = [
   byIp({ name: 'login-ip', ...RATE_LIMITS.loginFailedPerIp, countFailuresOnly: true }),
   byEmail({ name: 'login-email', ...RATE_LIMITS.loginFailedPerEmail, countFailuresOnly: true }),
@@ -112,3 +120,9 @@ export const resetPasswordLimiters: RequestHandler[] = [
 ];
 
 export const createTenantLimiter: RequestHandler = byIp({ name: 'create-tenant-ip', ...RATE_LIMITS.createTenantPerIp });
+
+export const changePasswordLimiter: RequestHandler = byUser({
+  name: 'change-password-user',
+  ...RATE_LIMITS.changePasswordFailedPerUser,
+  countFailuresOnly: true,
+});

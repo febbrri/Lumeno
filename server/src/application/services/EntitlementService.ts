@@ -32,6 +32,10 @@ export class EntitlementService {
       return { featureCode, hasFeature: false, value: null, source: 'none' };
     }
 
+    if (subscription.status === 'canceled') {
+      return { featureCode, hasFeature: false, value: null, source: 'none' };
+    }
+
     const overrideRaw = await this.entitlementRepository.findOverrideValue(subscription.id, feature.id);
     if (overrideRaw !== null) {
       const value = parseFeatureValue(feature.type, overrideRaw);

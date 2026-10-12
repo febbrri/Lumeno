@@ -5,7 +5,7 @@ import { createTenantLimiter } from '@/presentation/middleware/rateLimitMiddlewa
 
 const router = Router();
 
-router.post('/', createTenantLimiter, TenantController.create);
+router.post('/', requireAuth, requireRole(['super_admin']), createTenantLimiter, TenantController.create);
 
 router.get('/check-slug', TenantController.checkSlug);
 
@@ -16,6 +16,13 @@ router.get(
   requireAuth,
   requireTenantAccess('tenantId'),
   TenantController.getProfile
+);
+
+router.get(
+  '/:tenantId/detail',
+  requireAuth,
+  requireRole(['super_admin']),
+  TenantController.getDetail
 );
 
 router.patch(

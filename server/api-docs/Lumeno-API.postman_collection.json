@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Lumeno API - Lengkap",
-    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (36 endpoint, 12 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen\n4. Buat nyoba modul Course/Enrollment, jalanin \"8. Courses\" > Create Course dulu - courseId otomatis kesimpen. studentId perlu diisi manual di environment (UUID user ber-role student).",
+    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (41 endpoint, 12 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen\n4. Buat nyoba modul Course/Enrollment, jalanin \"8. Courses\" > Create Course dulu - courseId otomatis kesimpen. studentId perlu diisi manual di environment (UUID user ber-role student).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -166,7 +166,8 @@
                 "api",
                 "plans"
               ]
-            }
+            },
+            "description": "Semua plan beserta status (active/inactive/archived) dan fitur-fiturnya, urut dari harga termurah. Cukup satu panggilan untuk etalase paket dan matriks fitur. Filter opsional: ?status=active|inactive|archived."
           },
           "response": []
         },
@@ -200,7 +201,7 @@
                 }
               }
             },
-            "description": "planId hasil create otomatis kesimpen ke Environment, dipake modul Tenant/Subscription."
+            "description": "billingCycle hanya monthly atau yearly. Nama plan harus unik (409 kalau sudah ada). Fitur divalidasi dulu sebelum plan dibuat, jadi plan tidak tersimpan setengah jadi kalau ada fitur yang salah. planId hasil create otomatis kesimpen ke Environment, dipake modul Tenant/Subscription."
           },
           "response": [],
           "event": [
@@ -240,6 +241,89 @@
               ]
             },
             "description": "Termasuk daftar feature yang di-attach ke plan ini."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Konfigurasi Plan (SuperAdmin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans/:planId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                ":planId"
+              ],
+              "variable": [
+                {
+                  "key": "planId",
+                  "value": "{{planId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pro\",\n  \"price\": 550000,\n  \"billingCycle\": \"monthly\",\n  \"description\": \"Paket menengah\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Edit harga, siklus penagihan (monthly/yearly), nama, atau deskripsi. Kirim minimal 1 field. Harga yang sudah dikunci di subscription tenant lama tidak ikut berubah. Nama harus unik (409)."
+          },
+          "response": []
+        },
+        {
+          "name": "Set Status Plan: Inactive / Archive (SuperAdmin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans/:planId/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                ":planId",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "planId",
+                  "value": "{{planId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"archived\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "status: active | inactive | archived. Tidak ada endpoint hapus plan. Plan non-aktif tidak bisa dipilih untuk tenant baru atau pergantian paket (409), tapi tenant yang sudah berlangganan tetap jalan."
           },
           "response": []
         },
@@ -384,7 +468,7 @@
       "name": "3. Tenants",
       "item": [
         {
-          "name": "Create Tenant + Admin (Publik)",
+          "name": "Create Tenant + Admin (SuperAdmin)",
           "request": {
             "method": "POST",
             "header": [
@@ -413,10 +497,7 @@
                 }
               }
             },
-            "auth": {
-              "type": "noauth"
-            },
-            "description": "planId WAJIB - jalanin Create Plan dulu di folder 1 kalau {{planId}} masih kosong. Bikin tenant+admin+subscription sekaligus, atomik."
+            "description": "Khusus SuperAdmin (butuh Bearer token). planId WAJIB dan harus berstatus active - jalanin Create Plan dulu di folder 1 kalau {{planId}} masih kosong. Bikin tenant+admin+subscription sekaligus, atomik."
           },
           "response": [],
           "event": [
@@ -514,6 +595,33 @@
               ]
             },
             "description": "SuperAdmin bebas akses semua; tenant_admin cuma bisa akses tenant-nya sendiri."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Detail Tenant (SuperAdmin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/detail",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "detail"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Profil tenant, info admin, ringkasan subscription, dan pemakaian kuota (used vs limit) untuk siswa aktif, course, akun staff, dan storage (GB). limit null + unlimited true berarti tanpa batas; configured false berarti kuota belum diatur di plan."
           },
           "response": []
         },
@@ -1013,7 +1121,7 @@
                 "invoices"
               ]
             },
-            "description": "Query opsional: page, limit, tenantId, status."
+            "description": "Diurutkan dari invoice terbaru. Tiap baris membawa tenantName dan tenantSlug, plus isOverdue (true kalau belum dibayar dan lewat jatuh tempo). Filter: ?tenantId=&status=unpaid|paid|overdue|canceled&page=&limit="
           },
           "response": []
         },
@@ -1283,9 +1391,104 @@
                 "profile"
               ]
             },
-            "description": "Data dari JWT yang lagi login."
+            "description": "Data akun terbaru dari database (nama, email, role, tenant)."
           },
           "response": []
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Joshua Admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ubah nama akun yang sedang login. Response berisi token baru (otomatis kesimpen ke Environment) supaya nama di token ikut terbaru."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('token', pm.response.json().data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change My Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"superadmin123\",\n  \"newPassword\": \"PasswordBaru123\",\n  \"confirmPassword\": \"PasswordBaru123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ganti password akun yang sedang login. Password baru: minimal 8 karakter, mengandung huruf dan angka, maksimal 72 byte, dan beda dari yang lama. Semua sesi lain otomatis keluar; token baru di response kesimpen ke Environment. Salah password saat ini 5x dalam 15 menit -> 429."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('token', pm.response.json().data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Health Check",

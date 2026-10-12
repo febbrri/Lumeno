@@ -50,6 +50,12 @@ export class UserRepository {
     return row ? toUser(row) : null;
   }
 
+  async updateName(id: string, name: string): Promise<void> {
+    const database = assertDb();
+
+    await database.update(users).set({ name }).where(eq(users.id, id));
+  }
+
   async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
     const database = assertDb();
 

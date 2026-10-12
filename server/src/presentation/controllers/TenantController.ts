@@ -3,6 +3,7 @@ import asyncHandler from 'express-async-handler';
 import { CreateTenantWithAdminUseCase } from '@/application/use-cases/CreateTenantWithAdminUseCase';
 import { CheckTenantSlugUseCase } from '@/application/use-cases/CheckTenantSlugUseCase';
 import { GetTenantProfileUseCase } from '@/application/use-cases/GetTenantProfileUseCase';
+import { GetTenantDetailUseCase } from '@/application/use-cases/GetTenantDetailUseCase';
 import { UpdateTenantStatusUseCase } from '@/application/use-cases/UpdateTenantStatusUseCase';
 import { ListTenantsUseCase } from '@/application/use-cases/ListTenantsUseCase';
 import { UpdateTenantUseCase } from '@/application/use-cases/UpdateTenantUseCase';
@@ -11,6 +12,8 @@ import { ReserveTenantStorageUseCase } from '@/application/use-cases/ReserveTena
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
+import { CourseRepository } from '@/infrastructure/repositories/CourseRepository';
+import { EnrollmentRepository } from '@/infrastructure/repositories/EnrollmentRepository';
 import { EntitlementService } from '@/application/services/EntitlementService';
 import { tenantStatusCache } from '@/infrastructure/redis/authCache';
 import {
@@ -61,6 +64,23 @@ export class TenantController {
     const profile = await useCase.execute(tenantId);
 
     res.status(200).json({ success: true, data: profile });
+  });
+
+  static getDetail = asyncHandler(async (req: Request, res: Response) => {
+    const tenantId = req.params.tenantId as string;
+
+    const entitlementRepository = new EntitlementRepository();
+    const useCase = new GetTenantDetailUseCase({
+      tenantRepository: new TenantRepository(),
+      userRepository: new UserRepository(),
+      entitlementRepository,
+      entitlementService: new EntitlementService(entitlementRepository),
+      courseRepository: new CourseRepository(),
+      enrollmentRepository: new EnrollmentRepository(),
+    });
+    const detail = await useCase.execute(tenantId);
+
+    res.status(200).json({ success: true, data: detail });
   });
 
   static updateStatus = asyncHandler(async (req: Request, res: Response) => {

@@ -1,10 +1,10 @@
-import { eq, and, inArray, sql } from 'drizzle-orm';
+import { eq, and, desc, inArray, sql } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { db } from '@/src/infrastructure/db/index';
-import { invoices, subscriptions } from '@/src/infrastructure/db/schema';
+import { invoices, subscriptions, tenants } from '@/src/infrastructure/db/schema';
 import { AppError } from '@/domain/errors';
 import type { SubscriptionRenewal } from '@/domain/billing';
-import type { Invoice, InvoiceStatus, ListInvoicesParams } from '@/domain/invoices';
+import type { Invoice, InvoiceStatus, InvoiceWithTenant, ListInvoicesParams } from '@/domain/invoices';
 
 type Row = typeof invoices.$inferSelect;
 
@@ -91,7 +91,7 @@ export class InvoiceRepository {
     return updated;
   }
 
-  async list(params: ListInvoicesParams): Promise<{ items: Invoice[]; totalItems: number }> {
+  async list(params: ListInvoicesParams): Promise<{ items: InvoiceWithTenant[]; totalItems: number }> {
     const database = assertDb();
 
     const conditions = [];
@@ -102,9 +102,11 @@ export class InvoiceRepository {
     const offset = (params.page - 1) * params.limit;
 
     const rows = await database
-      .select()
+      .select({ invoice: invoices, tenantName: tenants.name, tenantSlug: tenants.slug })
       .from(invoices)
+      .leftJoin(tenants, eq(tenants.id, invoices.tenantId))
       .where(whereClause)
+      .orderBy(desc(invoices.issuedAt), desc(invoices.id))
       .limit(params.limit)
       .offset(offset);
 
@@ -114,7 +116,11 @@ export class InvoiceRepository {
       .where(whereClause);
 
     return {
-      items: rows.map(toInvoice),
+      items: rows.map((row) => ({
+        ...toInvoice(row.invoice),
+        tenantName: row.tenantName,
+        tenantSlug: row.tenantSlug,
+      })),
       totalItems: Number(totalResult[0]?.count ?? 0),
     };
   }

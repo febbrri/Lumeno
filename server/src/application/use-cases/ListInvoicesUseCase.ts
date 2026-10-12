@@ -1,5 +1,5 @@
 import { InvoiceRepository } from '@/infrastructure/repositories/InvoiceRepository';
-import type { Invoice, InvoiceStatus } from '@/domain/invoices';
+import type { InvoiceListItem, InvoiceStatus, InvoiceWithTenant } from '@/domain/invoices';
 
 export interface ListInvoicesInput {
   tenantId?: string | undefined;
@@ -9,15 +9,32 @@ export interface ListInvoicesInput {
 }
 
 export interface ListInvoicesResult {
-  items: Invoice[];
+  items: InvoiceListItem[];
   pagination: { currentPage: number; totalPages: number; totalItems: number; limit: number };
+}
+
+interface InvoiceLister {
+  list(params: {
+    tenantId?: string | undefined;
+    status?: InvoiceStatus | undefined;
+    page: number;
+    limit: number;
+  }): Promise<{ items: InvoiceWithTenant[]; totalItems: number }>;
 }
 
 const MAX_LIMIT = 100;
 const DEFAULT_LIMIT = 20;
 
+function isPastDue(invoice: InvoiceWithTenant, now: Date): boolean {
+  if (invoice.status === 'overdue') return true;
+  return invoice.status === 'unpaid' && invoice.dueDate.getTime() < now.getTime();
+}
+
 export class ListInvoicesUseCase {
-  constructor(private invoiceRepository: InvoiceRepository) {}
+  constructor(
+    private invoiceRepository: InvoiceRepository | InvoiceLister,
+    private now: () => Date = () => new Date()
+  ) {}
 
   async execute(input: ListInvoicesInput): Promise<ListInvoicesResult> {
     const page = input.page && input.page > 0 ? Math.floor(input.page) : 1;
@@ -30,8 +47,10 @@ export class ListInvoicesUseCase {
       limit,
     });
 
+    const referenceTime = this.now();
+
     return {
-      items,
+      items: items.map((invoice) => ({ ...invoice, isOverdue: isPastDue(invoice, referenceTime) })),
       pagination: { currentPage: page, totalPages: Math.max(1, Math.ceil(totalItems / limit)), totalItems, limit },
     };
   }

@@ -6,6 +6,12 @@ export type FeatureType = (typeof FEATURE_TYPE_VALUES)[number];
 export const SUBSCRIPTION_STATUS_VALUES = ['active', 'past_due', 'canceled', 'trial'] as const;
 export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUS_VALUES)[number];
 
+export const PLAN_STATUS_VALUES = ['active', 'inactive', 'archived'] as const;
+export type PlanStatus = (typeof PLAN_STATUS_VALUES)[number];
+
+export const BILLING_CYCLE_VALUES = ['monthly', 'yearly'] as const;
+export type BillingCycle = (typeof BILLING_CYCLE_VALUES)[number];
+
 export type FeatureValue = boolean | number | string;
 
 export const UNLIMITED_QUANTITY = -1;
@@ -31,6 +37,7 @@ export interface Plan {
   price: number;
   billingCycle: string;
   description: string | null;
+  status: PlanStatus;
   createdAt: Date | null;
 }
 
@@ -39,6 +46,17 @@ export interface CreatePlanInput {
   price: number;
   billingCycle: string;
   description?: string | null | undefined;
+}
+
+export interface UpdatePlanInput {
+  name?: string | undefined;
+  price?: number | undefined;
+  billingCycle?: string | undefined;
+  description?: string | null | undefined;
+}
+
+export interface ListPlansParams {
+  status?: PlanStatus | undefined;
 }
 
 export interface PlanFeatureItem {
@@ -95,6 +113,12 @@ export interface EntitlementCheckResult {
   hasFeature: boolean;
   value: FeatureValue | null;
   source: EntitlementSource;
+}
+
+export function assertPlanAssignable(plan: Plan): void {
+  if (plan.status !== 'active') {
+    throw new AppError(`Plan "${plan.name}" berstatus ${plan.status} dan tidak bisa dipakai untuk tenant`, 409);
+  }
 }
 
 export function validateFeatureValueForType(type: FeatureType, value: FeatureValue): void {

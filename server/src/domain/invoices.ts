@@ -12,6 +12,15 @@ export interface Invoice {
   paidAt: Date | null;
 }
 
+export interface InvoiceWithTenant extends Invoice {
+  tenantName: string | null;
+  tenantSlug: string | null;
+}
+
+export interface InvoiceListItem extends InvoiceWithTenant {
+  isOverdue: boolean;
+}
+
 export interface CreateInvoiceInput {
   tenantId: string;
 }

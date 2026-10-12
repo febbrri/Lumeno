@@ -9,7 +9,7 @@ import type {
 import type { CreateAdminUserInput, User } from '@/domain/users';
 import type { DashboardStats } from '@/domain/dashboard';
 import type { PasswordResetOtp } from '@/domain/passwordReset';
-import type { Invoice, InvoiceStatus } from '@/domain/invoices';
+import type { Invoice, InvoiceStatus, InvoiceWithTenant } from '@/domain/invoices';
 import type {
   ActivityLog,
   CreateActivityLogInput,
@@ -25,6 +25,9 @@ import type {
   CreateFeatureInput,
   Plan,
   CreatePlanInput,
+  UpdatePlanInput,
+  ListPlansParams,
+  PlanStatus,
   PlanFeatureItem,
   Subscription,
   SubscriptionStatus,
@@ -42,6 +45,7 @@ export interface FakePlanRecord {
   price: number;
   billingCycle: string;
   description?: string | null;
+  status?: PlanStatus;
   createdAt?: Date;
 }
 
@@ -297,6 +301,12 @@ export class FakeUserRepository {
     this.store.usersByEmail.set(user.email, { ...user, passwordHash });
   }
 
+  async updateName(id: string, name: string): Promise<void> {
+    const user = [...this.store.usersByEmail.values()].find((u) => u.id === id);
+    if (!user) return;
+    this.store.usersByEmail.set(user.email, { ...user, name });
+  }
+
   async findAdminByTenantId(tenantId: string): Promise<FakeUserRecord | null> {
     return (
       [...this.store.usersByEmail.values()].find(
@@ -466,14 +476,20 @@ export class FakeInvoiceRepository {
     status?: InvoiceStatus | undefined;
     page: number;
     limit: number;
-  }): Promise<{ items: Invoice[]; totalItems: number }> {
+  }): Promise<{ items: InvoiceWithTenant[]; totalItems: number }> {
     let all = [...this.store.invoices.values()];
     if (params.tenantId) all = all.filter((i) => i.tenantId === params.tenantId);
     if (params.status) all = all.filter((i) => i.status === params.status);
 
+    all.sort((a, b) => (b.issuedAt?.getTime() ?? 0) - (a.issuedAt?.getTime() ?? 0) || b.id.localeCompare(a.id));
+
     const totalItems = all.length;
     const start = (params.page - 1) * params.limit;
-    return { items: all.slice(start, start + params.limit), totalItems };
+    const items = all.slice(start, start + params.limit).map((invoice) => {
+      const tenant = this.store.tenants.get(invoice.tenantId);
+      return { ...invoice, tenantName: tenant?.name ?? null, tenantSlug: tenant?.slug ?? null };
+    });
+    return { items, totalItems };
   }
 }
 
@@ -499,6 +515,7 @@ export class FakeEntitlementRepository {
       price: record.price,
       billingCycle: record.billingCycle,
       description: record.description ?? null,
+      status: record.status ?? 'active',
       createdAt: record.createdAt ?? null,
     };
   }
@@ -568,8 +585,41 @@ export class FakeEntitlementRepository {
     return record ? this.toPlan(record) : null;
   }
 
-  async listPlans(): Promise<Plan[]> {
-    return [...this.store.plansById.values()].map((p) => this.toPlan(p));
+  async listPlans(params: ListPlansParams = {}): Promise<Plan[]> {
+    return [...this.store.plansById.values()]
+      .map((p) => this.toPlan(p))
+      .filter((p) => (params.status ? p.status === params.status : true))
+      .sort((a, b) => a.price - b.price || a.name.localeCompare(b.name));
+  }
+
+  async findPlanByName(name: string, excludePlanId?: string): Promise<Plan | null> {
+    const needle = name.trim().toLowerCase();
+    const record = [...this.store.plansById.values()].find(
+      (p) => p.name.trim().toLowerCase() === needle && p.id !== excludePlanId
+    );
+    return record ? this.toPlan(record) : null;
+  }
+
+  async updatePlan(id: string, input: UpdatePlanInput): Promise<Plan> {
+    const record = this.store.plansById.get(id);
+    if (!record) throw new Error('Plan tidak ditemukan setelah proses update');
+    const updated: FakePlanRecord = {
+      ...record,
+      name: input.name !== undefined ? input.name : record.name,
+      price: input.price !== undefined ? input.price : record.price,
+      billingCycle: input.billingCycle !== undefined ? input.billingCycle : record.billingCycle,
+      description: input.description !== undefined ? input.description : record.description ?? null,
+    };
+    this.store.plansById.set(id, updated);
+    return this.toPlan(updated);
+  }
+
+  async updatePlanStatus(id: string, status: PlanStatus): Promise<Plan> {
+    const record = this.store.plansById.get(id);
+    if (!record) throw new Error('Plan tidak ditemukan setelah proses update status');
+    const updated: FakePlanRecord = { ...record, status };
+    this.store.plansById.set(id, updated);
+    return this.toPlan(updated);
   }
 
   async setPlanFeature(planId: string, featureId: string, value: string): Promise<void> {
