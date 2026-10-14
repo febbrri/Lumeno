@@ -4,6 +4,7 @@ import type { UserRole } from '@/domain/users';
 
 export interface ListActivityLogsInput {
   tenantId?: string | undefined;
+  userId?: string | undefined;
   role?: UserRole | undefined;
   status?: ActivityStatus | undefined;
   page?: number | undefined;
@@ -27,6 +28,7 @@ export class ListActivityLogsUseCase {
 
     const { items, totalItems } = await this.activityLogRepository.list({
       tenantId: input.tenantId,
+      userId: input.userId,
       role: input.role,
       status: input.status,
       page,

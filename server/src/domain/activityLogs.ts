@@ -49,6 +49,7 @@ export interface CreateActivityLogInput {
 
 export interface ListActivityLogsParams {
   tenantId?: string | undefined;
+  userId?: string | undefined;
   role?: UserRole | undefined;
   status?: ActivityStatus | undefined;
   page: number;
@@ -90,6 +91,11 @@ const ACTION_RULES: ActionRule[] = [
   { method: 'PATCH', pattern: /^\/api\/profile$/, action: 'profile.update' },
   { method: 'PATCH', pattern: /^\/api\/profile\/password$/, action: 'profile.change_password' },
   { method: 'POST', pattern: /^\/api\/tenants\/[^/]+\/staff$/, action: 'tenant.add_staff' },
+  { method: 'POST', pattern: /^\/api\/tenants\/[^/]+\/users$/, action: 'user.create' },
+  { method: 'PATCH', pattern: /^\/api\/tenants\/[^/]+\/users\/[^/]+$/, action: 'user.update' },
+  { method: 'PATCH', pattern: /^\/api\/tenants\/[^/]+\/users\/[^/]+\/status$/, action: 'user.update_status' },
+  { method: 'POST', pattern: /^\/api\/tenants\/[^/]+\/users\/[^/]+\/reset-password$/, action: 'user.reset_password' },
+  { method: 'POST', pattern: /^\/api\/tenants\/[^/]+\/enrollments$/, action: 'enrollment.create' },
   { method: 'POST', pattern: /^\/api\/tenants\/[^/]+\/storage\/reserve$/, action: 'tenant.reserve_storage' },
   { method: 'POST', pattern: /^\/api\/enrollments$/, action: 'enrollment.create' },
   { method: 'POST', pattern: /^\/api\/courses$/, action: 'course.create' },

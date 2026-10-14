@@ -242,6 +242,7 @@ export class TenantRepository {
         name: adminData.name,
         email: adminData.email,
         role: 'tenant_admin',
+        status: 'active',
         createdAt: null,
       },
     };

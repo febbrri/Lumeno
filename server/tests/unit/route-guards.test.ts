@@ -50,7 +50,6 @@ describe('Guard route Super Admin', () => {
 
   const superAdminOnly: Array<[string, string]> = [
     ['POST', '/api/tenants'],
-    ['GET', `/api/tenants/${UUID}/detail`],
     ['PATCH', `/api/plans/${UUID}`],
     ['PATCH', `/api/plans/${UUID}/status`],
     ['GET', '/api/plans'],

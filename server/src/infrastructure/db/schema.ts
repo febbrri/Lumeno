@@ -20,6 +20,7 @@ export const ACTIVITY_STATUS_VALUES = ['success', 'failed', 'error'] as const;
 export const PLAN_STATUS_VALUES = ['active', 'inactive', 'archived'] as const;
 export const LEARNING_TYPE_VALUES = ['sequential', 'free_roam'] as const;
 export const USER_ROLE_VALUES = ['super_admin', 'tenant_admin', 'teacher', 'student'] as const;
+export const USER_STATUS_VALUES = ['active', 'inactive'] as const;
 
 export const tenants = mysqlTable('tenants', {
   id: varchar('id', { length: 36 }).primaryKey(),
@@ -68,6 +69,7 @@ export const users = mysqlTable('users', {
   email: varchar('email', { length: 255 }).notNull().unique(),
   passwordHash: varchar('password_hash', { length: 255 }).notNull(),
   role: mysqlEnum('role', USER_ROLE_VALUES).notNull().default('student'),
+  status: mysqlEnum('status', USER_STATUS_VALUES).notNull().default('active'),
   createdAt: timestamp('created_at').defaultNow(),
 });
 

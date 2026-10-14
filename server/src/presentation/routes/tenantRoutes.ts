@@ -1,5 +1,9 @@
 import { Router } from 'express';
 import { TenantController } from '@/presentation/controllers/TenantController';
+import { InvoiceController } from '@/presentation/controllers/InvoiceController';
+import tenantUserRoutes from '@/presentation/routes/tenantUserRoutes';
+import enrollmentRoutes from '@/presentation/routes/enrollmentRoutes';
+import tenantCourseRoutes from '@/presentation/routes/tenantCourseRoutes';
 import { requireAuth, requireRole, requireTenantAccess } from '@/presentation/middleware/authMiddleware';
 import { createTenantLimiter } from '@/presentation/middleware/rateLimitMiddleware';
 
@@ -21,8 +25,17 @@ router.get(
 router.get(
   '/:tenantId/detail',
   requireAuth,
-  requireRole(['super_admin']),
+  requireRole(['super_admin', 'tenant_admin']),
+  requireTenantAccess('tenantId'),
   TenantController.getDetail
+);
+
+router.get(
+  '/:tenantId/invoices',
+  requireAuth,
+  requireRole(['super_admin', 'tenant_admin']),
+  requireTenantAccess('tenantId'),
+  InvoiceController.listForTenant
 );
 
 router.patch(
@@ -35,7 +48,8 @@ router.patch(
 router.patch(
   '/:tenantId',
   requireAuth,
-  requireRole(['super_admin']),
+  requireRole(['super_admin', 'tenant_admin']),
+  requireTenantAccess('tenantId'),
   TenantController.update
 );
 
@@ -53,5 +67,15 @@ router.post(
   requireTenantAccess('tenantId'),
   TenantController.reserveStorage
 );
+
+const tenantAdminScope = [
+  requireAuth,
+  requireRole(['super_admin', 'tenant_admin']),
+  requireTenantAccess('tenantId'),
+];
+
+router.use('/:tenantId/users', ...tenantAdminScope, tenantUserRoutes);
+router.use('/:tenantId/enrollments', ...tenantAdminScope, enrollmentRoutes);
+router.use('/:tenantId/courses', ...tenantAdminScope, tenantCourseRoutes);
 
 export default router;

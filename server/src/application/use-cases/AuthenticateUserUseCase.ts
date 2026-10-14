@@ -38,6 +38,10 @@ export class AuthenticateUserUseCase {
       throw new AppError('Email atau password salah', 401);
     }
 
+    if (user.status === 'inactive') {
+      throw new AppError('Akun Anda dinonaktifkan. Hubungi admin lembaga Anda', 403);
+    }
+
     let tenantSlug: string | null = null;
     if (user.tenantId) {
       const tenant = await this.tenantRepository.findById(user.tenantId);

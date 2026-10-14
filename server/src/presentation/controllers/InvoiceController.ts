@@ -48,4 +48,14 @@ export class InvoiceController {
 
     res.status(200).json({ success: true, data: result });
   });
+
+  static listForTenant = asyncHandler(async (req: Request, res: Response) => {
+    const tenantId = req.params.tenantId as string;
+    const query = listInvoicesQuerySchema.omit({ tenantId: true }).parse(req.query);
+
+    const useCase = new ListInvoicesUseCase(new InvoiceRepository());
+    const result = await useCase.execute({ ...query, tenantId });
+
+    res.status(200).json({ success: true, data: result });
+  });
 }

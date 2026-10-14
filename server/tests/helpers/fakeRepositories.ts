@@ -6,7 +6,24 @@ import type {
   TenantListItem,
   UpdateTenantInput,
 } from '@/domain/tenants';
-import type { CreateAdminUserInput, User } from '@/domain/users';
+import type {
+  CreateAdminUserInput,
+  ListTenantUsersParams,
+  ManagedUserRole,
+  TenantUserListItem,
+  UpdateUserInput,
+  User,
+  UserStatus,
+} from '@/domain/users';
+import type { Course, ListCoursesParams } from '@/domain/courses';
+import type {
+  CreateEnrollmentInput,
+  Enrollment,
+  EnrollmentListItem,
+  EnrollmentStatus,
+  ListIndividualEnrollmentsParams,
+  StudentLearningHistoryItem,
+} from '@/domain/enrollments';
 import type { DashboardStats } from '@/domain/dashboard';
 import type { PasswordResetOtp } from '@/domain/passwordReset';
 import type { Invoice, InvoiceStatus, InvoiceWithTenant } from '@/domain/invoices';
@@ -69,8 +86,18 @@ export interface FakeFeatureRecord {
   type: FeatureType;
 }
 
+export interface FakeClassRecord {
+  id: string;
+  tenantId: string;
+  teacherId: string | null;
+}
+
 export interface FakeStore {
   tenants: Map<string, Tenant>;
+  courses: Map<string, Course>;
+  enrollments: Map<string, Enrollment>;
+  classes: Map<string, FakeClassRecord>;
+  completedLessons: Map<string, number>;
   usersByEmail: Map<string, FakeUserRecord>;
   plansById: Map<string, FakePlanRecord>;
   subscriptionsByTenantId: Map<string, FakeSubscriptionRecord>;
@@ -85,6 +112,10 @@ export interface FakeStore {
 export function createFakeStore(): FakeStore {
   return {
     tenants: new Map(),
+    courses: new Map(),
+    enrollments: new Map(),
+    classes: new Map(),
+    completedLessons: new Map(),
     usersByEmail: new Map(),
     plansById: new Map(),
     subscriptionsByTenantId: new Map(),
@@ -263,6 +294,7 @@ export class FakeTenantRepository {
       email: adminData.email,
       passwordHash: adminData.passwordHash,
       role: 'tenant_admin',
+      status: 'active',
       createdAt: new Date(),
     };
 
@@ -335,10 +367,191 @@ export class FakeUserRepository {
       email: input.email,
       passwordHash: input.passwordHash,
       role: input.role,
+      status: 'active',
       createdAt: new Date(),
     };
     this.store.usersByEmail.set(user.email, user);
     return user;
+  }
+
+  async updateProfile(id: string, input: UpdateUserInput): Promise<void> {
+    const user = [...this.store.usersByEmail.values()].find((u) => u.id === id);
+    if (!user) return;
+    const updated: FakeUserRecord = {
+      ...user,
+      name: input.name ?? user.name,
+      email: input.email ?? user.email,
+      role: input.role ?? user.role,
+    };
+    this.store.usersByEmail.delete(user.email);
+    this.store.usersByEmail.set(updated.email, updated);
+  }
+
+  async updateStatus(id: string, status: UserStatus): Promise<void> {
+    const user = [...this.store.usersByEmail.values()].find((u) => u.id === id);
+    if (!user) return;
+    this.store.usersByEmail.set(user.email, { ...user, status });
+  }
+
+  async listByTenant(params: ListTenantUsersParams): Promise<{ items: TenantUserListItem[]; totalItems: number }> {
+    const needle = params.search?.toLowerCase();
+    let all = [...this.store.usersByEmail.values()].filter(
+      (u) => u.tenantId === params.tenantId && (params.roles as readonly string[]).includes(u.role)
+    );
+    if (params.status) all = all.filter((u) => u.status === params.status);
+    if (needle) all = all.filter((u) => u.name.toLowerCase().includes(needle) || u.email.toLowerCase().includes(needle));
+    all.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+
+    const start = (params.page - 1) * params.limit;
+    const items = all.slice(start, start + params.limit).map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      role: u.role as ManagedUserRole,
+      status: u.status,
+      createdAt: u.createdAt,
+    }));
+    return { items, totalItems: all.length };
+  }
+
+  async countByRole(tenantId: string): Promise<Record<ManagedUserRole, number>> {
+    const result: Record<ManagedUserRole, number> = { student: 0, teacher: 0, tenant_admin: 0 };
+    for (const user of this.store.usersByEmail.values()) {
+      if (user.tenantId !== tenantId) continue;
+      if (user.role === 'student' || user.role === 'teacher' || user.role === 'tenant_admin') result[user.role] += 1;
+    }
+    return result;
+  }
+}
+
+export class FakeCourseRepository {
+  constructor(private store: FakeStore) {}
+
+  async findById(id: string): Promise<Course | null> {
+    return this.store.courses.get(id) ?? null;
+  }
+
+  async countByTenant(tenantId: string): Promise<number> {
+    return [...this.store.courses.values()].filter((c) => c.tenantId === tenantId).length;
+  }
+
+  async listByTenant(params: ListCoursesParams): Promise<{ items: Course[]; totalItems: number }> {
+    const needle = params.search?.toLowerCase();
+    let all = [...this.store.courses.values()].filter((c) => c.tenantId === params.tenantId);
+    if (needle) all = all.filter((c) => c.name.toLowerCase().includes(needle));
+    all.sort((a, b) => a.name.localeCompare(b.name));
+    const start = (params.page - 1) * params.limit;
+    return { items: all.slice(start, start + params.limit), totalItems: all.length };
+  }
+}
+
+export class FakeClassRepository {
+  constructor(private store: FakeStore) {}
+
+  async countByTeacher(tenantId: string, teacherId: string): Promise<number> {
+    return [...this.store.classes.values()].filter((c) => c.tenantId === tenantId && c.teacherId === teacherId).length;
+  }
+}
+
+export class FakeEnrollmentRepository {
+  constructor(private store: FakeStore) {}
+
+  async countActiveByTenant(tenantId: string): Promise<number> {
+    return [...this.store.enrollments.values()].filter((e) => e.tenantId === tenantId && e.status === 'active').length;
+  }
+
+  async create(input: CreateEnrollmentInput): Promise<Enrollment> {
+    const enrollment: Enrollment = {
+      id: randomUUID(),
+      tenantId: input.tenantId,
+      studentId: input.studentId,
+      courseId: input.courseId ?? null,
+      classId: input.classId ?? null,
+      mentorId: input.mentorId ?? null,
+      status: 'active',
+      startDate: input.startDate ?? null,
+      endDate: input.endDate ?? null,
+      createdAt: new Date(),
+    };
+    this.store.enrollments.set(enrollment.id, enrollment);
+    return enrollment;
+  }
+
+  async findById(id: string): Promise<Enrollment | null> {
+    return this.store.enrollments.get(id) ?? null;
+  }
+
+  async findActiveByStudentAndCourse(tenantId: string, studentId: string, courseId: string): Promise<Enrollment | null> {
+    return (
+      [...this.store.enrollments.values()].find(
+        (e) => e.tenantId === tenantId && e.studentId === studentId && e.courseId === courseId && e.status === 'active'
+      ) ?? null
+    );
+  }
+
+  async countByMentor(tenantId: string, mentorId: string, status?: EnrollmentStatus): Promise<number> {
+    return [...this.store.enrollments.values()].filter(
+      (e) => e.tenantId === tenantId && e.mentorId === mentorId && (status ? e.status === status : true)
+    ).length;
+  }
+
+  private userName(id: string | null): string | null {
+    if (!id) return null;
+    return [...this.store.usersByEmail.values()].find((u) => u.id === id)?.name ?? null;
+  }
+
+  async listIndividual(params: ListIndividualEnrollmentsParams): Promise<{ items: EnrollmentListItem[]; totalItems: number }> {
+    const needle = params.search?.toLowerCase();
+    const users = [...this.store.usersByEmail.values()];
+
+    let all = [...this.store.enrollments.values()].filter((e) => e.tenantId === params.tenantId && e.classId === null);
+    if (params.status) all = all.filter((e) => e.status === params.status);
+    if (params.courseId) all = all.filter((e) => e.courseId === params.courseId);
+    if (params.mentorId) all = all.filter((e) => e.mentorId === params.mentorId);
+    if (needle) {
+      all = all.filter((e) => {
+        const student = users.find((u) => u.id === e.studentId);
+        return !!student && (student.name.toLowerCase().includes(needle) || student.email.toLowerCase().includes(needle));
+      });
+    }
+    all.sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0) || b.id.localeCompare(a.id));
+
+    const start = (params.page - 1) * params.limit;
+    const items = all.slice(start, start + params.limit).map((e) => {
+      const student = users.find((u) => u.id === e.studentId);
+      return {
+        id: e.id,
+        studentId: e.studentId,
+        studentName: student?.name ?? '',
+        studentEmail: student?.email ?? '',
+        courseId: e.courseId,
+        courseName: e.courseId ? this.store.courses.get(e.courseId)?.name ?? null : null,
+        mentorId: e.mentorId,
+        mentorName: this.userName(e.mentorId),
+        status: e.status,
+        startDate: e.startDate,
+        endDate: e.endDate,
+        createdAt: e.createdAt,
+      };
+    });
+    return { items, totalItems: all.length };
+  }
+
+  async listByStudent(tenantId: string, studentId: string): Promise<StudentLearningHistoryItem[]> {
+    return [...this.store.enrollments.values()]
+      .filter((e) => e.tenantId === tenantId && e.studentId === studentId)
+      .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0))
+      .map((e) => ({
+        enrollmentId: e.id,
+        courseId: e.courseId,
+        courseName: e.courseId ? this.store.courses.get(e.courseId)?.name ?? null : null,
+        classId: e.classId,
+        mentorName: this.userName(e.mentorId),
+        status: e.status,
+        startDate: e.startDate,
+        endDate: e.endDate,
+        completedLessons: this.store.completedLessons.get(e.id) ?? 0,
+      }));
   }
 }
 
@@ -761,6 +974,7 @@ export class FakeActivityLogRepository {
   async list(params: ListActivityLogsParams): Promise<{ items: ActivityLog[]; totalItems: number }> {
     let all = [...this.store.activityLogs].reverse();
     if (params.tenantId) all = all.filter((log) => log.tenantId === params.tenantId);
+    if (params.userId) all = all.filter((log) => log.userId === params.userId);
     if (params.role) all = all.filter((log) => log.role === params.role);
     if (params.status) all = all.filter((log) => log.status === params.status);
 

@@ -11,6 +11,13 @@ export interface Course {
   createdAt: Date | null;
 }
 
+export interface ListCoursesParams {
+  tenantId: string;
+  search?: string | undefined;
+  page: number;
+  limit: number;
+}
+
 export interface CreateCourseInput {
   tenantId: string;
   strapiCourseId: string;

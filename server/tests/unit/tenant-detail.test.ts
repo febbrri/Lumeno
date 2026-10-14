@@ -54,6 +54,7 @@ describe('GetTenantDetailUseCase (Detail Tenant Super Admin)', () => {
       email: 'admin@a.test',
       passwordHash: 'x',
       role: 'tenant_admin',
+      status: 'active',
       createdAt: new Date(),
     });
     store.usersByEmail.set('guru@a.test', {
@@ -63,6 +64,7 @@ describe('GetTenantDetailUseCase (Detail Tenant Super Admin)', () => {
       email: 'guru@a.test',
       passwordHash: 'x',
       role: 'teacher',
+      status: 'active',
       createdAt: new Date(),
     });
 

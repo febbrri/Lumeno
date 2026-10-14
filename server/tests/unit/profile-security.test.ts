@@ -53,6 +53,7 @@ describe('Security & Profile (Super Admin)', () => {
       email: 'joshua@lumeno.test',
       passwordHash: await bcrypt.hash(CURRENT_PASSWORD, 4),
       role: 'super_admin',
+      status: 'active',
       createdAt: new Date(),
     });
   });

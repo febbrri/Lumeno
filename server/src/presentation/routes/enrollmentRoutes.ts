@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { EnrollmentController } from '@/presentation/controllers/EnrollmentController';
-import { requireAuth, requireTenantAccess } from '@/presentation/middleware/authMiddleware';
 
-const router = Router();
+const router = Router({ mergeParams: true });
 
-router.post('/', requireAuth, requireTenantAccess('tenantId'), EnrollmentController.create);
+router.get('/', EnrollmentController.list);
+router.post('/', EnrollmentController.create);
 
 export default router;

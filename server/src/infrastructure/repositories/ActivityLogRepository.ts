@@ -45,6 +45,7 @@ export class ActivityLogRepository {
 
     const conditions = [];
     if (params.tenantId) conditions.push(eq(activityLogs.tenantId, params.tenantId));
+    if (params.userId) conditions.push(eq(activityLogs.userId, params.userId));
     if (params.role) conditions.push(eq(activityLogs.role, params.role));
     if (params.status) conditions.push(eq(activityLogs.status, params.status));
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;

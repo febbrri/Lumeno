@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Lumeno API - Lengkap",
-    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (41 endpoint, 12 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen\n4. Buat nyoba modul Course/Enrollment, jalanin \"8. Courses\" > Create Course dulu - courseId otomatis kesimpen. studentId perlu diisi manual di environment (UUID user ber-role student).",
+    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (50 endpoint, 13 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen\n4. Buat nyoba modul Course/Enrollment, jalanin \"8. Courses\" > Create Course dulu - courseId otomatis kesimpen. studentId perlu diisi manual di environment (UUID user ber-role student).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -599,7 +599,7 @@
           "response": []
         },
         {
-          "name": "Get Detail Tenant (SuperAdmin)",
+          "name": "Get Detail Tenant (SuperAdmin/TenantAdmin)",
           "request": {
             "method": "GET",
             "header": [],
@@ -621,7 +621,34 @@
                 }
               ]
             },
-            "description": "Profil tenant, info admin, ringkasan subscription, dan pemakaian kuota (used vs limit) untuk siswa aktif, course, akun staff, dan storage (GB). limit null + unlimited true berarti tanpa batas; configured false berarti kuota belum diatur di plan."
+            "description": "SuperAdmin: tenant mana pun. TenantAdmin: hanya tenant sendiri (403 untuk tenant lain). Dipakai layar Detail Tenant dan Billing & Quota Usage (progress bar kuota): used vs limit untuk siswa aktif, course, akun staff, dan storage (GB)."
+          },
+          "response": []
+        },
+        {
+          "name": "List Invoice Tenant (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "invoices"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Riwayat tagihan satu tenant (terbaru dulu) untuk layar Billing & Quota Usage. Filter opsional: ?status=unpaid|paid|overdue|canceled&page=&limit=. TenantAdmin hanya tenant sendiri."
           },
           "response": []
         },
@@ -668,7 +695,7 @@
           "response": []
         },
         {
-          "name": "Edit Info Tenant (SuperAdmin)",
+          "name": "Edit Info Tenant (SuperAdmin/TenantAdmin)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -704,7 +731,7 @@
                 }
               }
             },
-            "description": "Minimal 1 field (name/logoUrl/description)."
+            "description": "Ubah nama lembaga, logoUrl, atau description. TenantAdmin hanya boleh untuk tenant sendiri. logoUrl harus diawali http:// atau https:// (hasil dari Upload Logo)."
           },
           "response": []
         },
@@ -1204,7 +1231,7 @@
       "name": "7. Upload",
       "item": [
         {
-          "name": "Upload Logo (SuperAdmin)",
+          "name": "Upload Logo (SuperAdmin/TenantAdmin)",
           "request": {
             "method": "POST",
             "header": [],
@@ -1219,7 +1246,7 @@
                 "logo"
               ]
             },
-            "description": "Field name WAJIB \"logo\". Cuma PNG/JPEG/WEBP, maks 2MB.",
+            "description": "Field form-data: logo (png/jpeg/webp, maks 2MB). Maksimal 20 upload per jam per akun. Hasilnya dipakai sebagai logoUrl di Edit Info Tenant.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -1268,7 +1295,7 @@
                 }
               }
             },
-            "description": "tenantId wajib diisi di body (dicek lewat requireTenantAccess). learningType: sequential | free_roam (default sequential kalau kosong). Dicek terhadap kuota MAX_COURSES plan tenant. strapiCourseId harus unik per tenant."
+            "description": "tenantId wajib diisi di body (dicek lewat requireTenantAccess). learningType: sequential | free_roam (default sequential kalau kosong). Dicek terhadap kuota MAX_COURSES plan tenant. strapiCourseId harus unik per tenant. CATATAN: route ini belum dipasang di index.ts (sengaja, menunggu integrasi Strapi), jadi masih 404."
           },
           "response": [],
           "event": [
@@ -1284,14 +1311,68 @@
               }
             }
           ]
+        },
+        {
+          "name": "List Course Tenant (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "courses"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Daftar course yang terdaftar di tenant (urut nama), untuk Course Directory dan dropdown New Enrollment. Opsional: search, page, limit. Detail silabus dari Strapi belum tersedia di server."
+          },
+          "response": []
         }
       ]
     },
     {
-      "name": "9. Enrollments",
+      "name": "9. Enrollments Individual (TenantAdmin)",
       "item": [
         {
-          "name": "Create Enrollment",
+          "name": "List Enrollment Individual",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "enrollments"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Master Enrollment Data: hanya enrollment privat (tanpa kelas), terbaru dulu, membawa nama murid, email, course, dan mentor. Filter: status=active|completed|dropped, courseId, mentorId, search (nama/email murid), page, limit."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Enrollment Individual",
           "request": {
             "method": "POST",
             "header": [
@@ -1302,40 +1383,35 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/enrollments",
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/enrollments",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "tenants",
+                ":tenantId",
                 "enrollments"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tenantId\": \"{{tenantId}}\",\n  \"studentId\": \"{{studentId}}\",\n  \"courseId\": \"{{courseId}}\",\n  \"classId\": null,\n  \"mentorId\": null\n}",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\",\n  \"courseId\": \"{{courseId}}\",\n  \"mentorId\": \"{{mentorId}}\",\n  \"startDate\": \"2026-11-01\",\n  \"endDate\": \"2027-02-01\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "studentId wajib (UUID user dengan role student). courseId/classId/mentorId opsional (nullable). Dicek terhadap kuota MAX_ACTIVE_STUDENTS plan tenant."
+            "description": "Alur: pilih murid -> course -> mentor -> tanggal. studentId harus murid aktif, mentorId harus mentor aktif, course harus milik tenant (404 jika tidak). startDate default sekarang; endDate (opsional) harus setelah startDate. Murid yang sudah punya enrollment aktif di course yang sama ditolak (409). Memakai kuota MAX_ACTIVE_STUDENTS (403 jika penuh). tenantId diambil dari URL, bukan dari body."
           },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 201) {",
-                  "    pm.environment.set('enrollmentId', pm.response.json().data.id);",
-                  "}"
-                ]
-              }
-            }
-          ]
+          "response": []
         }
       ]
     },
@@ -1368,6 +1444,261 @@
               ]
             },
             "description": "Query opsional: page, limit, tenantId (UUID), role (super_admin|tenant_admin|teacher|student), status (success|failed|error). Hanya bisa diakses super_admin."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "12. Users (TenantAdmin)",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users?group=students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "group",
+                  "value": "students"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Direktori pengguna satu tenant. group: students | mentors | staff (tab). Opsional: status=active|inactive, search (nama/email), page, limit. Response berisi counts (all/students/mentors/staff) untuk badge tab, selalu total tenant walau daftar sedang difilter. Akun super admin tidak pernah muncul."
+          },
+          "response": []
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Andi Siswa\",\n  \"email\": \"andi@bimbel.id\",\n  \"password\": \"Rahasia123\",\n  \"role\": \"student\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "role: student | teacher (mentor) | tenant_admin (staff). Password minimal 8 karakter, mengandung huruf dan angka. Email harus unik di seluruh platform (409). Mentor dan staff memakai kuota MAX_ADMIN_ROLES (403 jika penuh); siswa tidak. Maksimal 300 pembuatan per jam per akun."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users/:userId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "description": "Info user + riwayat aktivitas terakhir (10). Siswa: learningHistory (course, mentor, status, jumlah lesson selesai). Mentor: workload (enrollment aktif/selesai/total dan jumlah kelas). User dari tenant lain atau super admin selalu 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users/:userId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Andi Pratama\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ubah name, email, atau role (minimal 1 field). Role hanya bisa berpindah antara teacher dan tenant_admin; tidak bisa mengubah role diri sendiri (403); mentor dengan enrollment aktif tidak bisa diubah rolenya (409). Ubah email atau role otomatis mengeluarkan sesi user tersebut."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Password User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users/:userId/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users",
+                ":userId",
+                "reset-password"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newPassword\": \"PasswordBaru123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Admin menetapkan password baru untuk user lain (aturan password sama dengan Create User). Semua sesi user tersebut dikeluarkan. Akun sendiri harus lewat Change My Password (400)."
+          },
+          "response": []
+        },
+        {
+          "name": "Nonaktifkan / Aktifkan User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users/:userId/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users",
+                ":userId",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"inactive\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "status: active | inactive. Akun nonaktif ditolak saat login (403) dan sesinya dikeluarkan. Tidak bisa menonaktifkan akun sendiri (403). Tidak ada endpoint hapus user."
           },
           "response": []
         }

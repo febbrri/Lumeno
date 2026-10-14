@@ -1,8 +1,9 @@
-import { eq, and, count } from 'drizzle-orm';
+import { eq, and, asc, like, count, sql } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { db } from '@/src/infrastructure/db/index';
 import { courses } from '@/src/infrastructure/db/schema';
-import type { Course, LearningType, CreateCourseInput } from '@/domain/courses';
+import { likePattern } from '@/infrastructure/repositories/UserRepository';
+import type { Course, LearningType, CreateCourseInput, ListCoursesParams } from '@/domain/courses';
 
 type CourseRow = typeof courses.$inferSelect;
 
@@ -32,6 +33,28 @@ export class CourseRepository {
     const rows = await database.select({ total: count() }).from(courses).where(eq(courses.tenantId, tenantId));
 
     return Number(rows[0]?.total ?? 0);
+  }
+
+  async listByTenant(params: ListCoursesParams): Promise<{ items: Course[]; totalItems: number }> {
+    const database = assertDb();
+
+    const conditions = [eq(courses.tenantId, params.tenantId)];
+    if (params.search) conditions.push(like(courses.name, likePattern(params.search)));
+    const whereClause = and(...conditions);
+
+    const offset = (params.page - 1) * params.limit;
+
+    const rows = await database
+      .select()
+      .from(courses)
+      .where(whereClause)
+      .orderBy(asc(courses.name), asc(courses.id))
+      .limit(params.limit)
+      .offset(offset);
+
+    const totalResult = await database.select({ count: sql<number>`count(*)` }).from(courses).where(whereClause);
+
+    return { items: rows.map(toCourse), totalItems: Number(totalResult[0]?.count ?? 0) };
   }
 
   async findByTenantAndStrapiId(tenantId: string, strapiCourseId: string): Promise<Course | null> {

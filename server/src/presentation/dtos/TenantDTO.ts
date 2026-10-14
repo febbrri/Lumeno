@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+const logoUrlSchema = z
+  .string()
+  .url('logoUrl harus berupa URL yang valid')
+  .refine((value) => /^https?:\/\//i.test(value), 'logoUrl harus diawali http:// atau https://');
+
 export const createTenantWithAdminSchema = z.object({
   name: z.string({ message: 'Nama Tenant harus berupa teks' })
     .min(3, 'Nama Tenant minimal 3 karakter'),
@@ -8,7 +13,7 @@ export const createTenantWithAdminSchema = z.object({
     .min(3, 'Slug minimal 3 karakter')
     .regex(/^[a-z0-9-]+$/, 'Slug hanya boleh berisi huruf kecil, angka, dan strip (-) tanpa spasi'),
 
-  logoUrl: z.string().url('logoUrl harus berupa URL yang valid').optional().nullable(),
+  logoUrl: logoUrlSchema.optional().nullable(),
 
   description: z.string().max(1000, 'Deskripsi maksimal 1000 karakter').optional().nullable(),
 
@@ -44,7 +49,7 @@ export const listTenantsQuerySchema = z.object({
 export const updateTenantSchema = z
   .object({
     name: z.string().min(3, 'Nama Tenant minimal 3 karakter').optional(),
-    logoUrl: z.string().url('logoUrl harus berupa URL yang valid').optional().nullable(),
+    logoUrl: logoUrlSchema.optional().nullable(),
     description: z.string().max(1000, 'Deskripsi maksimal 1000 karakter').optional().nullable(),
   })
   .refine((data) => Object.keys(data).length > 0, {

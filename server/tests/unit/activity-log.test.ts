@@ -71,6 +71,11 @@ describe('Activity log - helper domain', () => {
     expect(resolveActivityAction('PATCH', `/api/plans/${TENANT_A}/status`)).toEqual({ action: 'plan.update_status', known: true });
     expect(resolveActivityAction('PATCH', '/api/profile')).toEqual({ action: 'profile.update', known: true });
     expect(resolveActivityAction('PATCH', '/api/profile/password')).toEqual({ action: 'profile.change_password', known: true });
+    expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/users`)).toEqual({ action: 'user.create', known: true });
+    expect(resolveActivityAction('PATCH', `/api/tenants/${TENANT_A}/users/${TENANT_B}`)).toEqual({ action: 'user.update', known: true });
+    expect(resolveActivityAction('PATCH', `/api/tenants/${TENANT_A}/users/${TENANT_B}/status`)).toEqual({ action: 'user.update_status', known: true });
+    expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/users/${TENANT_B}/reset-password`)).toEqual({ action: 'user.reset_password', known: true });
+    expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/enrollments`)).toEqual({ action: 'enrollment.create', known: true });
   });
 
   it('route yang gak dikenal jatuh ke label generik dengan UUID dinormalisasi', () => {
