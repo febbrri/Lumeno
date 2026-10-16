@@ -70,6 +70,30 @@ describe('Isolasi & hak akses route Tenant Admin', () => {
     ['GET', `/api/tenants/${tenantId}/enrollments`],
     ['POST', `/api/tenants/${tenantId}/enrollments`],
     ['GET', `/api/tenants/${tenantId}/courses`],
+    ['POST', `/api/tenants/${tenantId}/courses`],
+    ['GET', `/api/tenants/${tenantId}/courses/catalog`],
+    ['GET', `/api/tenants/${tenantId}/courses/${SOME_ID}`],
+    ['GET', `/api/tenants/${tenantId}/courses/${SOME_ID}/enrollments`],
+    ['GET', `/api/tenants/${tenantId}/dashboard`],
+    ['GET', `/api/tenants/${tenantId}/enrollments/${SOME_ID}`],
+    ['PATCH', `/api/tenants/${tenantId}/enrollments/${SOME_ID}`],
+    ['POST', `/api/tenants/${tenantId}/enrollments/${SOME_ID}/transfer-mentor`],
+    ['PATCH', `/api/tenants/${tenantId}/enrollments/${SOME_ID}/status`],
+    ['GET', `/api/tenants/${tenantId}/classes`],
+    ['POST', `/api/tenants/${tenantId}/classes`],
+    ['GET', `/api/tenants/${tenantId}/classes/${SOME_ID}`],
+    ['PATCH', `/api/tenants/${tenantId}/classes/${SOME_ID}`],
+    ['GET', `/api/tenants/${tenantId}/classes/${SOME_ID}/mentors`],
+    ['POST', `/api/tenants/${tenantId}/classes/${SOME_ID}/mentors`],
+    ['DELETE', `/api/tenants/${tenantId}/classes/${SOME_ID}/mentors/${SOME_ID}`],
+    ['GET', `/api/tenants/${tenantId}/classes/${SOME_ID}/students`],
+    ['POST', `/api/tenants/${tenantId}/classes/${SOME_ID}/students/bulk-enroll`],
+    ['POST', `/api/tenants/${tenantId}/classes/${SOME_ID}/students/bulk-kick`],
+    ['GET', `/api/tenants/${tenantId}/classes/${SOME_ID}/milestones`],
+    ['POST', `/api/tenants/${tenantId}/classes/${SOME_ID}/milestones`],
+    ['PUT', `/api/tenants/${tenantId}/classes/${SOME_ID}/milestones/order`],
+    ['PATCH', `/api/tenants/${tenantId}/classes/${SOME_ID}/milestones/${SOME_ID}`],
+    ['DELETE', `/api/tenants/${tenantId}/classes/${SOME_ID}/milestones/${SOME_ID}`],
     ['GET', `/api/tenants/${tenantId}/invoices`],
     ['GET', `/api/tenants/${tenantId}/detail`],
     ['PATCH', `/api/tenants/${tenantId}`],
@@ -152,6 +176,65 @@ describe('Isolasi & hak akses route Tenant Admin', () => {
     it('identitas lembaga: logoUrl harus http(s), update kosong ditolak', async () => {
       expect((await call('PATCH', `/api/tenants/${TENANT_A}`, asAdmin, { logoUrl: 'javascript:alert(1)' })).status).toBe(400);
       expect((await call('PATCH', `/api/tenants/${TENANT_A}`, asAdmin, {})).status).toBe(400);
+    });
+  });
+
+  describe('validasi input kelas, enrollment record, dan course berjalan sebelum menyentuh database', () => {
+    const asAdmin = { role: 'tenant_admin' as Role, tenantId: TENANT_A };
+    const base = `/api/tenants/${TENANT_A}`;
+
+    it('buat kelas: body kosong, course bukan UUID, atau mentor terlalu banyak -> 400', async () => {
+      expect((await call('POST', `${base}/classes`, asAdmin, {})).status).toBe(400);
+      expect((await call('POST', `${base}/classes`, asAdmin, { name: 'Batch', courseId: 'x' })).status).toBe(400);
+      expect(
+        (await call('POST', `${base}/classes`, asAdmin, { name: 'Batch', courseId: SOME_ID, mentorIds: Array.from({ length: 21 }, () => SOME_ID) })).status
+      ).toBe(400);
+    });
+
+    it('update kelas: body kosong atau status di luar daftar -> 400', async () => {
+      expect((await call('PATCH', `${base}/classes/${SOME_ID}`, asAdmin, {})).status).toBe(400);
+      expect((await call('PATCH', `${base}/classes/${SOME_ID}`, asAdmin, { status: 'archived' })).status).toBe(400);
+    });
+
+    it('bulk enroll/kick: array kosong, bukan UUID, atau lebih dari 200 -> 400', async () => {
+      for (const action of ['bulk-enroll', 'bulk-kick']) {
+        const path = `${base}/classes/${SOME_ID}/students/${action}`;
+        expect((await call('POST', path, asAdmin, { studentIds: [] })).status).toBe(400);
+        expect((await call('POST', path, asAdmin, { studentIds: ['x'] })).status).toBe(400);
+        expect((await call('POST', path, asAdmin, { studentIds: Array.from({ length: 201 }, () => SOME_ID) })).status).toBe(400);
+      }
+    });
+
+    it('milestone: judul kosong, body update kosong, dan urutan bukan array UUID -> 400', async () => {
+      expect((await call('POST', `${base}/classes/${SOME_ID}/milestones`, asAdmin, { title: ' ' })).status).toBe(400);
+      expect((await call('PATCH', `${base}/classes/${SOME_ID}/milestones/${SOME_ID}`, asAdmin, {})).status).toBe(400);
+      expect((await call('PUT', `${base}/classes/${SOME_ID}/milestones/order`, asAdmin, { milestoneIds: ['x'] })).status).toBe(400);
+    });
+
+    it('enrollment record: tanggal tidak valid, body kosong, mentor bukan UUID, status asing -> 400', async () => {
+      expect((await call('PATCH', `${base}/enrollments/${SOME_ID}`, asAdmin, {})).status).toBe(400);
+      expect((await call('PATCH', `${base}/enrollments/${SOME_ID}`, asAdmin, { endDate: 'kemarin sore' })).status).toBe(400);
+      expect((await call('POST', `${base}/enrollments/${SOME_ID}/transfer-mentor`, asAdmin, { mentorId: 'x' })).status).toBe(400);
+      expect((await call('PATCH', `${base}/enrollments/${SOME_ID}/status`, asAdmin, { status: 'paused' })).status).toBe(400);
+    });
+
+    it('filter query yang tidak dikenal -> 400', async () => {
+      expect((await call('GET', `${base}/classes?status=archived`, asAdmin)).status).toBe(400);
+      expect((await call('GET', `${base}/classes/${SOME_ID}/students?status=pending`, asAdmin)).status).toBe(400);
+      expect((await call('GET', `${base}/courses/${SOME_ID}/enrollments?status=pending`, asAdmin)).status).toBe(400);
+    });
+
+    it('daftarkan course: strapiCourseId yang berusaha menyusupkan path ditolak', async () => {
+      expect((await call('POST', `${base}/courses`, asAdmin, { strapiCourseId: '../admin' })).status).toBe(400);
+      expect((await call('POST', `${base}/courses`, asAdmin, {})).status).toBe(400);
+    });
+
+    it('Strapi belum dikonfigurasi: katalog dan pendaftaran course -> 503 yang jelas, bukan 500 atau data kosong', async () => {
+      const catalog = await call('GET', `${base}/courses/catalog`, asAdmin);
+      expect(catalog.status).toBe(503);
+      expect((await catalog.json()).message).toContain('STRAPI_URL');
+
+      expect((await call('POST', `${base}/courses`, asAdmin, { strapiCourseId: 'doc-abc' })).status).toBe(503);
     });
   });
 

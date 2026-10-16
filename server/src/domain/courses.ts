@@ -11,6 +11,11 @@ export interface Course {
   createdAt: Date | null;
 }
 
+export interface CourseListItem extends Course {
+  activeEnrollments: number;
+  classCount: number;
+}
+
 export interface ListCoursesParams {
   tenantId: string;
   search?: string | undefined;

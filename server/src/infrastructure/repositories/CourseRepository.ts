@@ -1,9 +1,9 @@
-import { eq, and, asc, like, count, sql } from 'drizzle-orm';
+import { eq, and, asc, like, count, sql, inArray } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { db } from '@/src/infrastructure/db/index';
 import { courses } from '@/src/infrastructure/db/schema';
 import { likePattern } from '@/infrastructure/repositories/UserRepository';
-import type { Course, LearningType, CreateCourseInput, ListCoursesParams } from '@/domain/courses';
+import type { Course, CourseListItem, LearningType, CreateCourseInput, ListCoursesParams } from '@/domain/courses';
 
 type CourseRow = typeof courses.$inferSelect;
 
@@ -35,7 +35,7 @@ export class CourseRepository {
     return Number(rows[0]?.total ?? 0);
   }
 
-  async listByTenant(params: ListCoursesParams): Promise<{ items: Course[]; totalItems: number }> {
+  async listByTenant(params: ListCoursesParams): Promise<{ items: CourseListItem[]; totalItems: number }> {
     const database = assertDb();
 
     const conditions = [eq(courses.tenantId, params.tenantId)];
@@ -45,7 +45,11 @@ export class CourseRepository {
     const offset = (params.page - 1) * params.limit;
 
     const rows = await database
-      .select()
+      .select({
+        course: courses,
+        activeEnrollments: sql<number>`(select count(*) from enrollments e where e.course_id = ${courses.id} and e.status = 'active')`,
+        classCount: sql<number>`(select count(*) from classes c where c.course_id = ${courses.id})`,
+      })
       .from(courses)
       .where(whereClause)
       .orderBy(asc(courses.name), asc(courses.id))
@@ -54,7 +58,26 @@ export class CourseRepository {
 
     const totalResult = await database.select({ count: sql<number>`count(*)` }).from(courses).where(whereClause);
 
-    return { items: rows.map(toCourse), totalItems: Number(totalResult[0]?.count ?? 0) };
+    return {
+      items: rows.map((row) => ({
+        ...toCourse(row.course),
+        activeEnrollments: Number(row.activeEnrollments ?? 0),
+        classCount: Number(row.classCount ?? 0),
+      })),
+      totalItems: Number(totalResult[0]?.count ?? 0),
+    };
+  }
+
+  async findRegisteredStrapiIds(tenantId: string, strapiCourseIds: string[]): Promise<Set<string>> {
+    if (strapiCourseIds.length === 0) return new Set();
+    const database = assertDb();
+
+    const rows = await database
+      .select({ strapiCourseId: courses.strapiCourseId })
+      .from(courses)
+      .where(and(eq(courses.tenantId, tenantId), inArray(courses.strapiCourseId, strapiCourseIds)));
+
+    return new Set(rows.map((row) => row.strapiCourseId));
   }
 
   async findByTenantAndStrapiId(tenantId: string, strapiCourseId: string): Promise<Course | null> {

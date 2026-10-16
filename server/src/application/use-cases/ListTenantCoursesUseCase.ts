@@ -1,5 +1,5 @@
 import { CourseRepository } from '@/infrastructure/repositories/CourseRepository';
-import type { Course } from '@/domain/courses';
+import type { CourseListItem } from '@/domain/courses';
 
 export interface ListTenantCoursesInput {
   tenantId: string;
@@ -9,7 +9,7 @@ export interface ListTenantCoursesInput {
 }
 
 export interface ListTenantCoursesResult {
-  items: Course[];
+  items: CourseListItem[];
   pagination: { currentPage: number; totalPages: number; totalItems: number; limit: number };
 }
 

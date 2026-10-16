@@ -17,6 +17,23 @@ export const createIndividualEnrollmentSchema = z.object({
   endDate: z.coerce.date({ message: 'endDate harus berupa tanggal yang valid' }).nullish(),
 });
 
+export const updateEnrollmentDatesSchema = z
+  .object({
+    startDate: z.coerce.date({ message: 'startDate harus berupa tanggal yang valid' }).nullable().optional(),
+    endDate: z.coerce.date({ message: 'endDate harus berupa tanggal yang valid' }).nullable().optional(),
+  })
+  .refine((data) => data.startDate !== undefined || data.endDate !== undefined, {
+    message: 'Minimal satu field harus diisi: startDate atau endDate',
+  });
+
+export const transferMentorSchema = z.object({
+  mentorId: z.string({ message: 'mentorId wajib diisi' }).uuid('mentorId harus berupa UUID yang valid'),
+});
+
+export const updateEnrollmentStatusSchema = z.object({
+  status: z.enum(ENROLLMENT_STATUS_VALUES, { message: `status harus salah satu dari: ${ENROLLMENT_STATUS_VALUES.join(', ')}` }),
+});
+
 export const listEnrollmentsQuerySchema = z.object({
   status: z.enum(ENROLLMENT_STATUS_VALUES, { message: `status harus salah satu dari: ${ENROLLMENT_STATUS_VALUES.join(', ')}` }).optional(),
   courseId: z.string().uuid('courseId harus berupa UUID yang valid').optional(),

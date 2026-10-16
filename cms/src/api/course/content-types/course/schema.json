@@ -21,6 +21,12 @@
     "tenantId": {
       "type": "string",
       "required": true
+    },
+    "modules": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::module.module",
+      "mappedBy": "course"
     }
   }
 }

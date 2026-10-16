@@ -218,8 +218,11 @@ describe('Manajemen User Tenant Admin', () => {
       store.enrollments.set('e1', { ...base, id: 'e1', studentId: 'siswa-1', status: 'active' });
       store.enrollments.set('e2', { ...base, id: 'e2', studentId: 'siswa-2', status: 'completed' });
       store.enrollments.set('e3', { ...base, id: 'e3', studentId: 'siswa-1', status: 'dropped' });
-      store.classes.set('k1', { id: 'k1', tenantId: A, teacherId: 'guru-a' });
-      store.classes.set('k2', { id: 'k2', tenantId: A, teacherId: 'guru-lain' });
+      const baseClass = { tenantId: A, courseId: 'c1', status: 'active' as const, scheduleNote: null, startDate: null, endDate: null, createdAt: new Date() };
+      store.classes.set('k1', { ...baseClass, id: 'k1', name: 'Kelas 1' });
+      store.classes.set('k2', { ...baseClass, id: 'k2', name: 'Kelas 2' });
+      store.classMentors.set('k1', ['guru-a']);
+      store.classMentors.set('k2', ['guru-lain']);
 
       const detail = await build().execute(A, 'guru-a');
       expect(detail.workload).toEqual({ activeEnrollments: 1, completedEnrollments: 1, totalEnrollments: 3, classes: 1 });

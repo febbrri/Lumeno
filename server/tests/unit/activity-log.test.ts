@@ -76,6 +76,20 @@ describe('Activity log - helper domain', () => {
     expect(resolveActivityAction('PATCH', `/api/tenants/${TENANT_A}/users/${TENANT_B}/status`)).toEqual({ action: 'user.update_status', known: true });
     expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/users/${TENANT_B}/reset-password`)).toEqual({ action: 'user.reset_password', known: true });
     expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/enrollments`)).toEqual({ action: 'enrollment.create', known: true });
+    expect(resolveActivityAction('PATCH', `/api/tenants/${TENANT_A}/enrollments/${TENANT_B}`)).toEqual({ action: 'enrollment.update_dates', known: true });
+    expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/enrollments/${TENANT_B}/transfer-mentor`)).toEqual({ action: 'enrollment.transfer_mentor', known: true });
+    expect(resolveActivityAction('PATCH', `/api/tenants/${TENANT_A}/enrollments/${TENANT_B}/status`)).toEqual({ action: 'enrollment.update_status', known: true });
+    expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/courses`)).toEqual({ action: 'course.register', known: true });
+    expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/classes`)).toEqual({ action: 'class.create', known: true });
+    expect(resolveActivityAction('PATCH', `/api/tenants/${TENANT_A}/classes/${TENANT_B}`)).toEqual({ action: 'class.update', known: true });
+    expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/classes/${TENANT_B}/mentors`)).toEqual({ action: 'class.add_mentor', known: true });
+    expect(resolveActivityAction('DELETE', `/api/tenants/${TENANT_A}/classes/${TENANT_B}/mentors/${TENANT_A}`)).toEqual({ action: 'class.remove_mentor', known: true });
+    expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/classes/${TENANT_B}/students/bulk-enroll`)).toEqual({ action: 'class.bulk_enroll', known: true });
+    expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/classes/${TENANT_B}/students/bulk-kick`)).toEqual({ action: 'class.bulk_kick', known: true });
+    expect(resolveActivityAction('POST', `/api/tenants/${TENANT_A}/classes/${TENANT_B}/milestones`)).toEqual({ action: 'class.create_milestone', known: true });
+    expect(resolveActivityAction('PUT', `/api/tenants/${TENANT_A}/classes/${TENANT_B}/milestones/order`)).toEqual({ action: 'class.reorder_milestones', known: true });
+    expect(resolveActivityAction('PATCH', `/api/tenants/${TENANT_A}/classes/${TENANT_B}/milestones/${TENANT_A}`)).toEqual({ action: 'class.update_milestone', known: true });
+    expect(resolveActivityAction('DELETE', `/api/tenants/${TENANT_A}/classes/${TENANT_B}/milestones/${TENANT_A}`)).toEqual({ action: 'class.delete_milestone', known: true });
   });
 
   it('route yang gak dikenal jatuh ke label generik dengan UUID dinormalisasi', () => {

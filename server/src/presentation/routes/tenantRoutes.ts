@@ -4,6 +4,7 @@ import { InvoiceController } from '@/presentation/controllers/InvoiceController'
 import tenantUserRoutes from '@/presentation/routes/tenantUserRoutes';
 import enrollmentRoutes from '@/presentation/routes/enrollmentRoutes';
 import tenantCourseRoutes from '@/presentation/routes/tenantCourseRoutes';
+import classRoutes from '@/presentation/routes/classRoutes';
 import { requireAuth, requireRole, requireTenantAccess } from '@/presentation/middleware/authMiddleware';
 import { createTenantLimiter } from '@/presentation/middleware/rateLimitMiddleware';
 
@@ -28,6 +29,14 @@ router.get(
   requireRole(['super_admin', 'tenant_admin']),
   requireTenantAccess('tenantId'),
   TenantController.getDetail
+);
+
+router.get(
+  '/:tenantId/dashboard',
+  requireAuth,
+  requireRole(['super_admin', 'tenant_admin']),
+  requireTenantAccess('tenantId'),
+  TenantController.getDashboard
 );
 
 router.get(
@@ -77,5 +86,6 @@ const tenantAdminScope = [
 router.use('/:tenantId/users', ...tenantAdminScope, tenantUserRoutes);
 router.use('/:tenantId/enrollments', ...tenantAdminScope, enrollmentRoutes);
 router.use('/:tenantId/courses', ...tenantAdminScope, tenantCourseRoutes);
+router.use('/:tenantId/classes', ...tenantAdminScope, classRoutes);
 
 export default router;

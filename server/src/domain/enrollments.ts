@@ -49,6 +49,55 @@ export interface ListIndividualEnrollmentsParams {
   limit: number;
 }
 
+export interface EnrollmentRecord {
+  id: string;
+  tenantId: string;
+  studentId: string;
+  studentName: string;
+  studentEmail: string;
+  courseId: string | null;
+  courseName: string | null;
+  strapiCourseId: string | null;
+  classId: string | null;
+  className: string | null;
+  mentorId: string | null;
+  mentorName: string | null;
+  status: EnrollmentStatus;
+  startDate: Date | null;
+  endDate: Date | null;
+  createdAt: Date | null;
+  completedLessons: number;
+}
+
+export interface CourseEnrollmentRow {
+  enrollmentId: string;
+  studentId: string;
+  studentName: string;
+  studentEmail: string;
+  mentorId: string | null;
+  mentorName: string | null;
+  classId: string | null;
+  className: string | null;
+  status: EnrollmentStatus;
+  startDate: Date | null;
+  endDate: Date | null;
+  completedLessons: number;
+}
+
+export interface ListCourseEnrollmentsParams {
+  tenantId: string;
+  courseId: string;
+  status?: EnrollmentStatus | undefined;
+  search?: string | undefined;
+  page: number;
+  limit: number;
+}
+
+export interface UpdateEnrollmentDatesRecord {
+  startDate?: Date | null | undefined;
+  endDate?: Date | null | undefined;
+}
+
 export interface StudentLearningHistoryItem {
   enrollmentId: string;
   courseId: string | null;

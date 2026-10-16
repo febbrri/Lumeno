@@ -134,13 +134,24 @@ export class UserRepository {
     };
   }
 
-  async countByRole(tenantId: string): Promise<Record<ManagedUserRole, number>> {
+  async findByIds(ids: string[]): Promise<UserWithPasswordHash[]> {
+    if (ids.length === 0) return [];
     const database = assertDb();
+
+    const rows = await database.select().from(users).where(inArray(users.id, ids));
+    return rows.map(toUser);
+  }
+
+  async countByRole(tenantId: string, status?: UserStatus): Promise<Record<ManagedUserRole, number>> {
+    const database = assertDb();
+
+    const conditions = [eq(users.tenantId, tenantId)];
+    if (status) conditions.push(eq(users.status, status));
 
     const rows = await database
       .select({ role: users.role, total: count() })
       .from(users)
-      .where(eq(users.tenantId, tenantId))
+      .where(and(...conditions))
       .groupBy(users.role);
 
     const result: Record<ManagedUserRole, number> = { student: 0, teacher: 0, tenant_admin: 0 };

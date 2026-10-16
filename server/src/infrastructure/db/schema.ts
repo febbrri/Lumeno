@@ -18,6 +18,7 @@ export const INVOICE_STATUS_VALUES = ['unpaid', 'paid', 'overdue', 'canceled'] a
 export const FEATURE_TYPE_VALUES = ['boolean', 'quantity', 'custom'] as const;
 export const ACTIVITY_STATUS_VALUES = ['success', 'failed', 'error'] as const;
 export const PLAN_STATUS_VALUES = ['active', 'inactive', 'archived'] as const;
+export const CLASS_STATUS_VALUES = ['active', 'completed'] as const;
 export const LEARNING_TYPE_VALUES = ['sequential', 'free_roam'] as const;
 export const USER_ROLE_VALUES = ['super_admin', 'tenant_admin', 'teacher', 'student'] as const;
 export const USER_STATUS_VALUES = ['active', 'inactive'] as const;
@@ -166,8 +167,36 @@ export const classes = mysqlTable('classes', {
   teacherId: varchar('teacher_id', { length: 36 }).references(() => users.id),
   name: varchar('name', { length: 255 }).notNull(),
   gradingStyle: varchar('grading_style', { length: 50 }),
+  status: mysqlEnum('status', CLASS_STATUS_VALUES).notNull().default('active'),
+  scheduleNote: varchar('schedule_note', { length: 255 }),
   startDate: timestamp('start_date'),
   endDate: timestamp('end_date'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export const classMentors = mysqlTable(
+  'class_mentors',
+  {
+    classId: varchar('class_id', { length: 36 })
+      .references(() => classes.id)
+      .notNull(),
+    mentorId: varchar('mentor_id', { length: 36 })
+      .references(() => users.id)
+      .notNull(),
+    createdAt: timestamp('created_at').defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.classId, table.mentorId] })]
+);
+
+export const classMilestones = mysqlTable('class_milestones', {
+  id: varchar('id', { length: 36 }).primaryKey(),
+  classId: varchar('class_id', { length: 36 })
+    .references(() => classes.id)
+    .notNull(),
+  title: varchar('title', { length: 255 }).notNull(),
+  description: text('description'),
+  dueDate: timestamp('due_date'),
+  sortOrder: int('sort_order').notNull().default(0),
   createdAt: timestamp('created_at').defaultNow(),
 });
 

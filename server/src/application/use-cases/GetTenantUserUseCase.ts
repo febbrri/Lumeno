@@ -68,7 +68,7 @@ export class GetTenantUserUseCase {
         this.enrollmentRepository.countByMentor(tenantId, target.id, 'active'),
         this.enrollmentRepository.countByMentor(tenantId, target.id, 'completed'),
         this.enrollmentRepository.countByMentor(tenantId, target.id),
-        this.classRepository.countByTeacher(tenantId, target.id),
+        this.classRepository.countByMentor(tenantId, target.id),
       ]);
       detail.workload = { activeEnrollments: active, completedEnrollments: completed, totalEnrollments: total, classes };
     }

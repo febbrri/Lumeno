@@ -4,6 +4,8 @@ import { CreateTenantWithAdminUseCase } from '@/application/use-cases/CreateTena
 import { CheckTenantSlugUseCase } from '@/application/use-cases/CheckTenantSlugUseCase';
 import { GetTenantProfileUseCase } from '@/application/use-cases/GetTenantProfileUseCase';
 import { GetTenantDetailUseCase } from '@/application/use-cases/GetTenantDetailUseCase';
+import { GetTenantDashboardUseCase } from '@/application/use-cases/GetTenantDashboardUseCase';
+import { ClassRepository } from '@/infrastructure/repositories/ClassRepository';
 import { UpdateTenantStatusUseCase } from '@/application/use-cases/UpdateTenantStatusUseCase';
 import { ListTenantsUseCase } from '@/application/use-cases/ListTenantsUseCase';
 import { UpdateTenantUseCase } from '@/application/use-cases/UpdateTenantUseCase';
@@ -81,6 +83,20 @@ export class TenantController {
     const detail = await useCase.execute(tenantId);
 
     res.status(200).json({ success: true, data: detail });
+  });
+
+  static getDashboard = asyncHandler(async (req: Request, res: Response) => {
+    const tenantId = req.params.tenantId as string;
+
+    const useCase = new GetTenantDashboardUseCase(
+      new EnrollmentRepository(),
+      new ClassRepository(),
+      new UserRepository(),
+      new CourseRepository()
+    );
+    const dashboard = await useCase.execute(tenantId);
+
+    res.status(200).json({ success: true, data: dashboard });
   });
 
   static updateStatus = asyncHandler(async (req: Request, res: Response) => {
