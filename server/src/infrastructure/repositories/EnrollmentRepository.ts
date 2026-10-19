@@ -18,7 +18,7 @@ import type {
 } from '@/domain/enrollments';
 import type { ClassStudentRow, ListClassStudentsParams } from '@/domain/classes';
 
-const COMPLETED_LESSONS_SQL = sql<number>`(select count(*) from student_progress sp where sp.enrollment_id = ${enrollments.id} and sp.status = 'completed')`;
+const COMPLETED_LESSONS_SQL = sql<number>`(select count(*) from student_progress sp where sp.enrollment_id = enrollments.id and sp.status = 'completed')`;
 
 type EnrollmentRow = typeof enrollments.$inferSelect;
 
@@ -176,7 +176,7 @@ export class EnrollmentRepository {
         status: enrollments.status,
         startDate: enrollments.startDate,
         endDate: enrollments.endDate,
-        completedLessons: sql<number>`(select count(*) from student_progress sp where sp.enrollment_id = ${enrollments.id} and sp.status = 'completed')`,
+        completedLessons: sql<number>`(select count(*) from student_progress sp where sp.enrollment_id = enrollments.id and sp.status = 'completed')`,
       })
       .from(enrollments)
       .leftJoin(courses, eq(courses.id, enrollments.courseId))

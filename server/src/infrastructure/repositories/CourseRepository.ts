@@ -47,8 +47,8 @@ export class CourseRepository {
     const rows = await database
       .select({
         course: courses,
-        activeEnrollments: sql<number>`(select count(*) from enrollments e where e.course_id = ${courses.id} and e.status = 'active')`,
-        classCount: sql<number>`(select count(*) from classes c where c.course_id = ${courses.id})`,
+        activeEnrollments: sql<number>`(select count(*) from enrollments e where e.course_id = courses.id and e.status = 'active')`,
+        classCount: sql<number>`(select count(*) from classes c where c.course_id = courses.id)`,
       })
       .from(courses)
       .where(whereClause)

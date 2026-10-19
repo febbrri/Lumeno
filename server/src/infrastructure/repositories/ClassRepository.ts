@@ -88,8 +88,8 @@ export class ClassRepository {
       .select({
         cls: classes,
         courseName: courses.name,
-        activeStudents: sql<number>`(select count(*) from enrollments e where e.class_id = ${classes.id} and e.status = 'active')`,
-        mentorCount: sql<number>`(select count(*) from class_mentors cm where cm.class_id = ${classes.id})`,
+        activeStudents: sql<number>`(select count(*) from enrollments e where e.class_id = classes.id and e.status = 'active')`,
+        mentorCount: sql<number>`(select count(*) from class_mentors cm where cm.class_id = classes.id)`,
       })
       .from(classes)
       .leftJoin(courses, eq(courses.id, classes.courseId))
