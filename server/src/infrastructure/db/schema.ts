@@ -9,6 +9,9 @@ import {
   primaryKey,
   unique,
   index,
+  json,
+  boolean,
+  mediumtext,
 } from 'drizzle-orm/mysql-core';
 
 export const TENANT_STATUS_VALUES = ['ACTIVE', 'SUSPENDED'] as const;
@@ -20,8 +23,12 @@ export const ACTIVITY_STATUS_VALUES = ['success', 'failed', 'error'] as const;
 export const PLAN_STATUS_VALUES = ['active', 'inactive', 'archived'] as const;
 export const CLASS_STATUS_VALUES = ['active', 'completed'] as const;
 export const LEARNING_TYPE_VALUES = ['sequential', 'free_roam'] as const;
-export const USER_ROLE_VALUES = ['super_admin', 'tenant_admin', 'teacher', 'student'] as const;
+export const USER_ROLE_VALUES = ['super_admin', 'tenant_admin', 'curriculum', 'teacher', 'student'] as const;
 export const USER_STATUS_VALUES = ['active', 'inactive'] as const;
+export const COURSE_STATUS_VALUES = ['draft', 'published'] as const;
+export const SUBMISSION_KIND_VALUES = ['quiz', 'assignment'] as const;
+export const SUBMISSION_STATUS_VALUES = ['submitted', 'graded'] as const;
+export const REPORT_STATUS_VALUES = ['draft', 'published'] as const;
 
 export const tenants = mysqlTable('tenants', {
   id: varchar('id', { length: 36 }).primaryKey(),
@@ -153,7 +160,12 @@ export const courses = mysqlTable('courses', {
   name: varchar('name', { length: 255 }).notNull(),
   learningType: mysqlEnum('learning_type', LEARNING_TYPE_VALUES).notNull().default('sequential'),
   gradingStyle: varchar('grading_style', { length: 50 }),
+  status: mysqlEnum('status', COURSE_STATUS_VALUES).notNull().default('published'),
+  totalLessons: int('total_lessons'),
+  thumbnailUrl: varchar('thumbnail_url', { length: 500 }),
+  gradingRules: json('grading_rules'),
   createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
 });
 
 export const classes = mysqlTable('classes', {
@@ -218,17 +230,90 @@ export const enrollments = mysqlTable('enrollments', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
-export const studentProgress = mysqlTable('student_progress', {
-  id: varchar('id', { length: 36 }).primaryKey(),
-  enrollmentId: varchar('enrollment_id', { length: 36 })
-    .references(() => enrollments.id)
-    .notNull(),
-  strapiLessonId: varchar('strapi_lesson_id', { length: 255 }).notNull(),
-  status: varchar('status', { length: 20 }).notNull().default('completed'),
-  score: decimal('score', { precision: 5, scale: 2 }),
-  feedback: text('feedback'),
-  completedAt: timestamp('completed_at'),
-});
+export const studentProgress = mysqlTable(
+  'student_progress',
+  {
+    id: varchar('id', { length: 36 }).primaryKey(),
+    enrollmentId: varchar('enrollment_id', { length: 36 })
+      .references(() => enrollments.id)
+      .notNull(),
+    strapiLessonId: varchar('strapi_lesson_id', { length: 255 }).notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('completed'),
+    score: decimal('score', { precision: 5, scale: 2 }),
+    feedback: text('feedback'),
+    completedAt: timestamp('completed_at'),
+    updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
+  },
+  (table) => [
+    unique('student_progress_enrollment_id_strapi_lesson_id_unique').on(table.enrollmentId, table.strapiLessonId),
+    index('student_progress_enrollment_id_status_idx').on(table.enrollmentId, table.status),
+  ]
+);
+
+export const submissions = mysqlTable(
+  'submissions',
+  {
+    id: varchar('id', { length: 36 }).primaryKey(),
+    tenantId: varchar('tenant_id', { length: 36 })
+      .references(() => tenants.id)
+      .notNull(),
+    enrollmentId: varchar('enrollment_id', { length: 36 })
+      .references(() => enrollments.id)
+      .notNull(),
+    strapiLessonId: varchar('strapi_lesson_id', { length: 255 }).notNull(),
+    kind: mysqlEnum('kind', SUBMISSION_KIND_VALUES).notNull(),
+    attempt: int('attempt').notNull().default(1),
+    status: mysqlEnum('status', SUBMISSION_STATUS_VALUES).notNull().default('submitted'),
+    answers: json('answers'),
+    textContent: mediumtext('text_content'),
+    url: varchar('url', { length: 1000 }),
+    fileKey: varchar('file_key', { length: 255 }),
+    fileName: varchar('file_name', { length: 255 }),
+    fileSize: int('file_size'),
+    score: decimal('score', { precision: 6, scale: 2 }),
+    maxScore: decimal('max_score', { precision: 6, scale: 2 }),
+    passed: boolean('passed'),
+    feedback: text('feedback'),
+    gradedBy: varchar('graded_by', { length: 36 }).references(() => users.id),
+    submittedAt: timestamp('submitted_at').notNull().defaultNow(),
+    gradedAt: timestamp('graded_at'),
+  },
+  (table) => [
+    unique('submissions_enrollment_id_strapi_lesson_id_attempt_unique').on(
+      table.enrollmentId,
+      table.strapiLessonId,
+      table.attempt
+    ),
+    index('submissions_tenant_id_status_submitted_at_idx').on(table.tenantId, table.status, table.submittedAt),
+    index('submissions_enrollment_id_idx').on(table.enrollmentId),
+  ]
+);
+
+export const reportCards = mysqlTable(
+  'report_cards',
+  {
+    id: varchar('id', { length: 36 }).primaryKey(),
+    tenantId: varchar('tenant_id', { length: 36 })
+      .references(() => tenants.id)
+      .notNull(),
+    enrollmentId: varchar('enrollment_id', { length: 36 })
+      .references(() => enrollments.id)
+      .notNull(),
+    gradingStyle: varchar('grading_style', { length: 50 }).notNull(),
+    status: mysqlEnum('status', REPORT_STATUS_VALUES).notNull().default('draft'),
+    finalScore: decimal('final_score', { precision: 6, scale: 2 }),
+    mentorNotes: text('mentor_notes'),
+    reportMetadata: json('report_metadata').notNull(),
+    issuedBy: varchar('issued_by', { length: 36 }).references(() => users.id),
+    publishedAt: timestamp('published_at'),
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
+  },
+  (table) => [
+    unique('report_cards_enrollment_id_unique').on(table.enrollmentId),
+    index('report_cards_tenant_id_status_idx').on(table.tenantId, table.status),
+  ]
+);
 
 export const passwordResetTokens = mysqlTable('password_reset_tokens', {
   id: varchar('id', { length: 36 }).primaryKey(),

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { ClassController } from '@/presentation/controllers/ClassController';
+import { GradingOverrideController } from '@/presentation/controllers/GradingOverrideController';
 
 const router = Router({ mergeParams: true });
 
@@ -8,6 +9,7 @@ router.post('/', ClassController.create);
 
 router.get('/:classId', ClassController.get);
 router.patch('/:classId', ClassController.update);
+router.put('/:classId/grading-style', GradingOverrideController.setForClass);
 
 router.get('/:classId/mentors', ClassController.listMentors);
 router.post('/:classId/mentors', ClassController.addMentor);

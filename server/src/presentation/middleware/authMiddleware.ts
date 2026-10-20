@@ -35,7 +35,7 @@ if (!JWT_SECRET || JWT_SECRET.length < 32) {
 }
 
 const normalizeRole = (role?: string): UserRole => {
-  if (role === 'super_admin' || role === 'tenant_admin' || role === 'teacher' || role === 'student') {
+  if (role === 'super_admin' || role === 'tenant_admin' || role === 'curriculum' || role === 'teacher' || role === 'student') {
     return role;
   }
 

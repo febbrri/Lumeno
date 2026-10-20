@@ -18,6 +18,9 @@ export const RATE_LIMITS = {
   changePasswordFailedPerUser: { windowMs: 15 * MINUTE, limit: 5 },
   uploadLogoPerUser: { windowMs: HOUR, limit: 20 },
   createUserPerUser: { windowMs: HOUR, limit: 300 },
+  uploadFilePerUser: { windowMs: HOUR, limit: 60 },
+  quizSubmitPerUser: { windowMs: HOUR, limit: 300 },
+  teacherMessagePerUser: { windowMs: HOUR, limit: 30 },
 } as const;
 
 class SelfHealingRedisStore extends RedisStore {
@@ -137,4 +140,19 @@ export const uploadLogoLimiter: RequestHandler = byUser({
 export const createTenantUserLimiter: RequestHandler = byUser({
   name: 'create-tenant-user',
   ...RATE_LIMITS.createUserPerUser,
+});
+
+export const uploadFileLimiter: RequestHandler = byUser({
+  name: 'upload-file-user',
+  ...RATE_LIMITS.uploadFilePerUser,
+});
+
+export const quizSubmitLimiter: RequestHandler = byUser({
+  name: 'quiz-submit-user',
+  ...RATE_LIMITS.quizSubmitPerUser,
+});
+
+export const teacherMessageLimiter: RequestHandler = byUser({
+  name: 'teacher-message-user',
+  ...RATE_LIMITS.teacherMessagePerUser,
 });

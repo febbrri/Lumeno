@@ -18,6 +18,7 @@ import planRoutes from '@/presentation/routes/planRoutes';
 import subscriptionRoutes from '@/presentation/routes/subscriptionRoutes';
 import activityLogRoutes from '@/presentation/routes/activityLogRoutes';
 import profileRoutes from '@/presentation/routes/profileRoutes';
+import courseRoutes from '@/presentation/routes/courseRoutes';
 import { startEmailWorker } from '@/infrastructure/queue/emailWorker';
 import { emailQueue } from '@/infrastructure/queue/emailQueue';
 import { createActivityLogMiddleware } from '@/presentation/middleware/activityLogMiddleware';
@@ -57,6 +58,7 @@ app.use('/api/plans', planRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/activity-logs', activityLogRoutes);
 app.use('/api/profile', profileRoutes);
+app.use('/api/courses', courseRoutes);
 
 
 app.get('/api/health', (req: Request, res: Response) => {

@@ -16,6 +16,8 @@ jspm_packages/
 server/uploads/*
 !server/uploads/logos/.gitkeep
 
+server/storage/
+
 .tmp/
 .cache/
 build/

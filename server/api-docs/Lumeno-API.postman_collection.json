@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Lumeno API - Lengkap",
-    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (74 endpoint, 14 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen\n4. Buat nyoba modul Course/Enrollment, jalanin \"8. Courses\" > Create Course dulu - courseId otomatis kesimpen. studentId perlu diisi manual di environment (UUID user ber-role student).",
+    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (125 endpoint, 18 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen\n4. Buat nyoba modul Course/Enrollment, jalanin \"8. Courses\" > Create Course dulu - courseId otomatis kesimpen. studentId perlu diisi manual di environment (UUID user ber-role student).\n5. Modul pembelajaran (folder 14-17): login sesuai role (curriculum / teacher / student). Urutan alur: Create Course > Add Module > Add Lesson > Set Grading Rules > Publish; lalu buat Class + Enrollment (folder 13 & 12), murid belajar (16), pengajar menilai (15).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -2832,6 +2832,2294 @@
             "auth": {
               "type": "noauth"
             }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "14. Curriculum (Admin / Curriculum)",
+      "description": "Course Builder: Course Library, General Info, Syllabus & Content Builder, Grading Rules, Usage Monitor. Login sebagai role tenant_admin atau curriculum.",
+      "item": [
+        {
+          "name": "List Course Library",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses?",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": "true"
+                },
+                {
+                  "key": "status",
+                  "value": "draft",
+                  "disabled": "true"
+                },
+                {
+                  "key": "learningType",
+                  "value": "sequential",
+                  "disabled": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": "false"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": "false"
+                }
+              ]
+            },
+            "description": "Course Library. Admin/Curriculum melihat semua course tenant; Teacher hanya course yang ia ampu (read-only). Filter: search, status (draft|published), learningType (sequential|free_roam), page, limit."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Course (Draft)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Matematika Dasar\",\n  \"description\": \"Aljabar dan geometri untuk pemula\",\n  \"learningType\": \"sequential\",\n  \"thumbnailUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Tab 1 General Info. Membuat course di Strapi lalu mendaftarkannya di database server sebagai DRAFT. Kena kuota MAX_COURSES. thumbnailUrl bisa dari Upload Image. curriculumCourseId hasil create kesimpan di Environment."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('curriculumCourseId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Course Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                }
+              ]
+            },
+            "description": "Info course + deskripsi + silabus ringkas + publishBlockers (alasan course belum bisa dipublikasikan). Total lesson ikut tersinkron dari CMS."
+          },
+          "response": []
+        },
+        {
+          "name": "Update General Info",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Matematika Dasar (Revisi)\",\n  \"learningType\": \"free_roam\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ubah name, description, learningType (sequential = lesson berikutnya terkunci sampai yang sebelumnya selesai; free_roam = bebas), atau thumbnailUrl. Minimal satu field."
+          },
+          "response": []
+        },
+        {
+          "name": "Publish / Unpublish Course",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "status: published | draft. Publish ditolak (409) bila course belum punya lesson atau aturan penilaian merujuk lesson yang sudah tidak ada. Murid hanya bisa membuka course berstatus published."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Syllabus",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/syllabus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "syllabus"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                }
+              ]
+            },
+            "description": "Tab 2. Pohon bab > lesson (id, title, order, lessonType)."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Module",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/modules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "modules"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bab 1: Persamaan Linear\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Menambah bab di urutan terakhir. moduleId kesimpan di Environment."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('moduleId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rename Module",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/modules/:moduleId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "modules",
+                ":moduleId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                },
+                {
+                  "key": "moduleId",
+                  "value": "{{moduleId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bab 1: Persamaan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Mengganti judul bab."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Module",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/modules/:moduleId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "modules",
+                ":moduleId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                },
+                {
+                  "key": "moduleId",
+                  "value": "{{moduleId}}"
+                }
+              ]
+            },
+            "description": "Menghapus bab beserta seluruh lesson di dalamnya. Ditolak (409) bila sudah ada murid yang mengerjakan salah satu lesson-nya, atau lesson dipakai di aturan penilaian."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Lesson - Text",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/modules/:moduleId/lessons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "modules",
+                ":moduleId",
+                "lessons"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                },
+                {
+                  "key": "moduleId",
+                  "value": "{{moduleId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Pengantar\",\n  \"lessonType\": \"text\",\n  \"content\": \"<h2>Selamat datang</h2><p>Materi pertama.</p>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Lesson teks. content = HTML dari editor WYSIWYG; server membuang script/event handler/skema berbahaya (iframe hanya dari YouTube/Vimeo). lessonId kesimpan di Environment."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('lessonId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add Lesson - Video",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/modules/:moduleId/lessons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "modules",
+                ":moduleId",
+                "lessons"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                },
+                {
+                  "key": "moduleId",
+                  "value": "{{moduleId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Video Penjelasan\",\n  \"lessonType\": \"video\",\n  \"videoUrl\": \"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\n  \"content\": \"<p>Tonton videonya</p>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "videoUrl wajib http/https."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Lesson - File",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/modules/:moduleId/lessons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "modules",
+                ":moduleId",
+                "lessons"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                },
+                {
+                  "key": "moduleId",
+                  "value": "{{moduleId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Modul PDF\",\n  \"lessonType\": \"file\",\n  \"fileKey\": \"{{fileKey}}\",\n  \"fileName\": \"Modul Aljabar.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Lampiran file: upload dulu lewat \"Upload Material\" lalu kirim fileKey hasilnya. URL unduhan dibuat server."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Lesson - Quiz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/modules/:moduleId/lessons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "modules",
+                ":moduleId",
+                "lessons"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                },
+                {
+                  "key": "moduleId",
+                  "value": "{{moduleId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Kuis Persamaan\",\n  \"lessonType\": \"quiz\",\n  \"quiz\": {\n    \"passingScore\": 70,\n    \"questions\": [\n      {\n        \"text\": \"2 + 2 = ?\",\n        \"explanation\": \"Penjumlahan dasar\",\n        \"options\": [\n          {\n            \"text\": \"3\",\n            \"correct\": false\n          },\n          {\n            \"text\": \"4\",\n            \"correct\": true\n          }\n        ]\n      },\n      {\n        \"text\": \"Bilangan prima?\",\n        \"options\": [\n          {\n            \"text\": \"2\",\n            \"correct\": true\n          },\n          {\n            \"text\": \"3\",\n            \"correct\": true\n          },\n          {\n            \"text\": \"4\",\n            \"correct\": false\n          }\n        ]\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Kuis pilihan ganda. Setiap soal minimal 2 pilihan dan 1 jawaban benar; >1 jawaban benar = soal pilihan ganda jamak (murid harus memilih semuanya). passingScore 0-100 (default 70). Dinilai otomatis saat murid mengirim."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Lesson - Assignment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/modules/:moduleId/lessons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "modules",
+                ":moduleId",
+                "lessons"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                },
+                {
+                  "key": "moduleId",
+                  "value": "{{moduleId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tugas Proyek\",\n  \"lessonType\": \"assignment\",\n  \"content\": \"<p>Kerjakan soal 1-5 dan unggah hasilnya.</p>\",\n  \"assignment\": {\n    \"maxScore\": 100,\n    \"submissionTypes\": [\n      \"text\",\n      \"url\",\n      \"file\"\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Tugas yang dinilai manual oleh pengajar. maxScore = nilai maksimal; submissionTypes = jenis jawaban yang diterima (file, text, url)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Lesson (Editor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/lessons/:lessonId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "lessons",
+                ":lessonId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                },
+                {
+                  "key": "lessonId",
+                  "value": "{{lessonId}}"
+                }
+              ]
+            },
+            "description": "Payload editor lesson. KHUSUS jalur penulis: kunci jawaban kuis ikut dikirim (murid tidak pernah menerimanya)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Lesson",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/lessons/:lessonId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "lessons",
+                ":lessonId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                },
+                {
+                  "key": "lessonId",
+                  "value": "{{lessonId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Pengantar (revisi)\",\n  \"content\": \"<p>Isi baru</p>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Field yang tidak dikirim tidak berubah; null mengosongkan. Tipe lesson tidak bisa diubah bila sudah ada murid yang mengerjakan."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Lesson",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/lessons/:lessonId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "lessons",
+                ":lessonId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                },
+                {
+                  "key": "lessonId",
+                  "value": "{{lessonId}}"
+                }
+              ]
+            },
+            "description": "Ditolak (409) bila sudah dikerjakan murid atau dipakai di aturan penilaian."
+          },
+          "response": []
+        },
+        {
+          "name": "Reorder Syllabus (Drag & Drop)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/syllabus/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "syllabus",
+                "order"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"modules\": [\n    {\n      \"moduleId\": \"{{moduleId}}\",\n      \"lessonIds\": [\n        \"{{lessonId}}\"\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Kirim SELURUH layout baru: semua bab dan semua lesson tepat satu kali. Lesson boleh pindah bab. Hanya yang berubah yang ditulis ke CMS."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Grading Rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/grading-rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "grading-rules"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                }
+              ]
+            },
+            "description": "Tab 3. Preset aktif, aturan tiap preset, total bobot, dan daftar lesson yang bisa dinilai (kuis/tugas) untuk pemilih."
+          },
+          "response": []
+        },
+        {
+          "name": "Set Grading Rules - Milestone / Portfolio",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/grading-rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "grading-rules"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preset\": \"milestone\",\n  \"rules\": {\n    \"items\": [\n      {\n        \"lessonId\": \"{{lessonId}}\",\n        \"weight\": 40\n      },\n      {\n        \"lessonId\": \"ID_LESSON_LAIN\",\n        \"weight\": 60\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Total bobot wajib tepat 100%. preset: milestone | portfolio. Menyimpan aturan satu preset dan menjadikannya preset aktif; preset lain tetap tersimpan."
+          },
+          "response": []
+        },
+        {
+          "name": "Set Grading Rules - Pre/Post",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/grading-rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "grading-rules"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preset\": \"pre_post\",\n  \"rules\": {\n    \"preLessonId\": \"ID_PRETEST\",\n    \"postLessonId\": \"ID_POSTTEST\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Dua lesson kuis/tugas berbeda sebagai pre-test dan post-test. Rapor menampilkan selisih (delta)."
+          },
+          "response": []
+        },
+        {
+          "name": "Set Grading Rules - Competency",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/grading-rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "grading-rules"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preset\": \"competency\",\n  \"rules\": {\n    \"skills\": [\n      {\n        \"code\": \"logika\",\n        \"name\": \"Logika\"\n      },\n      {\n        \"code\": \"komunikasi\",\n        \"name\": \"Komunikasi\"\n      }\n    ],\n    \"lessonSkills\": [\n      {\n        \"lessonId\": \"{{lessonId}}\",\n        \"skillCodes\": [\n          \"logika\"\n        ]\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Definisikan skill, lalu tandai lesson ke skill (satu lesson hanya sekali). Skor skill = rata-rata nilai lesson yang ditandai; mentor boleh mengisi manual saat menyusun rapor."
+          },
+          "response": []
+        },
+        {
+          "name": "Usage Monitor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/curriculum/courses/:curriculumCourseId/usage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "curriculum",
+                "courses",
+                ":curriculumCourseId",
+                "usage"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "curriculumCourseId",
+                  "value": "{{curriculumCourseId}}"
+                }
+              ]
+            },
+            "description": "Tab 4 (read-only). Kelas yang memakai course, pengajar, jumlah murid aktif, dan penanda override gaya penilaian (hasGradingOverride)."
+          },
+          "response": []
+        },
+        {
+          "name": "Set Class Grading Override",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/grading-style",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "grading-style"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gradingStyle\": \"competency\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Tenant Admin. Override gaya penilaian untuk satu kelas. Gaya harus sudah punya aturan di course (409 bila belum). null = kembali ke default course."
+          },
+          "response": []
+        },
+        {
+          "name": "Set Enrollment Grading Override",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/enrollments/:enrollmentId/grading-style",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "enrollments",
+                ":enrollmentId",
+                "grading-style"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gradingStyle\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Tenant Admin. Override per enrollment (prioritas tertinggi: enrollment > kelas > course). null = hapus override."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "15. Teacher",
+      "description": "Overview, My Classes & Roster, Grading Center, Report Builder. Login sebagai teacher (atau tenant_admin untuk melihat seluruh tenant).",
+      "item": [
+        {
+          "name": "Teacher Overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/overview?",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "overview"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": "true"
+                }
+              ]
+            },
+            "description": "Metrik (murid aktif, tugas menunggu dinilai, kelas mendatang) + daftar \"perlu perhatian\": murid tanpa aktivitas LEBIH dari 7 hari (stuck) atau gagal kuis (failed_quiz). Teacher hanya melihat murid yang diampu; Tenant Admin melihat seluruh tenant."
+          },
+          "response": []
+        },
+        {
+          "name": "My Classes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/classes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "classes"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Kartu kelas yang diampu: murid aktif, tugas menunggu dinilai."
+          },
+          "response": []
+        },
+        {
+          "name": "Class Detail & Roster",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/classes/:classId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "classes",
+                ":classId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "description": "Roster kelas dengan progres (persen), aktivitas terakhir, tugas menunggu, dan jumlah kuis gagal."
+          },
+          "response": []
+        },
+        {
+          "name": "Individual Students",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/individual-students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "individual-students"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Murid privat (tanpa kelas) yang dibimbing langsung."
+          },
+          "response": []
+        },
+        {
+          "name": "Student Detail (Slide-over)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/enrollments/:enrollmentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "enrollments",
+                ":enrollmentId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "description": "Status tiap lesson + ringkasan pengumpulan tugas/kuis + status rapor."
+          },
+          "response": []
+        },
+        {
+          "name": "Grading Queue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/submissions?",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "submissions"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "submitted",
+                  "disabled": "true"
+                },
+                {
+                  "key": "courseId",
+                  "value": "",
+                  "disabled": "true"
+                },
+                {
+                  "key": "classId",
+                  "value": "",
+                  "disabled": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": "false"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": "false"
+                }
+              ]
+            },
+            "description": "Antrean tugas (kuis tidak masuk: dinilai otomatis). Default status=submitted, terlama dulu."
+          },
+          "response": []
+        },
+        {
+          "name": "Submission Detail (Split-screen)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/submissions/:submissionId?",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "submissions",
+                ":submissionId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "submissionId",
+                  "value": "{{submissionId}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "classId",
+                  "value": "",
+                  "disabled": "true"
+                },
+                {
+                  "key": "courseId",
+                  "value": "",
+                  "disabled": "true"
+                }
+              ]
+            },
+            "description": "Instruksi tugas + jawaban murid + nextSubmissionId (tugas berikutnya di antrean, untuk auto-advance). Opsional ?classId / ?courseId agar \"berikutnya\" mengikuti filter yang sedang dipakai."
+          },
+          "response": []
+        },
+        {
+          "name": "Grade Submission",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/submissions/:submissionId/grade",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "submissions",
+                ":submissionId",
+                "grade"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "submissionId",
+                  "value": "{{submissionId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"score\": 85,\n  \"feedback\": \"<p>Bagus! Perhatikan langkah ke-3.</p>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "score 0..maxScore tugas. feedback = rich text (disanitasi). Bisa dikoreksi ulang. Respons memuat nextSubmissionId."
+          },
+          "response": []
+        },
+        {
+          "name": "Report Preview (Report Builder)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/enrollments/:enrollmentId/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "enrollments",
+                ":enrollmentId",
+                "report"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "description": "Form adaptif: gaya penilaian dibaca dari course/kelas/enrollment (prioritas enrollment > kelas > course). draft.ready=false + daftar missing bila ada komponen yang belum dinilai."
+          },
+          "response": []
+        },
+        {
+          "name": "Save Report Draft",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/enrollments/:enrollmentId/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "enrollments",
+                ":enrollmentId",
+                "report"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mentorNotes\": \"<p>Perkembangan sangat baik.</p>\",\n  \"skillOverrides\": {\n    \"komunikasi\": 80\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Simpan catatan mentor (rich text). skillOverrides (0-100 per kode skill) hanya untuk gaya competency dan menimpa hasil hitung otomatis. Rapor yang sudah terbit tidak bisa diubah (409)."
+          },
+          "response": []
+        },
+        {
+          "name": "Publish Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/enrollments/:enrollmentId/report/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "enrollments",
+                ":enrollmentId",
+                "report",
+                "publish"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Menerbitkan rapor (snapshot final). Ditolak (409) bila masih ada komponen belum dinilai. Setelah terbit murid bisa melihatnya."
+          },
+          "response": []
+        },
+        {
+          "name": "Send Message to Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/teacher/students/:studentId/message",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "teacher",
+                "students",
+                ":studentId",
+                "message"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "studentId",
+                  "value": "{{studentId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Ayo semangat!\",\n  \"message\": \"Sudah seminggu belum ada aktivitas. Ada kendala yang bisa Bapak/Ibu bantu?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Tombol [Send Message] di daftar perhatian. Dikirim lewat email; hanya ke murid yang diampu."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "16. Student",
+      "description": "Overview, Learning Room, Assessment, Report Viewer. Login sebagai student. enrollmentId = enrollment milik murid tsb.",
+      "item": [
+        {
+          "name": "Student Overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/student/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "student",
+                "overview"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Hero \"Resume Learning\", to-do (tenggat milestone kelas + kuis/tugas tertunda), dan feedback terbaru dari pengajar. Khusus role student."
+          },
+          "response": []
+        },
+        {
+          "name": "Learning Room (Outline)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/student/enrollments/:enrollmentId/room",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "student",
+                "enrollments",
+                ":enrollmentId",
+                "room"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "description": "Pohon bab/lesson dengan state: completed | in_progress | available | locked. Student = pemilik; teacher pengampu & tenant admin = read-only."
+          },
+          "response": []
+        },
+        {
+          "name": "Open Lesson",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/student/enrollments/:enrollmentId/lessons/:lessonId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "student",
+                "enrollments",
+                ":enrollmentId",
+                "lessons",
+                ":lessonId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                },
+                {
+                  "key": "lessonId",
+                  "value": "{{lessonId}}"
+                }
+              ]
+            },
+            "description": "Konten lesson + previous/next. Course sequential: lesson terkunci -> 403. Kuis tidak memuat kunci jawaban. Membuka lesson menandainya in_progress."
+          },
+          "response": []
+        },
+        {
+          "name": "Complete Lesson",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/student/enrollments/:enrollmentId/lessons/:lessonId/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "student",
+                "enrollments",
+                ":enrollmentId",
+                "lessons",
+                ":lessonId",
+                "complete"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                },
+                {
+                  "key": "lessonId",
+                  "value": "{{lessonId}}"
+                }
+              ]
+            },
+            "description": "Tandai selesai untuk lesson text/video/file. Kuis/tugas tidak bisa ditandai selesai (diselesaikan lewat pengumpulan jawaban)."
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Quiz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/student/enrollments/:enrollmentId/lessons/:lessonId/quiz",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "student",
+                "enrollments",
+                ":enrollmentId",
+                "lessons",
+                ":lessonId",
+                "quiz"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                },
+                {
+                  "key": "lessonId",
+                  "value": "{{lessonId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": [\n    {\n      \"questionId\": \"q1\",\n      \"optionIds\": [\n        \"o2\"\n      ]\n    },\n    {\n      \"questionId\": \"q2\",\n      \"optionIds\": [\n        \"o1\",\n        \"o2\"\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Dinilai otomatis. Respons memuat skor, status lulus, dan kunci jawaban + penjelasan per soal. Boleh mengulang (maks 50 percobaan); lulus = lesson selesai."
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Assignment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/student/enrollments/:enrollmentId/lessons/:lessonId/submission",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "student",
+                "enrollments",
+                ":enrollmentId",
+                "lessons",
+                ":lessonId",
+                "submission"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                },
+                {
+                  "key": "lessonId",
+                  "value": "{{lessonId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Jawaban saya...\",\n  \"url\": \"https://github.com/user/proyek\",\n  \"fileKey\": \"{{fileKey}}\",\n  \"fileName\": \"laporan.pdf\",\n  \"fileSize\": 120000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Kirim/ubah jawaban tugas (text, url, dan/atau fileKey dari Upload Submission File). Bisa direvisi selama belum dinilai; status \"menunggu penilaian\"."
+          },
+          "response": []
+        },
+        {
+          "name": "My Grades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/student/enrollments/:enrollmentId/grades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "student",
+                "enrollments",
+                ":enrollmentId",
+                "grades"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "description": "Pusat nilai: status per kuis/tugas (not_submitted | waiting_for_grading | graded), skor terbaik, feedback."
+          },
+          "response": []
+        },
+        {
+          "name": "My Report (per Enrollment)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/student/enrollments/:enrollmentId/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "student",
+                "enrollments",
+                ":enrollmentId",
+                "report"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "description": "Rapor yang sudah terbit (metadata dirender client sesuai gradingStyle). 404 bila belum terbit."
+          },
+          "response": []
+        },
+        {
+          "name": "My Reports (List)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/student/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "student",
+                "reports"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Daftar rapor terbit milik murid. Khusus role student."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "17. Learning Files",
+      "description": "Upload materi/gambar/jawaban dan unduhan berotorisasi.",
+      "item": [
+        {
+          "name": "Upload Material",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/uploads/materials",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "uploads",
+                "materials"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Admin/Curriculum. Field form-data: file (maks 25 MB; pdf, doc/docx, pptx, xlsx, zip, txt, csv, png, jpg, webp, mp4). Isi file diverifikasi (bukan hanya MIME) dan dihitung ke kuota STORAGE_LIMIT_GB. fileKey kesimpan di Environment."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('fileKey', pm.response.json().data.fileKey);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload Image (Cover / Gambar Materi)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/uploads/images",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "uploads",
+                "images"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Admin/Curriculum. Gambar publik (png, jpg, webp, maks 2 MB) untuk thumbnail course atau gambar di dalam materi. Mengembalikan imageUrl."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Submission File",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/uploads/submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "uploads",
+                "submissions"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Student. Field form-data: file (maks 10 MB). Mengembalikan fileKey; kirim lewat Submit Assignment agar terlampir."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('fileKey', pm.response.json().data.fileKey);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download Material",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/files/materials/:fileKey?",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "files",
+                "materials",
+                ":fileKey"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "fileKey",
+                  "value": "{{fileKey}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Modul.pdf",
+                  "disabled": "true"
+                }
+              ]
+            },
+            "description": "Unduhan berotorisasi (butuh Authorization). Opsional ?name= untuk nama file saat disimpan. Catatan client: ambil via fetch + header Authorization lalu buat blob URL; <a href> biasa tidak membawa token."
+          },
+          "response": []
+        },
+        {
+          "name": "Download Submission File",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/files/submissions/:ownerId/:submissionFileName",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "files",
+                "submissions",
+                ":ownerId",
+                ":submissionFileName"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "ownerId",
+                  "value": "{{ownerId}}"
+                },
+                {
+                  "key": "submissionFileName",
+                  "value": "{{submissionFileName}}"
+                }
+              ]
+            },
+            "description": "Pemilik, pengajar yang mengampu, atau admin tenant. fileKey dari upload berbentuk \"<ownerId>/<namafile>\": isi ownerId dan submissionFileName di Environment dari dua bagian tersebut. Atau pakai fileUrl yang dikembalikan di detail submission."
           },
           "response": []
         }

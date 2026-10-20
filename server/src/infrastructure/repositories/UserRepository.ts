@@ -12,7 +12,7 @@ import type {
   UserStatus,
 } from '@/domain/users';
 
-const STAFF_ROLES: UserRole[] = ['tenant_admin', 'teacher'];
+const STAFF_ROLES: UserRole[] = ['tenant_admin', 'curriculum', 'teacher'];
 
 export function likePattern(term: string): string {
   return `%${term.replace(/[\\%_]/g, '\\$&')}%`;
@@ -154,9 +154,9 @@ export class UserRepository {
       .where(and(...conditions))
       .groupBy(users.role);
 
-    const result: Record<ManagedUserRole, number> = { student: 0, teacher: 0, tenant_admin: 0 };
+    const result: Record<ManagedUserRole, number> = { student: 0, teacher: 0, curriculum: 0, tenant_admin: 0 };
     for (const row of rows) {
-      if (row.role === 'student' || row.role === 'teacher' || row.role === 'tenant_admin') {
+      if (row.role === 'student' || row.role === 'teacher' || row.role === 'curriculum' || row.role === 'tenant_admin') {
         result[row.role] = Number(row.total);
       }
     }

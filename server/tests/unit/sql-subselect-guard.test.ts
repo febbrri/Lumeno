@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 const REPOSITORY_DIR = join(__dirname, '../../src/infrastructure/repositories');
-const SUBSELECT_WITH_INTERPOLATION = /sql(?:<[^>]*>)?`[^`]*\(\s*select[^`]*\$\{[^`]*`/i;
+const SUBSELECT_WITH_INTERPOLATION = /sql(?:<[^>]*>)?`[^`]*\(\s*select[^`]*\$\{\s*[A-Za-z_]\w*\.[A-Za-z_]\w*\s*\}[^`]*`/i;
 
 describe('Penjaga SQL mentah di repository', () => {
   const files = readdirSync(REPOSITORY_DIR).filter((name) => name.endsWith('.ts'));

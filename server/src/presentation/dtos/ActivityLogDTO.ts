@@ -7,8 +7,8 @@ export const listActivityLogsQuerySchema = z.object({
   tenantId: z.string().uuid('tenantId harus berupa UUID yang valid').optional(),
   userId: z.string().uuid('userId harus berupa UUID yang valid').optional(),
   role: z
-    .enum(['super_admin', 'tenant_admin', 'teacher', 'student'], {
-      message: 'role harus salah satu dari: super_admin, tenant_admin, teacher, student',
+    .enum(['super_admin', 'tenant_admin', 'curriculum', 'teacher', 'student'], {
+      message: 'role harus salah satu dari: super_admin, tenant_admin, curriculum, teacher, student',
     })
     .optional(),
   status: z

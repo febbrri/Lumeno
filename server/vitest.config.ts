@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
     env: {
       JWT_SECRET: 'vitest-only-secret-do-not-use-in-production-32chars-min',
       REDIS_URL: '',

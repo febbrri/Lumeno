@@ -388,10 +388,11 @@ describe('Manajemen User Tenant Admin', () => {
   describe('Validasi input (DTO)', () => {
     const valid = { name: 'Siswa Baru', email: 'baru@test.id', password: 'Rahasia123', role: 'student' };
 
-    it('create user: email dinormalisasi, role hanya student/teacher/tenant_admin', () => {
+    it('create user: email dinormalisasi, role hanya student/teacher/curriculum/tenant_admin', () => {
       expect(createTenantUserSchema.parse({ ...valid, email: '  Baru@Test.ID ' }).email).toBe('baru@test.id');
       expect(createTenantUserSchema.safeParse({ ...valid, role: 'super_admin' }).success).toBe(false);
-      expect(createTenantUserSchema.safeParse({ ...valid, role: 'curriculum' }).success).toBe(false);
+      expect(createTenantUserSchema.safeParse({ ...valid, role: 'curriculum' }).success).toBe(true);
+      expect(createTenantUserSchema.safeParse({ ...valid, role: 'kepala-sekolah' }).success).toBe(false);
     });
 
     it.each([['pendek', 'Ab1'], ['tanpa angka', 'HurufSaja'], ['tanpa huruf', '1234567890']])('password %s ditolak', (_label, password) => {

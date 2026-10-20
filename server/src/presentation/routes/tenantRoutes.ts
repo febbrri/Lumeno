@@ -5,6 +5,10 @@ import tenantUserRoutes from '@/presentation/routes/tenantUserRoutes';
 import enrollmentRoutes from '@/presentation/routes/enrollmentRoutes';
 import tenantCourseRoutes from '@/presentation/routes/tenantCourseRoutes';
 import classRoutes from '@/presentation/routes/classRoutes';
+import curriculumRoutes from '@/presentation/routes/curriculumRoutes';
+import teacherRoutes from '@/presentation/routes/teacherRoutes';
+import studentRoutes from '@/presentation/routes/studentRoutes';
+import { fileRoutes, uploadRoutes } from '@/presentation/routes/tenantFileRoutes';
 import { requireAuth, requireRole, requireTenantAccess } from '@/presentation/middleware/authMiddleware';
 import { createTenantLimiter } from '@/presentation/middleware/rateLimitMiddleware';
 
@@ -87,5 +91,25 @@ router.use('/:tenantId/users', ...tenantAdminScope, tenantUserRoutes);
 router.use('/:tenantId/enrollments', ...tenantAdminScope, enrollmentRoutes);
 router.use('/:tenantId/courses', ...tenantAdminScope, tenantCourseRoutes);
 router.use('/:tenantId/classes', ...tenantAdminScope, classRoutes);
+
+const authenticatedInTenant = [requireAuth, requireTenantAccess('tenantId')];
+
+router.use(
+  '/:tenantId/curriculum',
+  requireAuth,
+  requireRole(['super_admin', 'tenant_admin', 'curriculum', 'teacher']),
+  requireTenantAccess('tenantId'),
+  curriculumRoutes
+);
+router.use('/:tenantId/teacher', requireAuth, requireRole(['super_admin', 'tenant_admin', 'teacher']), requireTenantAccess('tenantId'), teacherRoutes);
+router.use(
+  '/:tenantId/student',
+  requireAuth,
+  requireRole(['super_admin', 'tenant_admin', 'teacher', 'student']),
+  requireTenantAccess('tenantId'),
+  studentRoutes
+);
+router.use('/:tenantId/uploads', ...authenticatedInTenant, uploadRoutes);
+router.use('/:tenantId/files', ...authenticatedInTenant, fileRoutes);
 
 export default router;
