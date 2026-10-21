@@ -1,3 +1,3 @@
 /*
- * masih kosong ya guys yak
+ * The app doesn't have any components yet.
  */

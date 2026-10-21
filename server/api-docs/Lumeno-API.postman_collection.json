@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Lumeno API - Lengkap",
-    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (125 endpoint, 18 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen\n4. Buat nyoba modul Course/Enrollment, jalanin \"8. Courses\" > Create Course dulu - courseId otomatis kesimpen. studentId perlu diisi manual di environment (UUID user ber-role student).\n5. Modul pembelajaran (folder 14-17): login sesuai role (curriculum / teacher / student). Urutan alur: Create Course > Add Module > Add Lesson > Set Grading Rules > Publish; lalu buat Class + Enrollment (folder 13 & 12), murid belajar (16), pengajar menilai (15).",
+    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (127 endpoint, 18 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen\n4. Buat nyoba modul Course/Enrollment, jalanin \"8. Courses\" > Create Course dulu - courseId otomatis kesimpen. studentId perlu diisi manual di environment (UUID user ber-role student).\n5. Modul pembelajaran (folder 14-17): login sesuai role (curriculum / teacher / student). Urutan alur: Create Course > Add Module > Add Lesson > Set Grading Rules > Publish; lalu buat Class + Enrollment (folder 13 & 12), murid belajar (16), pengajar menilai (15).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -4576,7 +4576,41 @@
                 }
               ]
             },
-            "description": "Hero \"Resume Learning\", to-do (tenggat milestone kelas + kuis/tugas tertunda), dan feedback terbaru dari pengajar. Khusus role student."
+            "description": "Hero \"Resume Learning\", to-do (tenggat milestone kelas + kuis/tugas tertunda), dan feedback terbaru dari pengajar. Khusus role student. Tenant admin/teacher yang ingin melihat milik seorang murid: pakai varian 'View as Student' (/student/students/:studentId/...)."
+          },
+          "response": []
+        },
+        {
+          "name": "Student Overview (View as Student)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/student/students/:studentId/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "student",
+                "students",
+                ":studentId",
+                "overview"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "studentId",
+                  "value": "{{studentId}}"
+                }
+              ]
+            },
+            "description": "Beranda seorang murid, read-only, untuk tenant admin dan teacher (sama seperti yang dilihat murid itu). Teacher hanya melihat enrollment/feedback dari kelas atau bimbingan yang ia ampu; murid di luar jangkauannya dijawab 404. Super admin, curriculum, dan student -> 403 (murid memakai GET /student/overview). Isi studentId di environment."
           },
           "response": []
         },
@@ -4895,7 +4929,41 @@
                 }
               ]
             },
-            "description": "Daftar rapor terbit milik murid. Khusus role student."
+            "description": "Daftar rapor terbit milik murid. Khusus role student. Tenant admin/teacher yang ingin melihat milik seorang murid: pakai varian 'View as Student' (/student/students/:studentId/...)."
+          },
+          "response": []
+        },
+        {
+          "name": "Student Reports (View as Student)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/student/students/:studentId/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "student",
+                "students",
+                ":studentId",
+                "reports"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "studentId",
+                  "value": "{{studentId}}"
+                }
+              ]
+            },
+            "description": "Daftar rapor terbit seorang murid, read-only, untuk tenant admin dan teacher. Teacher hanya melihat rapor enrollment yang ia ampu; murid di luar jangkauannya dijawab 404. Super admin, curriculum, dan student -> 403 (murid memakai GET /student/reports). Isi studentId di environment."
           },
           "response": []
         }
