@@ -1,37 +1,61 @@
-This is a [Next.js](https:
+# Lumeno Client
 
+Jalankan dari folder `client`:
 
-
-First, run the development server:
-
-```bash
+```sh
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http:
+Frontend: http://localhost:3000. Backend harus sudah berjalan terpisah.
+Isi `.env.local` sesuai alamat backend:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```dotenv
+NEXT_PUBLIC_API_URL=http://localhost:4000/api
+```
 
-This project uses [`next/font`](https:
+Restart frontend setelah mengubah environment variable.
 
+## Detail tenant
 
+Route yang digunakan:
 
-To learn more about Next.js, take a look at the following resources:
+- `/superadmin/dashboard/tenant/detailTenant?tenantId=<UUID>`
+- `/superadmin/dashboard/tenant/detailTenant/plan?tenantId=<UUID>`
+- `/superadmin/dashboard/tenant/detailTenant/pembayaran?tenantId=<UUID>`
 
-- [Next.js Documentation](https:
-- [Learn Next.js](https:
+Ketiganya memerlukan sesi login. Profil mengambil data dari
+`GET /api/tenants/:tenantId/profile`. Error API ditampilkan di dalam halaman;
+halaman Next.js `404` perlu diperiksa sebagai masalah routing frontend.
 
-You can check out [the Next.js GitHub repository](https:
+## Pemulihan route development
 
+Jika file route tersedia tetapi halaman tetap `404`, hentikan `npm run dev`
+terlebih dahulu. Dari folder `client`, simpan cache lama dengan PowerShell:
 
+```powershell
+Rename-Item -LiteralPath .next -NewName ('.next-audit-' + (Get-Date -Format 'yyyyMMddHHmmss'))
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https:
+Jangan memindahkan cache ketika frontend masih berjalan. Folder cadangan
+diabaikan Git dan dapat dihapus manual setelah tidak diperlukan.
+`next.config.ts` menetapkan root Turbopack ke folder client dan menonaktifkan
+cache filesystem development agar sesi berikutnya tidak memulihkan artefak
+route lama. Kompilasi awal dapat lebih lambat; cache production tidak diubah.
 
-Check out our [Next.js deployment documentation](https:
+## Batas integrasi backend
 
+API profil saat ini hanya mengembalikan nama, logo, dan deskripsi. Slug dicari
+melalui API daftar tenant. Nama dan email admin berasal dari hasil pendaftaran
+yang tersimpan di browser, sehingga dapat kosong pada sesi Incognito baru.
+Backend perlu menyediakan detail berdasarkan ID yang mencakup slug dan
+identitas admin dengan otorisasi yang sesuai; jangan kirim password atau hash
+password. Perubahan backend tidak termasuk perbaikan client ini.
+
+## Validasi
+
+```sh
+npx tsc --noEmit
+npm run build
+```

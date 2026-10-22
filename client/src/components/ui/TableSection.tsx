@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, ArrowUpDown, Plus, Pencil, PauseCircle, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
+import TenantStatusConfirmation from "@/components/ui/TenantStatusConfirmation";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { fetchApi } from "@/lib/api";
 import { changeTenantStatus, tenantDisplayStatus, type TenantDisplayStatus } from "@/lib/tenant-status";
@@ -38,6 +39,7 @@ export function TenantTableSection({ onAddTenant, refreshTrigger, onStatusChange
   const [statusFilter, setStatusFilter] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<{ tenant: Tenant; status: TenantDisplayStatus } | null>(null);
   const totalPages = Math.max(1, Math.ceil(totalCount / 20));
 
   const fetchTenants = useCallback((signal?: AbortSignal) => {
@@ -88,6 +90,7 @@ export function TenantTableSection({ onAddTenant, refreshTrigger, onStatusChange
       await fetchTenants();
       onStatusChanged?.();
       setUpdatingId(null);
+      setPendingAction(null);
     }
   };
 
@@ -199,14 +202,18 @@ export function TenantTableSection({ onAddTenant, refreshTrigger, onStatusChange
                 <td className="py-4 px-6 text-muted">{tenant.plan}</td>
                 <td className="py-4 px-6 text-right">
                   <div className="flex items-center justify-end gap-2" aria-label={`Aksi tenant ${tenant.name}`}>
-                    <button type="button" aria-label={`Suspend ${tenant.name}`} disabled={!!updatingId || tenant.status === 'SUSPENDED' || search !== debouncedSearch} onClick={() => updateTenantStatus(tenant, 'SUSPENDED')} className="inline-flex items-center gap-1 rounded-lg border border-danger/30 px-2.5 py-2 text-xs font-semibold text-danger hover:bg-danger/10 disabled:opacity-40 disabled:cursor-not-allowed">
-                      <PauseCircle className="h-4 w-4" />Suspend
-                    </button>
-                    <button type="button" aria-label={`Aktifkan ${tenant.name}`} disabled={!!updatingId || tenant.status === 'ACTIVE' || search !== debouncedSearch} onClick={() => updateTenantStatus(tenant, 'ACTIVE')} className="inline-flex items-center gap-1 rounded-lg border border-success/30 px-2.5 py-2 text-xs font-semibold text-success hover:bg-success/10 disabled:opacity-40 disabled:cursor-not-allowed">
-                      <CheckCircle2 className="h-4 w-4" />Aktif
-                    </button>
-                    <button type="button" disabled={!!updatingId} onClick={() => router.push(`/superadmin/dashboard/tenant/detailTenant?${new URLSearchParams({ tenantId: tenant.rawId })}`)} aria-label={`Edit ${tenant.name}`} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-2 text-xs font-semibold text-primary hover:bg-primary/10 disabled:opacity-40">
-                      <Pencil className="h-4 w-4" />Edit
+                    {tenant.status === 'ACTIVE' && (
+                      <button type="button" title="Suspend tenant" aria-label={`Suspend tenant ${tenant.name}`} disabled={!!updatingId || search !== debouncedSearch} onClick={() => setPendingAction({ tenant, status: 'SUSPENDED' })} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-danger/30 text-danger hover:bg-danger/10 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <PauseCircle aria-hidden="true" className="h-4 w-4" />
+                      </button>
+                    )}
+                    {tenant.status === 'SUSPENDED' && (
+                      <button type="button" title="Aktifkan tenant" aria-label={`Aktifkan tenant ${tenant.name}`} disabled={!!updatingId || search !== debouncedSearch} onClick={() => setPendingAction({ tenant, status: 'ACTIVE' })} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-success/30 text-success hover:bg-success/10 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+                      </button>
+                    )}
+                    <button type="button" title="Edit tenant" disabled={!!updatingId} onClick={() => router.push(`/superadmin/dashboard/tenant/detailTenant?${new URLSearchParams({ tenantId: tenant.rawId })}`)} aria-label={`Edit tenant ${tenant.name}`} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-primary hover:bg-primary/10 disabled:opacity-40">
+                      <Pencil aria-hidden="true" className="h-4 w-4" />
                     </button>
                   </div>
                 </td>
@@ -215,6 +222,16 @@ export function TenantTableSection({ onAddTenant, refreshTrigger, onStatusChange
           </tbody>
         </table>
       </div>
+
+      {pendingAction && (
+        <TenantStatusConfirmation
+          tenantName={pendingAction.tenant.name}
+          status={pendingAction.status}
+          busy={!!updatingId}
+          onCancel={() => setPendingAction(null)}
+          onConfirm={() => void updateTenantStatus(pendingAction.tenant, pendingAction.status)}
+        />
+      )}
 
       {/* Pagination Footer */}
       <div className="p-4 px-6 flex items-center justify-between border-t border-border text-xs text-muted">

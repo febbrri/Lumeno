@@ -90,7 +90,7 @@ export default function SuperadminDashboardPage() {
           <TableActivity
             title="Tenant Baru Dibuat"
             buttonText="Lihat Semua"
-            onButtonClick={() => router.push('#')}
+            onButtonClick={() => router.push('/superadmin/dashboard/activity')}
             activities={[
               {
                 id: 1,

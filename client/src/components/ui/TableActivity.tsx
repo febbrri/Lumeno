@@ -83,7 +83,7 @@ export default function TableActivity({
         {buttonText && (
           <button
             onClick={onButtonClick}
-            className="text-sm font-medium text-primary hover:text-primary-hover transition-colors"
+            className="text-sm font-semibold text-primary hover:text-primary-hover hover:underline focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-md px-1.5 py-0.5 cursor-pointer transition-all duration-150"
           >
             {buttonText}
           </button>
