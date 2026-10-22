@@ -16,15 +16,27 @@ import uploadRoutes from '@/presentation/routes/uploadRoutes';
 import featureRoutes from '@/presentation/routes/featureRoutes';
 import planRoutes from '@/presentation/routes/planRoutes';
 import subscriptionRoutes from '@/presentation/routes/subscriptionRoutes';
-import { requireAuth } from '@/presentation/middleware/authMiddleware';
+import activityLogRoutes from '@/presentation/routes/activityLogRoutes';
+import profileRoutes from '@/presentation/routes/profileRoutes';
+import { startEmailWorker } from '@/infrastructure/queue/emailWorker';
+import { emailQueue } from '@/infrastructure/queue/emailQueue';
+import { createActivityLogMiddleware } from '@/presentation/middleware/activityLogMiddleware';
+import { ActivityLogService } from '@/application/services/ActivityLogService';
+import { ActivityLogRepository } from '@/infrastructure/repositories/ActivityLogRepository';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+
+const trustProxy = process.env.TRUST_PROXY?.trim();
+if (trustProxy) {
+  app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
+}
 
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use(morgan('dev'));
+app.use(createActivityLogMiddleware(new ActivityLogService(new ActivityLogRepository())));
 
 app.use(
   '/uploads',
@@ -43,15 +55,9 @@ app.use('/api/uploads', uploadRoutes);
 app.use('/api/features', featureRoutes);
 app.use('/api/plans', planRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
+app.use('/api/activity-logs', activityLogRoutes);
+app.use('/api/profile', profileRoutes);
 
-app.get('/api/profile', requireAuth, (req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    data: {
-      user: req.user,
-    },
-  });
-});
 
 app.get('/api/health', (req: Request, res: Response) => {
   res.status(200).json({ message: 'Lumeno Core Backend is running smooth!' });
@@ -89,6 +95,27 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`🚀 Server ready at http://localhost:${PORT}`);
 });
+
+const emailWorker = startEmailWorker();
+
+const SHUTDOWN_TIMEOUT_MS = 10_000;
+let shuttingDown = false;
+
+async function shutdown(signal: string) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`[shutdown] ${signal} diterima, menutup server...`);
+
+  const forceExit = setTimeout(() => process.exit(1), SHUTDOWN_TIMEOUT_MS);
+  forceExit.unref();
+
+  server.close();
+  await Promise.allSettled([emailWorker?.close(), emailQueue?.close()]);
+  process.exit(0);
+}
+
+process.once('SIGTERM', () => void shutdown('SIGTERM'));
+process.once('SIGINT', () => void shutdown('SIGINT'));

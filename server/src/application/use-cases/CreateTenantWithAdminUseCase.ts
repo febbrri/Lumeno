@@ -3,6 +3,8 @@ import { AppError } from '@/domain/errors';
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
+import { snapshotFromPlan } from '@/domain/billing';
+import { assertPlanAssignable } from '@/domain/entitlements';
 import type { CreateTenantWithAdminInput, CreateTenantWithAdminResult } from '@/domain/tenants';
 
 const SALT_ROUNDS = 10;
@@ -29,6 +31,7 @@ export class CreateTenantWithAdminUseCase {
     if (!plan) {
       throw new AppError(`Plan dengan id '${data.planId}' tidak ditemukan`, 404);
     }
+    assertPlanAssignable(plan);
 
     const passwordHash = await bcrypt.hash(data.adminPassword, SALT_ROUNDS);
 
@@ -52,7 +55,7 @@ export class CreateTenantWithAdminUseCase {
         email: data.adminEmail,
         passwordHash,
       },
-      { planId: data.planId, status: 'active', startDate, endDate }
+      { planId: data.planId, status: 'active', startDate, endDate, ...snapshotFromPlan(plan) }
     );
 
     return { tenant, admin };

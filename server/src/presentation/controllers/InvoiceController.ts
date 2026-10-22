@@ -6,7 +6,8 @@ import { ListInvoicesUseCase } from '@/application/use-cases/ListInvoicesUseCase
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import { InvoiceRepository } from '@/infrastructure/repositories/InvoiceRepository';
-import { EmailService } from '@/infrastructure/email/EmailService';
+import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
+import { queuedEmailService } from '@/infrastructure/queue/emailQueue';
 import { createInvoiceSchema, listInvoicesQuerySchema } from '@/presentation/dtos/InvoiceDTO';
 
 export class InvoiceController {
@@ -17,7 +18,7 @@ export class InvoiceController {
       new TenantRepository(),
       new UserRepository(),
       new InvoiceRepository(),
-      new EmailService()
+      queuedEmailService
     );
     const invoice = await useCase.execute(tenantId);
 
@@ -31,7 +32,8 @@ export class InvoiceController {
       new InvoiceRepository(),
       new TenantRepository(),
       new UserRepository(),
-      new EmailService()
+      queuedEmailService,
+      new EntitlementRepository()
     );
     const invoice = await useCase.execute(invoiceId);
 
@@ -43,6 +45,16 @@ export class InvoiceController {
 
     const useCase = new ListInvoicesUseCase(new InvoiceRepository());
     const result = await useCase.execute(query);
+
+    res.status(200).json({ success: true, data: result });
+  });
+
+  static listForTenant = asyncHandler(async (req: Request, res: Response) => {
+    const tenantId = req.params.tenantId as string;
+    const query = listInvoicesQuerySchema.omit({ tenantId: true }).parse(req.query);
+
+    const useCase = new ListInvoicesUseCase(new InvoiceRepository());
+    const result = await useCase.execute({ ...query, tenantId });
 
     res.status(200).json({ success: true, data: result });
   });

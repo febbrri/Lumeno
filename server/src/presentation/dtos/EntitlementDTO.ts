@@ -1,9 +1,24 @@
 import { z } from 'zod';
-import { FEATURE_TYPE_VALUES, SUBSCRIPTION_STATUS_VALUES } from '@/domain/entitlements';
+import {
+  BILLING_CYCLE_VALUES,
+  FEATURE_TYPE_VALUES,
+  PLAN_STATUS_VALUES,
+  SUBSCRIPTION_STATUS_VALUES,
+} from '@/domain/entitlements';
 
 const featureValueSchema = z.union([z.boolean(), z.number(), z.string()], {
   message: 'value harus berupa boolean, number, atau string',
 });
+
+const planNameSchema = z.string({ message: 'name wajib diisi' }).trim().min(2, 'name minimal 2 karakter').max(255);
+
+const planPriceSchema = z.coerce.number({ message: 'price wajib diisi' }).min(0, 'price tidak boleh negatif').max(99999999.99, 'price terlalu besar');
+
+const billingCycleSchema = z
+  .string({ message: 'billingCycle wajib diisi' })
+  .trim()
+  .toLowerCase()
+  .pipe(z.enum(BILLING_CYCLE_VALUES, { message: `billingCycle harus salah satu dari: ${BILLING_CYCLE_VALUES.join(', ')}` }));
 
 export const createFeatureSchema = z.object({
   code: z
@@ -19,9 +34,9 @@ export const createFeatureSchema = z.object({
 });
 
 export const createPlanSchema = z.object({
-  name: z.string({ message: 'name wajib diisi' }).min(2, 'name minimal 2 karakter').max(255),
-  price: z.coerce.number({ message: 'price wajib diisi' }).min(0, 'price tidak boleh negatif'),
-  billingCycle: z.string({ message: 'billingCycle wajib diisi' }).min(2, 'billingCycle minimal 2 karakter'),
+  name: planNameSchema,
+  price: planPriceSchema,
+  billingCycle: billingCycleSchema,
   description: z.string().max(1000).optional().nullable(),
   features: z
     .array(
@@ -31,6 +46,29 @@ export const createPlanSchema = z.object({
       })
     )
     .optional(),
+});
+
+export const updatePlanSchema = z
+  .object({
+    name: planNameSchema.optional(),
+    price: planPriceSchema.optional(),
+    billingCycle: billingCycleSchema.optional(),
+    description: z.string().max(1000).optional().nullable(),
+  })
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
+    message: 'Minimal satu field harus diisi: name, price, billingCycle, atau description',
+  });
+
+export const updatePlanStatusSchema = z.object({
+  status: z.enum(PLAN_STATUS_VALUES, {
+    message: `status harus salah satu dari: ${PLAN_STATUS_VALUES.join(', ')}`,
+  }),
+});
+
+export const listPlansQuerySchema = z.object({
+  status: z.enum(PLAN_STATUS_VALUES, {
+    message: `status harus salah satu dari: ${PLAN_STATUS_VALUES.join(', ')}`,
+  }).optional(),
 });
 
 export const setPlanFeatureSchema = z.object({

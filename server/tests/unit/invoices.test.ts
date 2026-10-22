@@ -95,7 +95,7 @@ describe('Fitur Invoice', () => {
       const createUseCase = new CreateInvoiceUseCase(tenantRepo as any, userRepo as any, invoiceRepo as any, emailService as any);
       const invoice = await createUseCase.execute(tenantId);
 
-      const markPaidUseCase = new MarkInvoiceAsPaidUseCase(invoiceRepo as any, tenantRepo as any, userRepo as any, emailService as any);
+      const markPaidUseCase = new MarkInvoiceAsPaidUseCase(invoiceRepo as any, tenantRepo as any, userRepo as any, emailService as any, new FakeEntitlementRepository(store) as any);
       const paid = await markPaidUseCase.execute(invoice.id);
 
       expect(paid.status).toBe('paid');
@@ -108,14 +108,14 @@ describe('Fitur Invoice', () => {
       const createUseCase = new CreateInvoiceUseCase(tenantRepo as any, userRepo as any, invoiceRepo as any, emailService as any);
       const invoice = await createUseCase.execute(tenantId);
 
-      const markPaidUseCase = new MarkInvoiceAsPaidUseCase(invoiceRepo as any, tenantRepo as any, userRepo as any, emailService as any);
+      const markPaidUseCase = new MarkInvoiceAsPaidUseCase(invoiceRepo as any, tenantRepo as any, userRepo as any, emailService as any, new FakeEntitlementRepository(store) as any);
       await markPaidUseCase.execute(invoice.id);
 
       await expect(markPaidUseCase.execute(invoice.id)).rejects.toMatchObject({ statusCode: 409 });
     });
 
     it('invoiceId yang gak ketemu -> 404', async () => {
-      const markPaidUseCase = new MarkInvoiceAsPaidUseCase(invoiceRepo as any, tenantRepo as any, userRepo as any, emailService as any);
+      const markPaidUseCase = new MarkInvoiceAsPaidUseCase(invoiceRepo as any, tenantRepo as any, userRepo as any, emailService as any, new FakeEntitlementRepository(store) as any);
       await expect(markPaidUseCase.execute('invoice-ngasal')).rejects.toMatchObject({ statusCode: 404 });
     });
   });
@@ -135,7 +135,7 @@ describe('Fitur Invoice', () => {
     it('filter by status cuma nampilin yang statusnya cocok', async () => {
       const createUseCase = new CreateInvoiceUseCase(tenantRepo as any, userRepo as any, invoiceRepo as any, emailService as any);
       const invoice = await createUseCase.execute(tenantId);
-      const markPaidUseCase = new MarkInvoiceAsPaidUseCase(invoiceRepo as any, tenantRepo as any, userRepo as any, emailService as any);
+      const markPaidUseCase = new MarkInvoiceAsPaidUseCase(invoiceRepo as any, tenantRepo as any, userRepo as any, emailService as any, new FakeEntitlementRepository(store) as any);
       await markPaidUseCase.execute(invoice.id);
 
       const listUseCase = new ListInvoicesUseCase(invoiceRepo as any);

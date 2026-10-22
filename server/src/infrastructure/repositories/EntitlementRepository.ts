@@ -1,4 +1,4 @@
-import { eq, and } from 'drizzle-orm';
+import { eq, and, asc, ne } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { db } from '@/src/infrastructure/db/index';
 import {
@@ -9,12 +9,18 @@ import {
   subscriptionOverrides,
 } from '@/src/infrastructure/db/schema';
 import { parseFeatureValue } from '@/domain/entitlements';
+import { entitlementCache } from '@/infrastructure/redis/entitlementCache';
+import type { EntitlementCacheInvalidator } from '@/infrastructure/redis/entitlementCache';
+import type { PlanSnapshot } from '@/domain/billing';
 import type {
   Feature,
   FeatureType,
   CreateFeatureInput,
   Plan,
   CreatePlanInput,
+  UpdatePlanInput,
+  ListPlansParams,
+  PlanStatus,
   PlanFeatureItem,
   Subscription,
   SubscriptionStatus,
@@ -49,6 +55,7 @@ function toPlan(row: PlanRow): Plan {
     price: Number(row.price),
     billingCycle: row.billingCycle,
     description: row.description,
+    status: row.status as PlanStatus,
     createdAt: row.createdAt,
   };
 }
@@ -71,7 +78,7 @@ function toSubscription(row: SubscriptionRow): Subscription {
 }
 
 export class EntitlementRepository {
-  
+  constructor(private cache: EntitlementCacheInvalidator = entitlementCache) {}
 
   async createFeature(input: CreateFeatureInput): Promise<Feature> {
     const database = assertDb();
@@ -124,6 +131,7 @@ export class EntitlementRepository {
       price: input.price.toFixed(2),
       billingCycle: input.billingCycle,
       description: input.description ?? null,
+      status: 'active',
     });
 
     const created = await this.findPlanById(id);
@@ -140,10 +148,52 @@ export class EntitlementRepository {
     return row ? toPlan(row) : null;
   }
 
-  async listPlans(): Promise<Plan[]> {
+  async listPlans(params: ListPlansParams = {}): Promise<Plan[]> {
     const database = assertDb();
-    const rows = await database.select().from(plans);
+    const whereClause = params.status ? eq(plans.status, params.status) : undefined;
+    const rows = await database.select().from(plans).where(whereClause).orderBy(asc(plans.price), asc(plans.name));
     return rows.map(toPlan);
+  }
+
+  async findPlanByName(name: string, excludePlanId?: string): Promise<Plan | null> {
+    const database = assertDb();
+    const condition = excludePlanId
+      ? and(eq(plans.name, name), ne(plans.id, excludePlanId))
+      : eq(plans.name, name);
+    const rows = await database.select().from(plans).where(condition).limit(1);
+    const row = rows[0];
+    return row ? toPlan(row) : null;
+  }
+
+  async updatePlan(id: string, input: UpdatePlanInput): Promise<Plan> {
+    const database = assertDb();
+
+    const changes: Partial<typeof plans.$inferInsert> = {};
+    if (input.name !== undefined) changes.name = input.name;
+    if (input.price !== undefined) changes.price = input.price.toFixed(2);
+    if (input.billingCycle !== undefined) changes.billingCycle = input.billingCycle;
+    if (input.description !== undefined) changes.description = input.description;
+
+    if (Object.keys(changes).length > 0) {
+      await database.update(plans).set(changes).where(eq(plans.id, id));
+    }
+
+    const updated = await this.findPlanById(id);
+    if (!updated) {
+      throw new Error('Plan tidak ditemukan setelah proses update');
+    }
+    return updated;
+  }
+
+  async updatePlanStatus(id: string, status: PlanStatus): Promise<Plan> {
+    const database = assertDb();
+    await database.update(plans).set({ status }).where(eq(plans.id, id));
+
+    const updated = await this.findPlanById(id);
+    if (!updated) {
+      throw new Error('Plan tidak ditemukan setelah proses update status');
+    }
+    return updated;
   }
 
   
@@ -154,6 +204,8 @@ export class EntitlementRepository {
       .insert(planFeatures)
       .values({ planId, featureId, value })
       .onDuplicateKeyUpdate({ set: { value } });
+
+    await this.cache.invalidateAll();
   }
 
   async removePlanFeature(planId: string, featureId: string): Promise<void> {
@@ -161,6 +213,8 @@ export class EntitlementRepository {
     await database
       .delete(planFeatures)
       .where(and(eq(planFeatures.planId, planId), eq(planFeatures.featureId, featureId)));
+
+    await this.cache.invalidateAll();
   }
 
   async getPlanFeatureValue(planId: string, featureId: string): Promise<string | null> {
@@ -202,8 +256,13 @@ export class EntitlementRepository {
     tenantId: string;
     planId: string;
     status: SubscriptionStatus;
+<<<<<<< HEAD
     priceSnapshot?: number | string | null;
     billingCycleSnapshot?: string | null;
+=======
+    priceSnapshot: number | string;
+    billingCycleSnapshot: string;
+>>>>>>> development
     startDate: Date;
     endDate: Date;
   }): Promise<Subscription> {
@@ -215,14 +274,21 @@ export class EntitlementRepository {
       tenantId: data.tenantId,
       planId: data.planId,
       status: data.status,
+<<<<<<< HEAD
       priceSnapshot:
         data.priceSnapshot !== undefined && data.priceSnapshot !== null
           ? String(data.priceSnapshot)
           : null,
       billingCycleSnapshot: data.billingCycleSnapshot ?? null,
+=======
+      priceSnapshot: String(data.priceSnapshot),
+      billingCycleSnapshot: data.billingCycleSnapshot,
+>>>>>>> development
       startDate: data.startDate,
       endDate: data.endDate,
     });
+
+    await this.cache.invalidateTenant(data.tenantId);
 
     const created = await this.findSubscriptionByTenantId(data.tenantId);
     if (!created) {
@@ -245,9 +311,18 @@ export class EntitlementRepository {
     return row ? toSubscription(row) : null;
   }
 
-  async updateSubscriptionPlan(tenantId: string, planId: string): Promise<Subscription> {
+  async updateSubscriptionPlan(tenantId: string, planId: string, snapshot: PlanSnapshot): Promise<Subscription> {
     const database = assertDb();
-    await database.update(subscriptions).set({ planId }).where(eq(subscriptions.tenantId, tenantId));
+    await database
+      .update(subscriptions)
+      .set({
+        planId,
+        priceSnapshot: snapshot.priceSnapshot.toFixed(2),
+        billingCycleSnapshot: snapshot.billingCycleSnapshot,
+      })
+      .where(eq(subscriptions.tenantId, tenantId));
+
+    await this.cache.invalidateTenant(tenantId);
 
     const updated = await this.findSubscriptionByTenantId(tenantId);
     if (!updated) {
@@ -259,6 +334,8 @@ export class EntitlementRepository {
   async updateSubscriptionStatus(tenantId: string, status: SubscriptionStatus): Promise<Subscription> {
     const database = assertDb();
     await database.update(subscriptions).set({ status }).where(eq(subscriptions.tenantId, tenantId));
+
+    await this.cache.invalidateTenant(tenantId);
 
     const updated = await this.findSubscriptionByTenantId(tenantId);
     if (!updated) {
@@ -277,6 +354,8 @@ export class EntitlementRepository {
       .insert(subscriptionOverrides)
       .values({ id, subscriptionId, featureId, value })
       .onDuplicateKeyUpdate({ set: { value } });
+
+    await this.invalidateBySubscriptionId(subscriptionId);
   }
 
   async removeOverride(subscriptionId: string, featureId: string): Promise<void> {
@@ -284,6 +363,15 @@ export class EntitlementRepository {
     await database
       .delete(subscriptionOverrides)
       .where(and(eq(subscriptionOverrides.subscriptionId, subscriptionId), eq(subscriptionOverrides.featureId, featureId)));
+
+    await this.invalidateBySubscriptionId(subscriptionId);
+  }
+
+  private async invalidateBySubscriptionId(subscriptionId: string): Promise<void> {
+    const subscription = await this.findSubscriptionById(subscriptionId);
+    if (subscription) {
+      await this.cache.invalidateTenant(subscription.tenantId);
+    }
   }
 
   async findOverrideValue(subscriptionId: string, featureId: string): Promise<string | null> {

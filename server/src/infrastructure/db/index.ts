@@ -1,9 +1,10 @@
-import { drizzle } from 'drizzle-orm/mysql2';
 import mysql from 'mysql2/promise';
+import { drizzle } from 'drizzle-orm/mysql2';
 import 'dotenv/config';
+import * as schema from './schema';
 
-const mysqlUrl = process.env.DATABASE_URL?.trim() || null;
-const poolConnection = mysqlUrl ? mysql.createPool(mysqlUrl) : null;
+const pool = process.env.DATABASE_URL
+  ? mysql.createPool(process.env.DATABASE_URL)
+  : null;
 
-export const hasDbConnection = Boolean(poolConnection);
-export const db = poolConnection ? drizzle(poolConnection) : null;
+export const db = pool ? drizzle(pool, { schema, mode: 'default' }) : null;

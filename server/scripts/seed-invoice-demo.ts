@@ -45,13 +45,15 @@ async function main() {
   endDate.setMonth(endDate.getMonth() + 1);
 
   await db.insert(subscriptions).values({
-    id: randomUUID(),
-    tenantId,
-    planId,
-    status: 'active',
-    startDate,
-    endDate,
-  });
+  id: randomUUID(),
+  tenantId,
+  planId,
+  status: 'active',
+  priceSnapshot: '150000.00',
+  billingCycleSnapshot: 'monthly',
+  startDate,
+  endDate,
+});
 
   console.log('Selesai. Data yang kebentuk:');
   console.log('- Tenant  :', 'Tenant Demo Invoice (' + slug + ')');

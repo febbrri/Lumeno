@@ -65,6 +65,39 @@ async function main() {
     },
   ]);
 
+  console.log("🌱 Inserting Kategori A - Limitasi & Kuota features...");
+
+  await db.insert(schema.features).values([
+    {
+      id: randomUUID(),
+      code: "MAX_ACTIVE_STUDENTS",
+      name: "Maksimal Siswa Aktif",
+      description: "Batas jumlah enrollment dengan status active. -1 = unlimited.",
+      type: "quantity",
+    },
+    {
+      id: randomUUID(),
+      code: "MAX_COURSES",
+      name: "Maksimal Course",
+      description: "Batas maksimal pembuatan Course yang ditarik dari Strapi. -1 = unlimited.",
+      type: "quantity",
+    },
+    {
+      id: randomUUID(),
+      code: "MAX_ADMIN_ROLES",
+      name: "Maksimal Akun Internal Tenant",
+      description: "Batas maksimal akun internal Tenant (role Mentor, Teacher, atau Admin). -1 = unlimited.",
+      type: "quantity",
+    },
+    {
+      id: randomUUID(),
+      code: "STORAGE_LIMIT_GB",
+      name: "Batas Penyimpanan (GB)",
+      description: "Batas alokasi penyimpanan file. -1 = unlimited.",
+      type: "quantity",
+    },
+  ]);
+
   console.log("✅ Seed data inserted successfully!");
   console.log(`   - Tenant 1: Lumeno (ID: ${lumenoTenantId})`);
   console.log(`     └ Superadmin: Joshua Siahaan (ID: ${joshuaUserId}, Email: joshua@lumeno.test)`);

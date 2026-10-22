@@ -1,6 +1,7 @@
 import { AppError } from '@/domain/errors';
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { EntitlementRepository } from '@/infrastructure/repositories/EntitlementRepository';
+import { assertPlanAssignable } from '@/domain/entitlements';
 import type { CreateSubscriptionInput, Subscription } from '@/domain/entitlements';
 
 const CYCLE_DURATION_DAYS: Record<string, number> = {
@@ -32,6 +33,7 @@ export class CreateSubscriptionUseCase {
     if (!plan) {
       throw new AppError('Plan tidak ditemukan', 404);
     }
+    assertPlanAssignable(plan);
 
     const existing = await this.entitlementRepository.findSubscriptionByTenantId(input.tenantId);
     if (existing) {

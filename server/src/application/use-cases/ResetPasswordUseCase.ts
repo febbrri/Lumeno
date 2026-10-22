@@ -12,10 +12,15 @@ function hashOtp(otp: string): string {
   return createHash('sha256').update(otp).digest('hex');
 }
 
+export interface SessionRevoker {
+  revokeAll(userId: string): Promise<void>;
+}
+
 export class ResetPasswordUseCase {
   constructor(
     private userRepository: UserRepository,
-    private passwordResetRepository: PasswordResetRepository
+    private passwordResetRepository: PasswordResetRepository,
+    private sessionRevoker?: SessionRevoker
   ) {}
 
   async execute(email: string, otp: string, newPassword: string): Promise<void> {
@@ -29,19 +34,23 @@ export class ResetPasswordUseCase {
       throw new AppError(GENERIC_ERROR, 400);
     }
 
-    if (resetOtp.attempts >= MAX_ATTEMPTS) {
+    const attemptReserved = await this.passwordResetRepository.reserveAttempt(resetOtp.id, MAX_ATTEMPTS);
+    if (!attemptReserved) {
       throw new AppError(GENERIC_ERROR, 400);
     }
 
-    const otpHash = hashOtp(otp);
-    if (otpHash !== resetOtp.otpHash) {
-      await this.passwordResetRepository.incrementAttempts(resetOtp.id);
+    if (hashOtp(otp) !== resetOtp.otpHash) {
+      throw new AppError(GENERIC_ERROR, 400);
+    }
+
+    const claimed = await this.passwordResetRepository.markUsed(resetOtp.id);
+    if (!claimed) {
       throw new AppError(GENERIC_ERROR, 400);
     }
 
     const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
     await this.userRepository.updatePasswordHash(user.id, passwordHash);
 
-    await this.passwordResetRepository.markUsed(resetOtp.id);
+    await this.sessionRevoker?.revokeAll(user.id);
   }
 }

@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+const logoUrlSchema = z
+  .string()
+  .url('logoUrl harus berupa URL yang valid')
+  .refine((value) => /^https?:\/\//i.test(value), 'logoUrl harus diawali http:// atau https://');
+
 export const createTenantWithAdminSchema = z.object({
   name: z.string({ message: 'Nama Tenant harus berupa teks' })
     .min(3, 'Nama Tenant minimal 3 karakter'),
@@ -8,7 +13,7 @@ export const createTenantWithAdminSchema = z.object({
     .min(3, 'Slug minimal 3 karakter')
     .regex(/^[a-z0-9-]+$/, 'Slug hanya boleh berisi huruf kecil, angka, dan strip (-) tanpa spasi'),
 
-  logoUrl: z.string().url('logoUrl harus berupa URL yang valid').optional().nullable(),
+  logoUrl: logoUrlSchema.optional().nullable(),
 
   description: z.string().max(1000, 'Deskripsi maksimal 1000 karakter').optional().nullable(),
 
@@ -44,9 +49,24 @@ export const listTenantsQuerySchema = z.object({
 export const updateTenantSchema = z
   .object({
     name: z.string().min(3, 'Nama Tenant minimal 3 karakter').optional(),
-    logoUrl: z.string().url('logoUrl harus berupa URL yang valid').optional().nullable(),
+    logoUrl: logoUrlSchema.optional().nullable(),
     description: z.string().max(1000, 'Deskripsi maksimal 1000 karakter').optional().nullable(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Minimal harus ada 1 field yang diubah (name, logoUrl, atau description)',
   });
+
+export const addTenantStaffSchema = z.object({
+  name: z.string({ message: 'Nama staff harus berupa teks' }).min(3, 'Nama staff minimal 3 karakter'),
+  email: z.string({ message: 'Email staff harus berupa teks' }).email('Format email staff tidak valid'),
+  password: z.string({ message: 'Password staff harus berupa teks' }).min(8, 'Password staff minimal 8 karakter'),
+  role: z.enum(['tenant_admin', 'teacher'], {
+    message: 'role harus salah satu dari: tenant_admin, teacher',
+  }),
+});
+
+export const reserveTenantStorageSchema = z.object({
+  additionalMb: z.coerce
+    .number({ message: 'additionalMb wajib diisi' })
+    .positive('additionalMb harus lebih dari 0'),
+});

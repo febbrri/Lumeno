@@ -6,7 +6,15 @@ export type FeatureType = (typeof FEATURE_TYPE_VALUES)[number];
 export const SUBSCRIPTION_STATUS_VALUES = ['active', 'past_due', 'canceled', 'trial'] as const;
 export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUS_VALUES)[number];
 
+export const PLAN_STATUS_VALUES = ['active', 'inactive', 'archived'] as const;
+export type PlanStatus = (typeof PLAN_STATUS_VALUES)[number];
+
+export const BILLING_CYCLE_VALUES = ['monthly', 'yearly'] as const;
+export type BillingCycle = (typeof BILLING_CYCLE_VALUES)[number];
+
 export type FeatureValue = boolean | number | string;
+
+export const UNLIMITED_QUANTITY = -1;
 
 export interface Feature {
   id: string;
@@ -29,6 +37,7 @@ export interface Plan {
   price: number;
   billingCycle: string;
   description: string | null;
+  status: PlanStatus;
   createdAt: Date | null;
 }
 
@@ -37,6 +46,17 @@ export interface CreatePlanInput {
   price: number;
   billingCycle: string;
   description?: string | null | undefined;
+}
+
+export interface UpdatePlanInput {
+  name?: string | undefined;
+  price?: number | undefined;
+  billingCycle?: string | undefined;
+  description?: string | null | undefined;
+}
+
+export interface ListPlansParams {
+  status?: PlanStatus | undefined;
 }
 
 export interface PlanFeatureItem {
@@ -95,14 +115,25 @@ export interface EntitlementCheckResult {
   source: EntitlementSource;
 }
 
+export function assertPlanAssignable(plan: Plan): void {
+  if (plan.status !== 'active') {
+    throw new AppError(`Plan "${plan.name}" berstatus ${plan.status} dan tidak bisa dipakai untuk tenant`, 409);
+  }
+}
+
 export function validateFeatureValueForType(type: FeatureType, value: FeatureValue): void {
   if (type === 'boolean' && typeof value !== 'boolean') {
     throw new AppError('Value untuk feature bertipe boolean harus true atau false', 400);
   }
 
   if (type === 'quantity') {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
-      throw new AppError('Value untuk feature bertipe quantity harus berupa bilangan bulat dan tidak negatif', 400);
+    const isValidNonNegative = typeof value === 'number' && Number.isInteger(value) && value >= 0;
+    const isUnlimitedSentinel = value === UNLIMITED_QUANTITY;
+    if (!isValidNonNegative && !isUnlimitedSentinel) {
+      throw new AppError(
+        `Value untuk feature bertipe quantity harus berupa bilangan bulat >= 0, atau ${UNLIMITED_QUANTITY} untuk unlimited`,
+        400
+      );
     }
   }
 
@@ -133,7 +164,7 @@ export function isFeatureValueTruthy(type: FeatureType, value: FeatureValue): bo
     case 'boolean':
       return value === true;
     case 'quantity':
-      return typeof value === 'number' && value > 0;
+      return typeof value === 'number' && (value === UNLIMITED_QUANTITY || value > 0);
     case 'custom':
       return typeof value === 'string' && value.trim().length > 0;
   }

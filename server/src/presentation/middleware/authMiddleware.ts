@@ -1,6 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import type { AuthUser, UserRole } from '@/src/types/auth';
+import type { TenantStatus } from '@/domain/tenants';
+import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
+import { sessionRevocation, tenantStatusCache } from '@/infrastructure/redis/authCache';
 
 interface JwtPayload {
   sub?: string;
@@ -10,6 +13,7 @@ interface JwtPayload {
   tenantId?: string | null;
   tenantSlug?: string | null;
   role?: string;
+  iat?: number;
 }
 
 declare global {
@@ -54,20 +58,34 @@ export const signAuthToken = (user: AuthUser) => {
   );
 };
 
-export const requireAuth = (req: Request, res: Response, next: NextFunction) => {
-  const authorization = req.headers.authorization;
+export interface AuthGuardDeps {
+  resolveTenantStatus(tenantId: string): Promise<TenantStatus | null>;
+  getRevokedBefore(userId: string): Promise<number | null>;
+}
 
-  if (!authorization || !authorization.startsWith('Bearer ')) {
-    return res.status(401).json({
-      success: false,
-      message: 'Token otorisasi tidak ditemukan. Gunakan format: Bearer <token>'
-    });
-  }
+export const createRequireAuth = (deps: AuthGuardDeps) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    const authorization = req.headers.authorization;
 
-  const token = authorization.replace('Bearer ', '').trim();
+    if (!authorization || !authorization.startsWith('Bearer ')) {
+      return res.status(401).json({
+        success: false,
+        message: 'Token otorisasi tidak ditemukan. Gunakan format: Bearer <token>'
+      });
+    }
 
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
+    const token = authorization.replace('Bearer ', '').trim();
+
+    let decoded: JwtPayload;
+    try {
+      decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
+    } catch (error) {
+      return res.status(401).json({
+        success: false,
+        message: 'Token JWT tidak valid atau sudah expired'
+      });
+    }
+
     const userId = decoded.sub ?? decoded.id;
 
     if (!userId || !decoded.email) {
@@ -77,7 +95,7 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction) => 
       });
     }
 
-    req.user = {
+    const user: AuthUser = {
       id: userId,
       name: decoded.name ?? '',
       email: decoded.email,
@@ -86,14 +104,56 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction) => 
       role: normalizeRole(decoded.role)
     };
 
+    try {
+      const needsTenantCheck = user.role !== 'super_admin' && user.tenantId !== null;
+
+      const [revokedBefore, tenantStatus] = await Promise.all([
+        deps.getRevokedBefore(user.id),
+        needsTenantCheck ? deps.resolveTenantStatus(user.tenantId as string) : Promise.resolve<TenantStatus | undefined>(undefined),
+      ]);
+
+      if (revokedBefore !== null && decoded.iat !== undefined && decoded.iat < revokedBefore) {
+        return res.status(401).json({
+          success: false,
+          message: 'Sesi sudah tidak berlaku (password diubah). Silakan login ulang'
+        });
+      }
+
+      if (needsTenantCheck) {
+        if (tenantStatus === null) {
+          return res.status(403).json({
+            success: false,
+            message: 'Akses ditolak: lembaga untuk akun ini tidak ditemukan'
+          });
+        }
+
+        if (tenantStatus === 'SUSPENDED') {
+          return res.status(403).json({
+            success: false,
+            message: 'Akses ditolak: lembaga Anda sedang dinonaktifkan (SUSPENDED)'
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Gagal memverifikasi sesi:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Gagal memverifikasi sesi'
+      });
+    }
+
+    req.user = user;
     return next();
-  } catch (error) {
-    return res.status(401).json({
-      success: false,
-      message: 'Token JWT tidak valid atau sudah expired'
-    });
-  }
+  };
 };
+
+const tenantRepository = new TenantRepository();
+
+export const requireAuth = createRequireAuth({
+  resolveTenantStatus: (tenantId) =>
+    tenantStatusCache.resolve(tenantId, async () => (await tenantRepository.findById(tenantId))?.status ?? null),
+  getRevokedBefore: (userId) => sessionRevocation.getRevokedBefore(userId),
+});
 
 export const requireRole = (allowedRoles: UserRole[]) => {
   return (req: Request, res: Response, next: NextFunction) => {

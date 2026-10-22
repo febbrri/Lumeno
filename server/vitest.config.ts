@@ -8,6 +8,10 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     env: {
       JWT_SECRET: 'vitest-only-secret-do-not-use-in-production-32chars-min',
+      REDIS_URL: '',
+      DATABASE_URL: '',
+      STRAPI_URL: '',
+      STRAPI_API_TOKEN: '',
     },
   },
 });

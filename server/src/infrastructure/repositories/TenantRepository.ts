@@ -12,6 +12,7 @@ import type {
 } from '@/domain/tenants';
 import type { CreateAdminUserInput, User } from '@/domain/users';
 import type { SubscriptionStatus } from '@/domain/entitlements';
+import type { ActiveSubscriptionBilling, PlanSnapshot } from '@/domain/billing';
 
 type TenantRow = typeof tenants.$inferSelect;
 
@@ -30,6 +31,7 @@ function toTenant(row: TenantRow): Tenant {
     logoUrl: row.logoUrl,
     description: row.description,
     status: row.status as TenantStatus,
+    storageUsedMb: row.storageUsedMb,
     createdAt: row.createdAt,
   };
 }
@@ -142,13 +144,15 @@ export class TenantRepository {
     };
   }
   
-  async findActiveSubscriptionWithPlan(
-    tenantId: string
-  ): Promise<{ subscriptionId: string; planPrice: number } | null> {
+  async findActiveSubscriptionWithPlan(tenantId: string): Promise<ActiveSubscriptionBilling | null> {
     const database = assertDb();
 
     const rows = await database
-      .select({ subscriptionId: subscriptions.id, planPrice: plans.price })
+      .select({
+        subscriptionId: subscriptions.id,
+        planPrice: plans.price,
+        priceSnapshot: subscriptions.priceSnapshot,
+      })
       .from(subscriptions)
       .innerJoin(plans, eq(plans.id, subscriptions.planId))
       .where(and(eq(subscriptions.tenantId, tenantId), eq(subscriptions.status, 'active')))
@@ -157,13 +161,38 @@ export class TenantRepository {
     const row = rows[0];
     if (!row) return null;
 
-    return { subscriptionId: row.subscriptionId, planPrice: Number(row.planPrice) };
+    return {
+      subscriptionId: row.subscriptionId,
+      planPrice: Number(row.planPrice),
+      priceSnapshot: row.priceSnapshot !== null ? Number(row.priceSnapshot) : null,
+    };
+  }
+
+  async incrementStorageUsage(tenantId: string, additionalMb: number): Promise<Tenant> {
+    const database = assertDb();
+
+    await database
+      .update(tenants)
+      .set({ storageUsedMb: sql`${tenants.storageUsedMb} + ${additionalMb}` })
+      .where(eq(tenants.id, tenantId));
+
+    const updated = await this.findById(tenantId);
+    if (!updated) {
+      throw new Error('Tenant tidak ditemukan setelah update storage usage');
+    }
+
+    return updated;
   }
 
   async createWithAdmin(
     tenantData: CreateTenantInput,
     adminData: CreateAdminUserInput,
-    subscriptionData: { planId: string; status: SubscriptionStatus; startDate: Date; endDate: Date }
+    subscriptionData: {
+      planId: string;
+      status: SubscriptionStatus;
+      startDate: Date;
+      endDate: Date;
+    } & PlanSnapshot
   ): Promise<{ tenant: Tenant; admin: User }> {
     const database = assertDb();
 
@@ -193,6 +222,8 @@ export class TenantRepository {
         tenantId,
         planId: subscriptionData.planId,
         status: subscriptionData.status,
+        priceSnapshot: subscriptionData.priceSnapshot.toFixed(2),
+        billingCycleSnapshot: subscriptionData.billingCycleSnapshot,
         startDate: subscriptionData.startDate,
         endDate: subscriptionData.endDate,
       });
@@ -211,6 +242,7 @@ export class TenantRepository {
         name: adminData.name,
         email: adminData.email,
         role: 'tenant_admin',
+        status: 'active',
         createdAt: null,
       },
     };

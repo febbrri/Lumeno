@@ -1,4 +1,4 @@
-import { eq, and, isNull, gt, desc } from 'drizzle-orm';
+import { eq, and, isNull, gt, lt, desc, sql } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { db } from '@/src/infrastructure/db/index';
 import { passwordResetTokens } from '@/src/infrastructure/db/schema';
@@ -55,20 +55,32 @@ export class PasswordResetRepository {
     return row ? toOtp(row) : null;
   }
 
-  async incrementAttempts(id: string): Promise<void> {
+  async reserveAttempt(id: string, maxAttempts: number): Promise<boolean> {
     const database = assertDb();
-    const current = await database
-      .select({ attempts: passwordResetTokens.attempts })
-      .from(passwordResetTokens)
-      .where(eq(passwordResetTokens.id, id))
-      .limit(1);
 
-    const nextAttempts = (current[0]?.attempts ?? 0) + 1;
-    await database.update(passwordResetTokens).set({ attempts: nextAttempts }).where(eq(passwordResetTokens.id, id));
+    const [result] = await database
+      .update(passwordResetTokens)
+      .set({ attempts: sql`${passwordResetTokens.attempts} + 1` })
+      .where(
+        and(
+          eq(passwordResetTokens.id, id),
+          lt(passwordResetTokens.attempts, maxAttempts),
+          isNull(passwordResetTokens.usedAt),
+          gt(passwordResetTokens.expiresAt, new Date())
+        )
+      );
+
+    return result.affectedRows > 0;
   }
 
-  async markUsed(id: string): Promise<void> {
+  async markUsed(id: string): Promise<boolean> {
     const database = assertDb();
-    await database.update(passwordResetTokens).set({ usedAt: new Date() }).where(eq(passwordResetTokens.id, id));
+
+    const [result] = await database
+      .update(passwordResetTokens)
+      .set({ usedAt: new Date() })
+      .where(and(eq(passwordResetTokens.id, id), isNull(passwordResetTokens.usedAt)));
+
+    return result.affectedRows > 0;
   }
 }

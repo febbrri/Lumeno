@@ -6,9 +6,12 @@ import { ResetPasswordUseCase } from '@/application/use-cases/ResetPasswordUseCa
 import { UserRepository } from '@/infrastructure/repositories/UserRepository';
 import { TenantRepository } from '@/infrastructure/repositories/TenantRepository';
 import { PasswordResetRepository } from '@/infrastructure/repositories/PasswordResetRepository';
-import { EmailService } from '@/infrastructure/email/EmailService';
+import { queuedEmailService } from '@/infrastructure/queue/emailQueue';
 import { loginSchema } from '@/presentation/dtos/AuthDTO';
 import { forgotPasswordSchema, resetPasswordSchema } from '@/presentation/dtos/PasswordResetDTO';
+import { setActivityActor } from '@/presentation/middleware/activityLogMiddleware';
+import { sessionRevocation } from '@/infrastructure/redis/authCache';
+import type { UserRole } from '@/domain/users';
 
 export class AuthController {
   static login = asyncHandler(async (req: Request, res: Response) => {
@@ -16,6 +19,14 @@ export class AuthController {
 
     const useCase = new AuthenticateUserUseCase(new UserRepository(), new TenantRepository());
     const result = await useCase.execute(validatedData);
+
+    setActivityActor(res, {
+      id: result.user.id,
+      name: result.user.name,
+      email: result.user.email,
+      role: result.user.role as UserRole,
+      tenantId: result.user.tenantId,
+    });
 
     res.status(200).json({
       success: true,
@@ -30,7 +41,7 @@ export class AuthController {
     const useCase = new RequestPasswordResetUseCase(
       new UserRepository(),
       new PasswordResetRepository(),
-      new EmailService()
+      queuedEmailService
     );
     await useCase.execute(email);
 
@@ -43,7 +54,7 @@ export class AuthController {
   static resetPassword = asyncHandler(async (req: Request, res: Response) => {
     const { email, otp, newPassword } = resetPasswordSchema.parse(req.body);
 
-    const useCase = new ResetPasswordUseCase(new UserRepository(), new PasswordResetRepository());
+    const useCase = new ResetPasswordUseCase(new UserRepository(), new PasswordResetRepository(), sessionRevocation);
     await useCase.execute(email, otp, newPassword);
 
     res.status(200).json({

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Lumeno API - Lengkap",
-    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (29 endpoint, 8 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen",
+    "description": "Dokumentasi lengkap seluruh endpoint backend Lumeno (74 endpoint, 14 modul).\n\nCARA PAKAI:\n1. Pilih Environment \"Lumeno - Local\" (pojok kanan atas)\n2. Jalanin folder \"0. Auth\" > Login dulu - token & tenantId otomatis kesimpen\n3. Buat nyoba modul Plan/Subscription, jalanin \"1. Plans\" > Create Plan dulu - planId otomatis kesimpen\n4. Buat nyoba modul Course/Enrollment, jalanin \"8. Courses\" > Create Course dulu - courseId otomatis kesimpen. studentId perlu diisi manual di environment (UUID user ber-role student).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -166,7 +166,8 @@
                 "api",
                 "plans"
               ]
-            }
+            },
+            "description": "Semua plan beserta status (active/inactive/archived) dan fitur-fiturnya, urut dari harga termurah. Cukup satu panggilan untuk etalase paket dan matriks fitur. Filter opsional: ?status=active|inactive|archived."
           },
           "response": []
         },
@@ -200,7 +201,7 @@
                 }
               }
             },
-            "description": "planId hasil create otomatis kesimpen ke Environment, dipake modul Tenant/Subscription."
+            "description": "billingCycle hanya monthly atau yearly. Nama plan harus unik (409 kalau sudah ada). Fitur divalidasi dulu sebelum plan dibuat, jadi plan tidak tersimpan setengah jadi kalau ada fitur yang salah. planId hasil create otomatis kesimpen ke Environment, dipake modul Tenant/Subscription."
           },
           "response": [],
           "event": [
@@ -240,6 +241,89 @@
               ]
             },
             "description": "Termasuk daftar feature yang di-attach ke plan ini."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Konfigurasi Plan (SuperAdmin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans/:planId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                ":planId"
+              ],
+              "variable": [
+                {
+                  "key": "planId",
+                  "value": "{{planId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pro\",\n  \"price\": 550000,\n  \"billingCycle\": \"monthly\",\n  \"description\": \"Paket menengah\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Edit harga, siklus penagihan (monthly/yearly), nama, atau deskripsi. Kirim minimal 1 field. Harga yang sudah dikunci di subscription tenant lama tidak ikut berubah. Nama harus unik (409)."
+          },
+          "response": []
+        },
+        {
+          "name": "Set Status Plan: Inactive / Archive (SuperAdmin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans/:planId/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                ":planId",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "planId",
+                  "value": "{{planId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"archived\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "status: active | inactive | archived. Tidak ada endpoint hapus plan. Plan non-aktif tidak bisa dipilih untuk tenant baru atau pergantian paket (409), tapi tenant yang sudah berlangganan tetap jalan."
           },
           "response": []
         },
@@ -384,7 +468,7 @@
       "name": "3. Tenants",
       "item": [
         {
-          "name": "Create Tenant + Admin (Publik)",
+          "name": "Create Tenant + Admin (SuperAdmin)",
           "request": {
             "method": "POST",
             "header": [
@@ -413,10 +497,7 @@
                 }
               }
             },
-            "auth": {
-              "type": "noauth"
-            },
-            "description": "planId WAJIB - jalanin Create Plan dulu di folder 1 kalau {{planId}} masih kosong. Bikin tenant+admin+subscription sekaligus, atomik."
+            "description": "Khusus SuperAdmin (butuh Bearer token). planId WAJIB dan harus berstatus active - jalanin Create Plan dulu di folder 1 kalau {{planId}} masih kosong. Bikin tenant+admin+subscription sekaligus, atomik."
           },
           "response": [],
           "event": [
@@ -518,6 +599,87 @@
           "response": []
         },
         {
+          "name": "Get Detail Tenant (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/detail",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "detail"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "SuperAdmin: tenant mana pun. TenantAdmin: hanya tenant sendiri (403 untuk tenant lain). Dipakai layar Detail Tenant dan Billing & Quota Usage (progress bar kuota): used vs limit untuk siswa aktif, course, akun staff, dan storage (GB)."
+          },
+          "response": []
+        },
+        {
+          "name": "List Invoice Tenant (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "invoices"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Riwayat tagihan satu tenant (terbaru dulu) untuk layar Billing & Quota Usage. Filter opsional: ?status=unpaid|paid|overdue|canceled&page=&limit=. TenantAdmin hanya tenant sendiri."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Dashboard Tenant (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "dashboard"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Summary Metrics: activeStudents (murid unik yang punya enrollment aktif), activeEnrollments (angka yang dipakai kuota MAX_ACTIVE_STUDENTS), ongoingClasses (kelas berstatus active), activeMentors, dan totalCourses."
+          },
+          "response": []
+        },
+        {
           "name": "Update Status Tenant (SuperAdmin)",
           "request": {
             "method": "PATCH",
@@ -560,7 +722,7 @@
           "response": []
         },
         {
-          "name": "Edit Info Tenant (SuperAdmin)",
+          "name": "Edit Info Tenant (SuperAdmin/TenantAdmin)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -596,7 +758,92 @@
                 }
               }
             },
-            "description": "Minimal 1 field (name/logoUrl/description)."
+            "description": "Ubah nama lembaga, logoUrl, atau description. TenantAdmin hanya boleh untuk tenant sendiri. logoUrl harus diawali http:// atau https:// (hasil dari Upload Logo)."
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Staff Tenant (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "staff"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Teacher\",\n  \"email\": \"budi.teacher@xacademy.test\",\n  \"password\": \"rahasia123\",\n  \"role\": \"teacher\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "role harus tenant_admin atau teacher. Dicek terhadap kuota MAX_ADMIN_ROLES plan tenant. SuperAdmin bebas akses semua tenant; tenant_admin cuma bisa akses tenant-nya sendiri."
+          },
+          "response": []
+        },
+        {
+          "name": "Reserve Storage Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/storage/reserve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "storage",
+                "reserve"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"additionalMb\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Nambahin storageUsedMb tenant sebesar additionalMb, dicek dulu terhadap kuota STORAGE_LIMIT_GB plan tenant. Biasanya dipanggil sebelum file disimpan (mis. dari webhook/lifecycle hook Strapi)."
           },
           "response": []
         }
@@ -928,7 +1175,7 @@
                 "invoices"
               ]
             },
-            "description": "Query opsional: page, limit, tenantId, status."
+            "description": "Diurutkan dari invoice terbaru. Tiap baris membawa tenantName dan tenantSlug, plus isOverdue (true kalau belum dibayar dan lewat jatuh tempo). Filter: ?tenantId=&status=unpaid|paid|overdue|canceled&page=&limit="
           },
           "response": []
         },
@@ -1011,7 +1258,7 @@
       "name": "7. Upload",
       "item": [
         {
-          "name": "Upload Logo (SuperAdmin)",
+          "name": "Upload Logo (SuperAdmin/TenantAdmin)",
           "request": {
             "method": "POST",
             "header": [],
@@ -1026,7 +1273,7 @@
                 "logo"
               ]
             },
-            "description": "Field name WAJIB \"logo\". Cuma PNG/JPEG/WEBP, maks 2MB.",
+            "description": "Field form-data: logo (png/jpeg/webp, maks 2MB). Maksimal 20 upload per jam per akun. Hasilnya dipakai sebagai logoUrl di Edit Info Tenant.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -1043,7 +1290,1415 @@
       ]
     },
     {
-      "name": "8. Lain-lain",
+      "name": "8. Courses",
+      "item": [
+        {
+          "name": "Create Course",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"{{tenantId}}\",\n  \"strapiCourseId\": \"strapi-course-001\",\n  \"name\": \"Belajar Aljabar Dasar\",\n  \"learningType\": \"sequential\",\n  \"gradingStyle\": \"average\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "JANGAN DIPAKAI: route lama ini tidak dipasang di index.ts (404). Gunakan 'Register Course dari Strapi' di bawah, yang memverifikasi course ke Strapi dan mengambil namanya dari sana."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('courseId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Course Tenant (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "courses"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Course Directory: daftar course tenant (urut nama) dengan activeEnrollments dan classCount per course. Opsional: search, page, limit."
+          },
+          "response": []
+        },
+        {
+          "name": "Katalog Strapi Tenant (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/courses/catalog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "courses",
+                "catalog"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Daftar course di Strapi milik tenant ini (difilter berdasarkan field tenantId di Strapi), dengan penanda registered=true jika sudah terdaftar. Dipakai untuk layar 'tambah materi'. Opsional: page, limit. Mengembalikan 503 jika STRAPI_URL belum diisi atau Strapi tidak bisa dihubungi."
+          },
+          "response": []
+        },
+        {
+          "name": "Register Course dari Strapi (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "courses"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"strapiCourseId\": \"{{strapiCourseId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Menambahkan course dari Strapi ke katalog tenant. Nama diambil dari Strapi (bukan dari body), course harus berstatus published dan tenantId-nya sama dengan tenant ini (selain itu 404). Sudah terdaftar -> 409, kuota MAX_COURSES penuh -> 403, Strapi tidak terjangkau -> 503. learningType opsional (sequential | free_roam)."
+          },
+          "response": []
+        },
+        {
+          "name": "Course Overview (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/courses/:courseId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "courses",
+                ":courseId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "courseId",
+                  "value": "{{courseId}}"
+                }
+              ]
+            },
+            "description": "Preview silabus (bab dan lesson berurutan), deskripsi, dan statistik enrollment per status serta jumlah kelas. syllabusStatus: available | unavailable (Strapi mati, halaman tetap tampil) | not_found (dihapus/belum terbit di Strapi) | tenant_mismatch (isi tidak ditampilkan)."
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar Enrollment di Course (SuperAdmin/TenantAdmin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/courses/:courseId/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "courses",
+                ":courseId",
+                "enrollments"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "courseId",
+                  "value": "{{courseId}}"
+                }
+              ]
+            },
+            "description": "Enrollment di course ini (individual maupun kelas) dengan nama murid, mentor, nama kelas, dan progres %. Default hanya status active; filter: status=active|completed|dropped, search, page, limit."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "9. Enrollments Individual (TenantAdmin)",
+      "item": [
+        {
+          "name": "List Enrollment Individual",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "enrollments"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Master Enrollment Data: hanya enrollment privat (tanpa kelas), terbaru dulu, membawa nama murid, email, course, dan mentor. Filter: status=active|completed|dropped, courseId, mentorId, search (nama/email murid), page, limit."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Enrollment Individual",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "enrollments"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\",\n  \"courseId\": \"{{courseId}}\",\n  \"mentorId\": \"{{mentorId}}\",\n  \"startDate\": \"2026-11-01\",\n  \"endDate\": \"2027-02-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Alur: pilih murid -> course -> mentor -> tanggal. studentId harus murid aktif, mentorId harus mentor aktif, course harus milik tenant (404 jika tidak). startDate default sekarang; endDate (opsional) harus setelah startDate. Murid yang sudah punya enrollment aktif di course yang sama ditolak (409). Memakai kuota MAX_ACTIVE_STUDENTS (403 jika penuh). tenantId diambil dari URL, bukan dari body."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Enrollment Record",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/enrollments/:enrollmentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "enrollments",
+                ":enrollmentId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "description": "Detail satu enrollment (individual atau kelas): murid, course, mentor, nama kelas, tanggal personal, dan progress {completedLessons, totalLessons, percent}. percent null jika Strapi tidak terjangkau (progressAvailable=false)."
+          },
+          "response": []
+        },
+        {
+          "name": "Edit Tanggal Personal Enrollment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/enrollments/:enrollmentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "enrollments",
+                ":enrollmentId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endDate\": \"2027-03-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ubah startDate dan/atau endDate (kirim null untuk mengosongkan). endDate harus setelah startDate (dihitung dari gabungan nilai baru dan lama)."
+          },
+          "response": []
+        },
+        {
+          "name": "Transfer Mentor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/enrollments/:enrollmentId/transfer-mentor",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "enrollments",
+                ":enrollmentId",
+                "transfer-mentor"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mentorId\": \"{{mentorId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Pindahkan enrollment individual yang masih aktif ke mentor aktif lain di tenant yang sama. Enrollment kelas kelompok ditolak (409): mentornya diatur di Class Workspace."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Status Enrollment Individual",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/enrollments/:enrollmentId/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "enrollments",
+                ":enrollmentId",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "status: active | completed | dropped. completed/dropped membebaskan kuota siswa aktif. Mengaktifkan kembali dicek: murid aktif, tidak ada enrollment aktif lain di course yang sama, dan kuota tersedia."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10. Activity Logs (SuperAdmin)",
+      "item": [
+        {
+          "name": "List Activity Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/activity-logs?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activity-logs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Query opsional: page, limit, tenantId (UUID), role (super_admin|tenant_admin|teacher|student), status (success|failed|error). Hanya bisa diakses super_admin."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "12. Users (TenantAdmin)",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users?group=students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "group",
+                  "value": "students"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Direktori pengguna satu tenant. group: students | mentors | staff (tab). Opsional: status=active|inactive, search (nama/email), page, limit. Response berisi counts (all/students/mentors/staff) untuk badge tab, selalu total tenant walau daftar sedang difilter. Akun super admin tidak pernah muncul."
+          },
+          "response": []
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Andi Siswa\",\n  \"email\": \"andi@bimbel.id\",\n  \"password\": \"Rahasia123\",\n  \"role\": \"student\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "role: student | teacher (mentor) | tenant_admin (staff). Password minimal 8 karakter, mengandung huruf dan angka. Email harus unik di seluruh platform (409). Mentor dan staff memakai kuota MAX_ADMIN_ROLES (403 jika penuh); siswa tidak. Maksimal 300 pembuatan per jam per akun."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users/:userId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "description": "Info user + riwayat aktivitas terakhir (10). Siswa: learningHistory (course, mentor, status, jumlah lesson selesai). Mentor: workload (enrollment aktif/selesai/total dan jumlah kelas). User dari tenant lain atau super admin selalu 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users/:userId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Andi Pratama\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ubah name, email, atau role (minimal 1 field). Role hanya bisa berpindah antara teacher dan tenant_admin; tidak bisa mengubah role diri sendiri (403); mentor dengan enrollment aktif tidak bisa diubah rolenya (409). Ubah email atau role otomatis mengeluarkan sesi user tersebut."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Password User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users/:userId/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users",
+                ":userId",
+                "reset-password"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newPassword\": \"PasswordBaru123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Admin menetapkan password baru untuk user lain (aturan password sama dengan Create User). Semua sesi user tersebut dikeluarkan. Akun sendiri harus lewat Change My Password (400)."
+          },
+          "response": []
+        },
+        {
+          "name": "Nonaktifkan / Aktifkan User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/users/:userId/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "users",
+                ":userId",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"inactive\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "status: active | inactive. Akun nonaktif ditolak saat login (403) dan sesinya dikeluarkan. Tidak bisa menonaktifkan akun sendiri (403). Tidak ada endpoint hapus user."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "13. Classes (TenantAdmin)",
+      "item": [
+        {
+          "name": "List Classes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes?status=active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "description": "Active & Past Classes. status: active | completed (tab). Opsional: courseId, search, page, limit. Response berisi counts (all/active/completed) untuk badge tab, dan tiap baris membawa courseName, mentorNames, mentorCount, activeStudents."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Class",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Matematika Batch 1\",\n  \"courseId\": \"{{courseId}}\",\n  \"startDate\": \"2026-11-01\",\n  \"endDate\": \"2027-02-01\",\n  \"scheduleNote\": \"Senin & Rabu 19.00\",\n  \"mentorIds\": [\n    \"{{mentorId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Nama dan courseId wajib (course harus milik tenant). Jadwal global: startDate, endDate (endDate harus setelah startDate), scheduleNote (teks bebas). mentorIds opsional (maksimal 20; semua harus mentor aktif di tenant ini, jika satu gagal kelas tidak dibuat). classId hasil create kesimpan di Environment."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('classId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Class Workspace Overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "description": "Tab Overview: info kelas, course, dan hitungan mentor, milestone, serta murid per status (active/completed/dropped)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Class Settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ubah name, startDate, endDate, scheduleNote (null mengosongkan), atau status (active | completed). Course tidak bisa diganti. Status completed otomatis menyelesaikan semua enrollment aktif kelas ini (kuota kembali); mengaktifkan lagi kelas tidak menghidupkan enrollment tersebut."
+          },
+          "response": []
+        },
+        {
+          "name": "List Mentors Kelas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/mentors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "mentors"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "description": "Tab Mentors."
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Mentor ke Kelas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/mentors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "mentors"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mentorId\": \"{{mentorId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Mentor harus aktif di tenant ini (404/409 jika tidak). Sudah bertugas -> 409. Maksimal 20 mentor per kelas. Response: daftar mentor terbaru."
+          },
+          "response": []
+        },
+        {
+          "name": "Keluarkan Mentor dari Kelas",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/mentors/:mentorId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "mentors",
+                ":mentorId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                },
+                {
+                  "key": "mentorId",
+                  "value": "{{mentorId}}"
+                }
+              ]
+            },
+            "description": "Mentor yang tidak bertugas di kelas ini -> 404. Response: daftar mentor terbaru."
+          },
+          "response": []
+        },
+        {
+          "name": "List Murid Kelas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "students"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "description": "Data grid murid kelas dengan progres % per murid. Filter: status=active|completed|dropped, search, page, limit."
+          },
+          "response": []
+        },
+        {
+          "name": "Bulk Enroll Murid ke Kelas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/students/bulk-enroll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "students",
+                "bulk-enroll"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentIds\": [\n    \"{{studentId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "studentIds: 1-200 UUID. Murid yang tidak valid dilewati dengan alasan (not_found | inactive | already_enrolled); yang valid tetap masuk. Kuota MAX_ACTIVE_STUDENTS dicek untuk SEMUA murid yang layak sekaligus: kalau kurang -> 403 dan tidak ada yang masuk. Kelas yang sudah selesai -> 409."
+          },
+          "response": []
+        },
+        {
+          "name": "Bulk Kick Murid dari Kelas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/students/bulk-kick",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "students",
+                "bulk-kick"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentIds\": [\n    \"{{studentId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Mengubah enrollment aktif murid di kelas ini menjadi dropped (riwayat tetap ada, kuota kembali). Response memisahkan kicked dan notEnrolled."
+          },
+          "response": []
+        },
+        {
+          "name": "List Milestones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/milestones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "milestones"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "description": "Tab Milestones, urut sortOrder."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Milestone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/milestones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "milestones"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"UTS\",\n  \"description\": \"Bab 1-3\",\n  \"dueDate\": \"2026-12-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "title wajib; description dan dueDate opsional. Urutan otomatis di akhir. Maksimal 50 per kelas (409)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('milestoneId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Milestone",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/milestones/:milestoneId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "milestones",
+                ":milestoneId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                },
+                {
+                  "key": "milestoneId",
+                  "value": "{{milestoneId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"UTS Revisi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ubah title, description, atau dueDate (null mengosongkan). Minimal satu field."
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Milestone",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/milestones/:milestoneId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "milestones",
+                ":milestoneId"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                },
+                {
+                  "key": "milestoneId",
+                  "value": "{{milestoneId}}"
+                }
+              ]
+            },
+            "description": "Response: daftar milestone yang tersisa."
+          },
+          "response": []
+        },
+        {
+          "name": "Urutkan Ulang Milestone",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/:tenantId/classes/:classId/milestones/order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ":tenantId",
+                "classes",
+                ":classId",
+                "milestones",
+                "order"
+              ],
+              "variable": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "classId",
+                  "value": "{{classId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"milestoneIds\": [\n    \"{{milestoneId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "milestoneIds harus memuat SEMUA milestone kelas ini tepat satu kali, dalam urutan baru (drag & drop). Selain itu -> 400."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "11. Lain-lain",
       "item": [
         {
           "name": "Get My Profile",
@@ -1060,9 +2715,104 @@
                 "profile"
               ]
             },
-            "description": "Data dari JWT yang lagi login."
+            "description": "Data akun terbaru dari database (nama, email, role, tenant)."
           },
           "response": []
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Joshua Admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ubah nama akun yang sedang login. Response berisi token baru (otomatis kesimpen ke Environment) supaya nama di token ikut terbaru."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('token', pm.response.json().data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change My Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"superadmin123\",\n  \"newPassword\": \"PasswordBaru123\",\n  \"confirmPassword\": \"PasswordBaru123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ganti password akun yang sedang login. Password baru: minimal 8 karakter, mengandung huruf dan angka, maksimal 72 byte, dan beda dari yang lama. Semua sesi lain otomatis keluar; token baru di response kesimpen ke Environment. Salah password saat ini 5x dalam 15 menit -> 429."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('token', pm.response.json().data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Health Check",
