@@ -1399,6 +1399,8 @@ export class FakeEntitlementRepository {
     return items;
   }
 }
+<<<<<<< HEAD
+=======
 
 export class FakeActivityLogRepository {
   constructor(private store: FakeStore) {}
@@ -1427,3 +1429,4 @@ export class FakeActivityLogRepository {
     return { items: all.slice(start, start + params.limit), totalItems: all.length };
   }
 }
+>>>>>>> development

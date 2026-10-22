@@ -36,3 +36,12 @@ out/
 
 .DS_Store
 Thumbs.db
+
+# Local API client files
+/server/api-docs/Lumeno - Local-1.environment.yaml
+/server/api-docs/postman/
+/server/api-docs/Lumeno API - Lengkap/
+
+# Local documentation
+/server/docs/
+/client/docs/
