@@ -17,6 +17,11 @@ export default {
         return next();
       }
 
+      const requestHeaders = (strapi.requestContext.get() as any)?.request?.header as Record<string, string | undefined> | undefined;
+      if (requestHeaders?.['x-lumeno-managed'] === 'server') {
+        return next();
+      }
+
       const tenantId = context.params?.data?.tenantId;
       if (!tenantId) {
         throw new Error('tenantId wajib diisi saat membuat course');
@@ -70,7 +75,7 @@ export default {
         }
 
         const sizeKb = Number(event.result?.size ?? 0);
-        const additionalMb = sizeKb / 1024;
+        const additionalMb = Math.max(1, Math.ceil(sizeKb / 1024));
 
         try {
           const response = await fetch(`${LUMENO_SERVER_URL}/api/tenants/${tenantId}/storage/reserve`, {

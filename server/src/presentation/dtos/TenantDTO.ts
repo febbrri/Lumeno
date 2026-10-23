@@ -61,8 +61,8 @@ export const addTenantStaffSchema = z.object({
   name: z.string({ message: 'Nama staff harus berupa teks' }).min(3, 'Nama staff minimal 3 karakter'),
   email: z.string({ message: 'Email staff harus berupa teks' }).email('Format email staff tidak valid'),
   password: z.string({ message: 'Password staff harus berupa teks' }).min(8, 'Password staff minimal 8 karakter'),
-  role: z.enum(['tenant_admin', 'teacher'], {
-    message: 'role harus salah satu dari: tenant_admin, teacher',
+  role: z.enum(['tenant_admin', 'curriculum', 'teacher'], {
+    message: 'role harus salah satu dari: tenant_admin, curriculum, teacher',
   }),
 });
 

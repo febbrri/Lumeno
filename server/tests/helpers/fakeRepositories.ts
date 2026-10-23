@@ -443,11 +443,11 @@ export class FakeUserRepository {
   }
 
   async countByRole(tenantId: string, status?: UserStatus): Promise<Record<ManagedUserRole, number>> {
-    const result: Record<ManagedUserRole, number> = { student: 0, teacher: 0, tenant_admin: 0 };
+    const result: Record<ManagedUserRole, number> = { student: 0, teacher: 0, curriculum: 0, tenant_admin: 0 };
     for (const user of this.store.usersByEmail.values()) {
       if (user.tenantId !== tenantId) continue;
       if (status && user.status !== status) continue;
-      if (user.role === 'student' || user.role === 'teacher' || user.role === 'tenant_admin') result[user.role] += 1;
+      if (user.role === 'student' || user.role === 'teacher' || user.role === 'curriculum' || user.role === 'tenant_admin') result[user.role] += 1;
     }
     return result;
   }

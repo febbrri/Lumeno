@@ -1,65 +1,95 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { useAuthStore } from '@/features/auth/store/useAuthStore'; 
-import { useRouter, useParams } from 'next/navigation';
-import Cookies from 'js-cookie';
+import React, { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { useAuthStore } from "@/features/auth/store/useAuthStore";
+import {
+  ActivityList,
+  QuickActions,
+  SectionHeading,
+  StatsRow,
+  TenantInfoStrip,
+  WelcomeCard,
+} from "@/components/tenant/DashboardWidgets";
+import {
+  LATEST_ACTIVITIES,
+  fetchTenantDashboard,
+  formatCount,
+  formatJoinedDate,
+  formatShortId,
+  getFirstName,
+  getGreeting,
+  getInitials,
+  type TenantDashboardData,
+} from "@/lib/tenant-dashboard";
 
 export default function TenantDashboardPage() {
-  const router = useRouter();
   const params = useParams<{ tenantSlug: string }>();
-  const [isMounted, setIsMounted] = useState(false);
+  const user = useAuthStore((state) => state.user);
+  const tenantId = user?.tenantId ?? null;
+  const [data, setData] = useState<TenantDashboardData | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  
-  const { user, logout } = useAuthStore();
-
-  
   useEffect(() => {
-    setIsMounted(true);
-  }, []);
+    if (!tenantId) return;
 
-  
-  
-  
-  useEffect(() => {
-    if (!isMounted || !user) return;
-    if (user.role === 'super_admin') return;
+    const controller = new AbortController();
 
-    if (!user.tenantSlug || user.tenantSlug !== params.tenantSlug) {
-      router.replace(user.tenantSlug ? `/${user.tenantSlug}/dashboard` : '/login');
-    }
-  }, [isMounted, user, params.tenantSlug, router]);
+    fetchTenantDashboard(tenantId, controller.signal)
+      .then((result) => {
+        setData(result);
+        setError(null);
+      })
+      .catch((requestError: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(requestError instanceof Error ? requestError.message : "Gagal memuat dashboard");
+      });
 
-  const handleLogout = () => {
-    logout(); 
-    Cookies.remove('token'); 
-    Cookies.remove('user'); 
-    router.push('/login'); 
-  };
+    return () => controller.abort();
+  }, [tenantId]);
 
-  if (!isMounted) return null;
+  const base = `/${params.tenantSlug}/dashboard`;
+  const stats = data?.stats;
+  const tenant = data?.tenant;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50">
-      <div className="p-8 bg-white rounded-2xl shadow-sm border border-slate-200 text-center max-w-md w-full">
-        <h1 className="text-2xl font-bold text-slate-800 mb-2">Tenant Dashboard</h1>
+    <div className="space-y-6">
+      {error && (
+        <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+          {error}
+        </p>
+      )}
 
-        {user ? (
-          <div className="mt-4 text-left bg-slate-50 rounded-xl p-4 text-sm text-slate-700 space-y-1">
-            <p><span className="font-semibold">Nama:</span> {user.name}</p>
-            <p><span className="font-semibold">Email:</span> {user.email}</p>
-            <p><span className="font-semibold">Role:</span> {user.role}</p>
-          </div>
-        ) : (
-          <p className="text-slate-500 text-sm mt-2">Memuat data pengguna...</p>
-        )}
+      <WelcomeCard
+        greeting={getGreeting(new Date().getHours())}
+        firstName={getFirstName(user?.name)}
+        initials={getInitials(user?.name)}
+        tenantName={tenant?.name ?? ""}
+      />
 
-        <button
-          onClick={handleLogout}
-          className="mt-6 w-full py-2.5 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded-xl transition cursor-pointer"
-        >
-          Logout
-        </button>
+      <TenantInfoStrip
+        shortId={formatShortId(tenant?.id)}
+        slug={tenant?.slug ?? params.tenantSlug}
+        joined={formatJoinedDate(tenant?.createdAt)}
+        status={tenant?.status}
+      />
+
+      <StatsRow
+        mentors={formatCount(stats?.activeMentors)}
+        students={formatCount(stats?.activeStudents)}
+        courses={formatCount(stats?.totalCourses)}
+      />
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <section className="lg:col-span-8">
+          <SectionHeading>Quick Actions</SectionHeading>
+          <QuickActions base={base} />
+        </section>
+
+        <section className="lg:col-span-4">
+          <SectionHeading>Latest Activities</SectionHeading>
+          <ActivityList activities={LATEST_ACTIVITIES} />
+        </section>
       </div>
     </div>
   );

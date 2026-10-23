@@ -1,9 +1,9 @@
-export type UserRole = 'super_admin' | 'tenant_admin' | 'teacher' | 'student';
+export type UserRole = 'super_admin' | 'tenant_admin' | 'curriculum' | 'teacher' | 'student';
 
 export const USER_STATUS_VALUES = ['active', 'inactive'] as const;
 export type UserStatus = (typeof USER_STATUS_VALUES)[number];
 
-export const MANAGED_USER_ROLES = ['student', 'teacher', 'tenant_admin'] as const;
+export const MANAGED_USER_ROLES = ['student', 'teacher', 'curriculum', 'tenant_admin'] as const;
 export type ManagedUserRole = (typeof MANAGED_USER_ROLES)[number];
 
 export const USER_GROUP_VALUES = ['students', 'mentors', 'staff'] as const;
@@ -12,10 +12,10 @@ export type UserGroup = (typeof USER_GROUP_VALUES)[number];
 export const USER_GROUP_ROLES: Record<UserGroup, readonly ManagedUserRole[]> = {
   students: ['student'],
   mentors: ['teacher'],
-  staff: ['tenant_admin'],
+  staff: ['tenant_admin', 'curriculum'],
 };
 
-export const STAFF_LEVEL_ROLES: readonly ManagedUserRole[] = ['teacher', 'tenant_admin'];
+export const STAFF_LEVEL_ROLES: readonly ManagedUserRole[] = ['teacher', 'curriculum', 'tenant_admin'];
 
 export function isManagedRole(role: string): role is ManagedUserRole {
   return (MANAGED_USER_ROLES as readonly string[]).includes(role);

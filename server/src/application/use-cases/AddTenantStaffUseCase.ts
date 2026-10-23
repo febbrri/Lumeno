@@ -12,7 +12,7 @@ export interface AddTenantStaffInput {
   name: string;
   email: string;
   password: string;
-  role: 'tenant_admin' | 'teacher';
+  role: 'tenant_admin' | 'curriculum' | 'teacher';
 }
 
 export class AddTenantStaffUseCase {

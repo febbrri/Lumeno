@@ -7,7 +7,7 @@
     "displayName": "Lesson"
   },
   "options": {
-    "draftAndPublish": true
+    "draftAndPublish": false
   },
   "pluginOptions": {},
   "attributes": {
@@ -29,6 +29,24 @@
         "file"
       ],
       "default": "text"
+    },
+    "content": {
+      "type": "richtext"
+    },
+    "videoUrl": {
+      "type": "text"
+    },
+    "fileUrl": {
+      "type": "text"
+    },
+    "fileName": {
+      "type": "string"
+    },
+    "quiz": {
+      "type": "json"
+    },
+    "assignment": {
+      "type": "json"
     },
     "module": {
       "type": "relation",
