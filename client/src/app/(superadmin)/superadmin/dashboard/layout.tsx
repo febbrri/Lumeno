@@ -30,7 +30,7 @@ export default function SuperadminDashboardLayout({
           color: "#8898aa",
         }}
       >
-        Memuat...
+        Loading...
       </div>
     );
   }

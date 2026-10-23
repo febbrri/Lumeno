@@ -231,6 +231,7 @@ export class FakeTenantRepository {
     limit: number;
     search?: string | undefined;
     status?: TenantStatus | undefined;
+    sort?: 'name_asc' | 'name_desc' | 'created_asc' | 'created_desc' | undefined;
   }): Promise<{ items: TenantListItem[]; totalItems: number }> {
     let all = [...this.store.tenants.values()];
 
@@ -243,6 +244,10 @@ export class FakeTenantRepository {
     if (params.status) {
       all = all.filter((t) => t.status === params.status);
     }
+    if (params.sort === 'name_asc') all.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+    else if (params.sort === 'name_desc') all.sort((a, b) => b.name.localeCompare(a.name) || b.id.localeCompare(a.id));
+    else if (params.sort === 'created_asc') all.sort((a, b) => (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0) || a.id.localeCompare(b.id));
+    else all.sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0) || b.id.localeCompare(a.id));
 
     const totalItems = all.length;
     const start = (params.page - 1) * params.limit;
@@ -1399,34 +1404,3 @@ export class FakeEntitlementRepository {
     return items;
   }
 }
-<<<<<<< HEAD
-=======
-
-export class FakeActivityLogRepository {
-  constructor(private store: FakeStore) {}
-
-  async create(data: CreateActivityLogInput): Promise<void> {
-    const tenant = data.tenantId ? this.store.tenants.get(data.tenantId) : undefined;
-    this.store.activityLogs.push({
-      id: randomUUID(),
-      ...data,
-      tenantName: tenant?.name ?? null,
-      tenantSlug: tenant?.slug ?? null,
-      createdAt: new Date(),
-    });
-  }
-
-  async list(params: ListActivityLogsParams): Promise<{ items: ActivityLog[]; totalItems: number }> {
-    let all = [...this.store.activityLogs].reverse();
-    if (params.tenantId) all = all.filter((log) => log.tenantId === params.tenantId);
-    if (params.userId) all = all.filter((log) => log.userId === params.userId);
-    if (params.role) all = all.filter((log) => log.role === params.role);
-    if (params.status) all = all.filter((log) => log.status === params.status);
-
-    all.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-
-    const start = (params.page - 1) * params.limit;
-    return { items: all.slice(start, start + params.limit), totalItems: all.length };
-  }
-}
->>>>>>> development

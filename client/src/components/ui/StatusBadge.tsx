@@ -21,20 +21,20 @@ export function StatusBadge({ status, type = "general", className = "" }: Status
       case "AKTIF":
       case "ACTIVE":
         badgeStyle = "bg-success/15 text-success border-success/30";
-        displayLabel = "Aktif";
+        displayLabel = "Active";
         break;
       case "MASA PERCOBAAN":
       case "TRIAL":
       case "PERCOBAAN":
         badgeStyle = "bg-warning/15 text-warning border-warning/30";
-        displayLabel = "Masa Percobaan";
+        displayLabel = "Trial";
         break;
       case "BERAKHIR":
       case "EXPIRED":
       case "INACTIVE":
       case "NON-AKTIF":
         badgeStyle = "bg-danger/15 text-danger border-danger/30";
-        displayLabel = "Berakhir";
+        displayLabel = "Expired";
         break;
       case "SUSPENDED":
         badgeStyle = "bg-danger/15 text-danger border-danger/30";

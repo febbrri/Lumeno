@@ -51,6 +51,7 @@ export interface ListTenantsParams {
   limit: number;
   search?: string | undefined;
   status?: TenantStatus | undefined;
+  sort?: 'name_asc' | 'name_desc' | 'created_asc' | 'created_desc' | undefined;
 }
 
 export interface UpdateTenantInput {

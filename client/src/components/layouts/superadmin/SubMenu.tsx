@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 const tabs = [
   {
-    label: "Informasi Tenant",
+    label: "Tenant Information",
     href: "/superadmin/dashboard/tenant/detailTenant",
   },
   {
@@ -14,7 +14,7 @@ const tabs = [
     href: "/superadmin/dashboard/tenant/detailTenant/plan",
   },
   {
-    label: "Pembayaran",
+    label: "Custom Overrides",
     href: "/superadmin/dashboard/tenant/detailTenant/pembayaran",
   },
 ] as const;
@@ -25,9 +25,9 @@ export default function SubMenu({ blocked = false }: { blocked?: boolean }) {
 
   return (
     <div className="w-full mb-6">
-      <h1 className="text-3xl font-extrabold text-foreground tracking-tight">Detail Tenant</h1>
+      <h1 className="text-3xl font-extrabold text-foreground tracking-tight">Tenant Details</h1>
       <p className="mt-2 text-sm text-muted">
-        Kelola informasi tenant, paket langganan, dan pembayaran.
+        Manage tenant information, plans, subscriptions, and feature overrides.
       </p>
 
       <nav className="mt-6 flex gap-8 overflow-x-auto border-b border-border">

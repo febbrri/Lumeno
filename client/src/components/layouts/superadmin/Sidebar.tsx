@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -36,7 +36,7 @@ const NAV_ITEMS: NavItem[] = [
     icon: <Home className="w-5 h-5" />,
   },
   {
-    label: "Master Tenant",
+    label: "Tenants",
     href: "/superadmin/dashboard/tenant",
     icon: <Building2 className="w-5 h-5" />,
   },
@@ -87,9 +87,21 @@ interface SidebarProps {
 export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const pathname = usePathname();
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-    Plans: false,
-    "Feature Flags": false,
+    Plans: pathname?.startsWith("/superadmin/dashboard/plans") ?? false,
+    "Feature Flags": pathname?.startsWith("/superadmin/dashboard/features") || pathname?.startsWith("/superadmin/dashboard/feature-mapping") || false,
   });
+
+  useEffect(() => {
+    if (pathname?.startsWith("/superadmin/dashboard/plans") || pathname?.startsWith("/superadmin/dashboard/features") || pathname?.startsWith("/superadmin/dashboard/feature-mapping")) {
+      void Promise.resolve().then(() => {
+        setOpenGroups((current) => ({
+          ...current,
+          Plans: current.Plans || pathname.startsWith("/superadmin/dashboard/plans"),
+          "Feature Flags": current["Feature Flags"] || pathname.startsWith("/superadmin/dashboard/features") || pathname.startsWith("/superadmin/dashboard/feature-mapping"),
+        }));
+      });
+    }
+  }, [pathname]);
 
   const toggleGroup = (label: string) => {
     setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
@@ -100,20 +112,21 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
     if (href === "/superadmin/dashboard") {
       return pathname === href;
     }
+    if (href === "/superadmin/dashboard/plans") {
+      return pathname === href;
+    }
+    if (href === "/superadmin/dashboard/plans/configuration") {
+      return pathname === href || /^\/superadmin\/dashboard\/plans\/[^/]+\/configuration\/?$/.test(pathname ?? "");
+    }
     return pathname === href || pathname.startsWith(href + "/");
   };
 
   return (
     <aside
-<<<<<<< HEAD
-      className={`sticky top-0 z-40 flex h-screen flex-col overflow-hidden border-r border-border bg-surface transition-[width,min-width,colors] duration-300 ease-in-out ${collapsed ? "w-[68px] min-w-[68px]" : "w-[68px] min-w-[68px] md:w-60 md:min-w-[240px]"
-        } `}
-=======
       className={`sticky top-0 z-40 flex h-screen flex-col overflow-hidden border-r transition-[width,min-width,background-color,border-color] duration-300 ease-in-out
         bg-surface border-border text-foreground
         ${collapsed ? "w-[68px] min-w-[68px]" : "w-[68px] min-w-[68px] md:w-64 md:min-w-[256px]"}
       `}
->>>>>>> development
     >
       {/* HEADER LOGO */}
       <button
@@ -135,11 +148,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           )}
         </div>
         {!collapsed && (
-<<<<<<< HEAD
-          <span className="hidden items-center text-muted transition-colors group-hover:text-foreground md:flex">
-=======
           <span className="hidden items-center text-muted hover:text-foreground transition-colors md:flex">
->>>>>>> development
             <Menu className="w-5 h-5" />
           </span>
         )}
@@ -156,15 +165,6 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 href={item.href}
                 aria-label={item.label}
                 title={collapsed ? item.label : undefined}
-<<<<<<< HEAD
-                className={`group flex items-center gap-2.5 rounded-xl text-sm transition-colors ${collapsed
-                  ? "justify-center py-2.5 px-0"
-                  : "justify-start py-2.5 px-3"
-                  } ${active
-                    ? "bg-primary/10 font-semibold text-primary"
-                    : "font-normal text-muted hover:bg-surface-hover hover:text-foreground"
-                  }`}
-=======
                 className={`group flex items-center gap-3 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer ${
                   collapsed ? "justify-center py-2.5 px-0" : "justify-start py-2.5 px-3.5"
                 } ${
@@ -172,7 +172,6 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                     ? "bg-primary/10 text-primary font-semibold shadow-2xs"
                     : "text-muted hover:bg-surface-hover hover:text-foreground"
                 }`}
->>>>>>> development
               >
                 <span
                   className={`shrink-0 transition-colors ${
@@ -205,56 +204,35 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                     : "text-muted hover:text-foreground"
                 }`}
               >
-<<<<<<< HEAD
-                <span className="flex items-center gap-2.5">
-                  <span className="shrink-0">{item.icon}</span>
-=======
                 <span className="flex items-center gap-3">
                   <span className={`shrink-0 ${isGroupChildActive ? "text-primary" : "text-muted"}`}>
                     {item.icon}
                   </span>
->>>>>>> development
                   {!collapsed && <span className="hidden md:inline">{item.label}</span>}
                 </span>
                 {!collapsed && (
                   <ChevronDown
-<<<<<<< HEAD
-                    className={`hidden md:block w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : "rotate-0"
-                      }`}
-=======
                     className={`hidden md:block w-4 h-4 transition-transform duration-200 ${
                       open ? "rotate-180 text-foreground" : "rotate-0 text-muted"
                     }`}
->>>>>>> development
                   />
                 )}
               </button>
 
               {/* Children dropdown list */}
               {!collapsed && open && (
-<<<<<<< HEAD
-                <div className="hidden md:block pl-3 space-y-0.5">
-=======
                 <div className="hidden md:block pl-6 pr-1 space-y-1 mt-0.5">
->>>>>>> development
                   {item.children?.map((child) => {
                     const childActive = isActive(child.href);
                     return (
                       <Link
                         key={child.label}
                         href={child.href}
-<<<<<<< HEAD
-                        className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${childActive
-                          ? "bg-primary/10 font-semibold text-primary"
-                          : "font-normal text-muted hover:bg-surface-hover hover:text-foreground"
-                          }`}
-=======
                         className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
                           childActive
                             ? "bg-primary/10 text-primary font-semibold"
                             : "text-muted hover:bg-surface-hover hover:text-foreground"
                         }`}
->>>>>>> development
                       >
                         {child.icon && (
                           <span
@@ -272,14 +250,9 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 </div>
               )}
 
-<<<<<<< HEAD
-              {(
-                <div className={`${collapsed ? 'flex' : 'flex md:hidden'} flex-col items-center gap-1 mt-1`}>
-=======
               {/* Collapsed view popover/stack */}
               {collapsed && (
                 <div className="flex flex-col items-center gap-1 mt-1">
->>>>>>> development
                   {item.children?.map((child) => {
                     const childActive = isActive(child.href);
                     return (
@@ -288,18 +261,11 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                         href={child.href}
                         title={child.label}
                         aria-label={child.label}
-<<<<<<< HEAD
-                        className={`flex h-9 w-10 items-center justify-center rounded-lg transition-colors ${childActive
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted hover:bg-surface-hover hover:text-foreground"
-                          }`}
-=======
                         className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
                           childActive
                             ? "bg-primary/10 text-primary"
                             : "text-muted hover:bg-surface-hover hover:text-foreground"
                         }`}
->>>>>>> development
                       >
                         {child.icon}
                       </Link>
@@ -315,22 +281,14 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
       {/* FOOTER: Settings & Collapse Toggle */}
       <div className={`border-t border-border ${collapsed ? "p-2 py-3" : "p-3.5"}`}>
         <Link
-<<<<<<< HEAD
-          href="/superadmin/dashboard/settings"
-=======
           href="/superadmin/dashboard"
->>>>>>> development
           aria-label="Settings"
           title={collapsed ? "Settings" : undefined}
           className={`group flex items-center gap-3 rounded-xl text-sm font-medium text-muted hover:bg-surface-hover hover:text-foreground transition-colors ${
             collapsed ? "justify-center py-2.5 px-0" : "justify-start py-2.5 px-3.5"
           }`}
         >
-<<<<<<< HEAD
-          <Settings className="w-[18px] h-[18px] text-muted transition-colors group-hover:text-foreground" />
-=======
           <Settings className="w-5 h-5 text-muted group-hover:text-foreground transition-colors" />
->>>>>>> development
           {!collapsed && <span className="hidden md:inline">Settings</span>}
         </Link>
 

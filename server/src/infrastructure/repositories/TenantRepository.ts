@@ -1,4 +1,4 @@
-import { eq, and, or, like, sql } from 'drizzle-orm';
+import { eq, and, or, like, sql, asc, desc } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { db } from '@/src/infrastructure/db/index';
 import { tenants, users, subscriptions, plans } from '@/src/infrastructure/db/schema';
@@ -103,6 +103,10 @@ export class TenantRepository {
       conditions.push(eq(tenants.status, params.status));
     }
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    const sortOrder = params.sort === 'name_asc' ? [asc(tenants.name), asc(tenants.id)]
+      : params.sort === 'name_desc' ? [desc(tenants.name), desc(tenants.id)]
+      : params.sort === 'created_asc' ? [asc(tenants.createdAt), asc(tenants.id)]
+      : [desc(tenants.createdAt), desc(tenants.id)];
 
     const offset = (params.page - 1) * params.limit;
 
@@ -120,6 +124,7 @@ export class TenantRepository {
       .leftJoin(subscriptions, eq(subscriptions.tenantId, tenants.id))
       .leftJoin(plans, eq(plans.id, subscriptions.planId))
       .where(whereClause)
+      .orderBy(...sortOrder)
       .limit(params.limit)
       .offset(offset);
 

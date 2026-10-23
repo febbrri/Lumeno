@@ -24,13 +24,34 @@ import ActivityCard, {
 } from "@/components/ui/ActivityCard";
 import { fetchApi } from "@/lib/api";
 
+/** Shape of activity log items returned by the API (mirrors server ActivityLog domain). */
+interface RawActivityLogItem {
+  id: string;
+  tenantId: string | null;
+  tenantName: string | null;
+  tenantSlug: string | null;
+  userId: string | null;
+  actorName: string | null;
+  actorEmail: string | null;
+  role: string | null;
+  action: string;
+  method: string;
+  path: string;
+  statusCode: number;
+  status: string;
+  message: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+}
+
 const FILTER_TABS: {
   id: "all" | ActivityType;
   label: string;
   icon?: React.ComponentType<{ className?: string }>;
   iconColor?: string;
 }[] = [
-  { id: "all", label: "Semua", icon: LayoutGrid, iconColor: "text-primary" },
+  { id: "all", label: "All", icon: LayoutGrid, iconColor: "text-primary" },
   { id: "create", label: "Create", icon: PlusCircle, iconColor: "text-emerald-500" },
   { id: "edit", label: "Edit", icon: Pencil, iconColor: "text-blue-500" },
   { id: "delete", label: "Delete", icon: Trash2, iconColor: "text-rose-500" },
@@ -48,9 +69,9 @@ const FALLBACK_ACTIVITY_LOGS: ActivityLog[] = [
     userName: "Joshua Siahan",
     userAvatar: "/images/logo.png",
     actionText: "Created New Tenant",
-    timeAgo: "1 Jam yang lalu",
-    dateGroup: "Hari Ini",
-    message: 'Created New Tenant bernama "Neo academy"',
+    timeAgo: "1 hour ago",
+    dateGroup: "Today",
+    message: 'Created a new tenant named "Neo academy"',
     tenantName: "Neo Academy",
     roleName: "SuperAdmin",
     targetScope: "@Profile",
@@ -61,13 +82,13 @@ const FALLBACK_ACTIVITY_LOGS: ActivityLog[] = [
     userName: "Joshua Siahan",
     userAvatar: "/images/logo.png",
     actionText: "Updated Tenant",
-    timeAgo: "1 Jam yang lalu",
-    dateGroup: "Hari Ini",
+    timeAgo: "1 hour ago",
+    dateGroup: "Today",
     message:
-      'Updated Tenant Deskripsi Neo Academy to "Neo academy adalah academy terpopuler"',
+      'Updated the tenant description for Neo Academy to "Neo academy is the most popular academy"',
     tenantName: "Neo Academy",
     roleName: "SuperAdmin",
-    targetScope: "@Kelola Tenant",
+    targetScope: "@Manage Tenants",
   },
   {
     id: "act-3",
@@ -75,22 +96,23 @@ const FALLBACK_ACTIVITY_LOGS: ActivityLog[] = [
     userName: "Joshua Siahan",
     userAvatar: "/images/logo.png",
     actionText: "Created New Tenant",
-    timeAgo: "1 Jam yang lalu",
-    dateGroup: "Hari Ini",
-    message: 'Created New Tenant bernama "Neo academy"',
+    timeAgo: "1 hour ago",
+    dateGroup: "Today",
+    message: 'Created a new tenant named "Neo academy"',
     tenantName: "Neo Academy",
     roleName: "SuperAdmin",
     targetScope: "@Profile",
   },
+
   {
     id: "act-4",
     type: "status",
     userName: "Joshua Siahan",
     userAvatar: "/images/logo.png",
     actionText: "Created New Tenant",
-    timeAgo: "1 Jam yang lalu",
-    dateGroup: "Hari Ini",
-    message: 'Created New Tenant bernama "Neo academy"',
+    timeAgo: "1 hour ago",
+    dateGroup: "Today",
+    message: 'Created a new tenant named "Neo academy"',
     tenantName: "Neo Academy",
     roleName: "SuperAdmin",
     targetScope: "@Profile",
@@ -101,9 +123,9 @@ const FALLBACK_ACTIVITY_LOGS: ActivityLog[] = [
     userName: "Joshua Siahan",
     userAvatar: "/images/logo.png",
     actionText: "Created New Tenant",
-    timeAgo: "1 Jam yang lalu",
-    dateGroup: "Hari Ini",
-    message: 'Created New Tenant bernama "Neo academy"',
+    timeAgo: "1 hour ago",
+    dateGroup: "Today",
+    message: 'Created a new tenant named "Neo academy"',
     tenantName: "Neo Academy",
     roleName: "SuperAdmin",
     targetScope: "@Profile",
@@ -114,9 +136,9 @@ const FALLBACK_ACTIVITY_LOGS: ActivityLog[] = [
     userName: "Joshua Siahan",
     userAvatar: "/images/logo.png",
     actionText: "Created New Tenant",
-    timeAgo: "1 Jam yang lalu",
-    dateGroup: "Hari Ini",
-    message: 'Created New Tenant bernama "Neo academy"',
+    timeAgo: "1 hour ago",
+    dateGroup: "Today",
+    message: 'Created a new tenant named "Neo academy"',
     tenantName: "Neo Academy",
     roleName: "SuperAdmin",
     targetScope: "@Profile",
@@ -127,9 +149,9 @@ const FALLBACK_ACTIVITY_LOGS: ActivityLog[] = [
     userName: "Joshua Siahan",
     userAvatar: "/images/logo.png",
     actionText: "Created New Tenant",
-    timeAgo: "1 Jam yang lalu",
-    dateGroup: "Hari Ini",
-    message: 'Created New Tenant bernama "Neo academy"',
+    timeAgo: "1 hour ago",
+    dateGroup: "Today",
+    message: 'Created a new tenant named "Neo academy"',
     tenantName: "Neo Academy",
     roleName: "SuperAdmin",
     targetScope: "@Profile",
@@ -140,9 +162,9 @@ const FALLBACK_ACTIVITY_LOGS: ActivityLog[] = [
     userName: "Joshua Siahan",
     userAvatar: "/images/logo.png",
     actionText: "Created New Tenant",
-    timeAgo: "1 Jam yang lalu",
-    dateGroup: "Hari Ini",
-    message: 'Created New Tenant bernama "Neo academy"',
+    timeAgo: "1 hour ago",
+    dateGroup: "Today",
+    message: 'Created a new tenant named "Neo academy"',
     tenantName: "Neo Academy",
     roleName: "SuperAdmin",
     targetScope: "@Profile",
@@ -153,9 +175,9 @@ const FALLBACK_ACTIVITY_LOGS: ActivityLog[] = [
     userName: "Joshua Siahan",
     userAvatar: "/images/logo.png",
     actionText: "Created New Tenant",
-    timeAgo: "1 Hari yang lalu",
-    dateGroup: "Kemarin",
-    message: 'Created New Tenant bernama "SMK Global Mandiri"',
+    timeAgo: "1 day ago",
+    dateGroup: "Yesterday",
+    message: 'Created a new tenant named "SMK Global Mandiri"',
     tenantName: "SMK Global Mandiri",
     roleName: "SuperAdmin",
     targetScope: "@Profile",
@@ -166,12 +188,12 @@ const FALLBACK_ACTIVITY_LOGS: ActivityLog[] = [
     userName: "Hendra Wijaya",
     userAvatar: "",
     actionText: "Upgrade Plan Requested",
-    timeAgo: "1 Hari yang lalu",
-    dateGroup: "Kemarin",
+    timeAgo: "1 day ago",
+    dateGroup: "Yesterday",
     message:
-      'Pengajuan upgrade langganan dari paket "Basic" ke "Pro" telah disetujui.',
+      'The subscription upgrade request from the "Basic" plan to "Pro" was approved.',
     tenantName: "SMK Global Mandiri",
-    roleName: "Admin Tenant",
+    roleName: "Tenant Admin",
     targetScope: "@Billing",
   },
 ];
@@ -181,15 +203,15 @@ function formatTimeAgo(dateString: string | Date): string {
   const now = new Date();
   const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
 
-  if (diffInSeconds < 60) return "Baru saja";
+  if (diffInSeconds < 60) return "Just now";
   const diffInMinutes = Math.floor(diffInSeconds / 60);
-  if (diffInMinutes < 60) return `${diffInMinutes} Menit yang lalu`;
+  if (diffInMinutes < 60) return `${diffInMinutes} minutes ago`;
   const diffInHours = Math.floor(diffInMinutes / 60);
-  if (diffInHours < 24) return `${diffInHours} Jam yang lalu`;
+  if (diffInHours < 24) return `${diffInHours} hours ago`;
   const diffInDays = Math.floor(diffInHours / 24);
-  if (diffInDays === 1) return "1 Hari yang lalu";
-  if (diffInDays < 30) return `${diffInDays} Hari yang lalu`;
-  return date.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+  if (diffInDays === 1) return "1 day ago";
+  if (diffInDays < 30) return `${diffInDays} days ago`;
+  return date.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function getDateGroup(dateString: string | Date): string {
@@ -201,7 +223,7 @@ function getDateGroup(dateString: string | Date): string {
     date.getMonth() === now.getMonth() &&
     date.getFullYear() === now.getFullYear();
 
-  if (isToday) return "Hari Ini";
+  if (isToday) return "Today";
 
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
@@ -210,9 +232,9 @@ function getDateGroup(dateString: string | Date): string {
     date.getMonth() === yesterday.getMonth() &&
     date.getFullYear() === yesterday.getFullYear();
 
-  if (isYesterday) return "Kemarin";
+  if (isYesterday) return "Yesterday";
 
-  return date.toLocaleDateString("id-ID", {
+  return date.toLocaleDateString("en-US", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -237,11 +259,11 @@ function formatRoleName(role?: string | null): string {
     case "super_admin":
       return "SuperAdmin";
     case "tenant_admin":
-      return "Admin Tenant";
+      return "Tenant Admin";
     case "teacher":
-      return "Guru";
+      return "Teacher";
     case "student":
-      return "Siswa";
+      return "Student";
     default:
       return role.charAt(0).toUpperCase() + role.slice(1);
   }
@@ -265,7 +287,7 @@ export default function ActivityHistoryPage() {
     try {
       const response = await fetchApi("/activity-logs?limit=50");
       if (response?.data?.items && response.data.items.length > 0) {
-        const mapped: ActivityLog[] = response.data.items.map((item: any) => {
+        const mapped: ActivityLog[] = response.data.items.map((item: RawActivityLogItem) => {
           const type = mapActionToType(item.action || "");
           const dateGroup = getDateGroup(item.createdAt);
           const timeAgo = formatTimeAgo(item.createdAt);
@@ -357,7 +379,7 @@ export default function ActivityHistoryPage() {
 
   return (
     <div className="w-full max-w-6xl mx-auto space-y-5 pb-12">
-      {/* Tombol Kembali ke Dashboard */}
+      {/* Back to Dashboard button */}
       <div className="flex items-center justify-between">
         <Link
           href="/superadmin/dashboard"
@@ -378,26 +400,26 @@ export default function ActivityHistoryPage() {
         </div>
       </div>
 
-      {/* Main Container Card: Menggunakan bg-surface dan border-border */}
+      {/* Main activity history card */}
       <div className="bg-surface rounded-3xl border border-border shadow-2xs overflow-hidden p-6 sm:p-8 transition-colors">
-        {/* Header Bagian Atas */}
+        {/* Activity header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Riwayat Aktivitas
+              Activity History
             </h1>
             <p className="text-xs sm:text-sm text-muted mt-1">
-              Halaman pencatatan kronologis aktivitas digital sistem secara real-time dari seluruh tenant dan role.
+              Chronological, real-time activity across all tenants and roles.
             </p>
           </div>
 
-          {/* Quick Search & Filter Waktu */}
+          {/* Quick search and date filter */}
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative">
               <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Cari aktivitas..."
+                placeholder="Search activity..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-surface border border-border rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted w-44 sm:w-56 transition-all"
@@ -406,22 +428,22 @@ export default function ActivityHistoryPage() {
 
             <div className="relative">
               <select
-                aria-label="Filter rentang waktu"
+                aria-label="Filter by date range"
                 value={timeRange}
                 onChange={(e) => setTimeRange(e.target.value)}
-                className="text-xs sm:text-sm bg-surface border border-border rounded-full pl-3 pr-8 py-1.5 font-medium text-foreground appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="text-xs sm:text-sm bg-surface border border-border rounded-full pl-3 pr-8 py-1.5 font-medium text-foreground appearance-none cursor-pointer shadow-sm transition focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               >
-                <option value="today">Hari ini</option>
-                <option value="7_days">7 hari terakhir</option>
-                <option value="30_days">30 hari terakhir</option>
-                <option value="all">Semua waktu</option>
+                <option value="today">Today</option>
+                <option value="7_days">Last 7 days</option>
+                <option value="30_days">Last 30 days</option>
+                <option value="all">All time</option>
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
         </div>
 
-        {/* 9 Tombol Filter Tipe Aktivitas */}
+      {/* Activity type filters */}
         <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-3 pt-1 scrollbar-thin">
           {FILTER_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -450,19 +472,19 @@ export default function ActivityHistoryPage() {
           })}
         </div>
 
-        {/* Parameter Filter: Tenant & Role */}
+        {/* Filters: Tenant & Role */}
         <div className="flex flex-wrap items-center gap-2 pt-2 pb-5 border-b border-border text-xs">
           <span className="text-muted flex items-center gap-1 font-medium">
-            <Filter className="w-3 h-3 text-muted" /> Parameter Filter:
+            <Filter className="w-3 h-3 text-muted" /> Filters:
           </span>
 
           <select
-            aria-label="Filter berdasarkan tenant"
+            aria-label="Filter by tenant"
             value={selectedTenant}
             onChange={(e) => setSelectedTenant(e.target.value)}
-            className="bg-surface border border-border rounded-lg px-2.5 py-1 text-foreground text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
+            className="bg-surface border border-border rounded-lg px-2.5 py-1 text-foreground text-xs cursor-pointer shadow-sm transition focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           >
-            <option value="all">Semua Tenant</option>
+            <option value="all">All Tenants</option>
             {tenantOptions.map((tenant) => (
               <option key={tenant} value={tenant}>
                 Tenant: {tenant}
@@ -471,12 +493,12 @@ export default function ActivityHistoryPage() {
           </select>
 
           <select
-            aria-label="Filter berdasarkan role"
+            aria-label="Filter by role"
             value={selectedRole}
             onChange={(e) => setSelectedRole(e.target.value)}
-            className="bg-surface border border-border rounded-lg px-2.5 py-1 text-foreground text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
+            className="bg-surface border border-border rounded-lg px-2.5 py-1 text-foreground text-xs cursor-pointer shadow-sm transition focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           >
-            <option value="all">Semua Role</option>
+            <option value="all">All Roles</option>
             {roleOptions.map((role) => (
               <option key={role} value={role}>
                 Role: {role}
@@ -494,21 +516,21 @@ export default function ActivityHistoryPage() {
               }}
               className="text-xs text-danger hover:underline ml-auto cursor-pointer font-medium"
             >
-              Reset Filter
+              Reset filters
             </button>
           )}
         </div>
 
-        {/* Konten Timeline */}
+        {/* Activity timeline */}
         <div className="pt-6">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted">
               <Loader2 className="w-7 h-7 animate-spin text-primary" />
-              <p className="text-xs font-medium">Memuat riwayat aktivitas secara real-time...</p>
+              <p className="text-xs font-medium">Loading activity history in real time...</p>
             </div>
           ) : Object.keys(groupedActivities).length === 0 ? (
             <div className="text-center py-12 text-muted">
-              <p className="text-sm">Tidak ada riwayat aktivitas yang sesuai kriteria filter.</p>
+              <p className="text-sm">No activity matches the selected filters.</p>
             </div>
           ) : (
             Object.entries(groupedActivities).map(([dateGroup, items]) => (

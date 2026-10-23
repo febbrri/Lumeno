@@ -9,13 +9,13 @@ import { rememberTenant } from '@/lib/tenant-onboarding';
 import { z } from 'zod';
 
 const tenantFormSchema = z.object({
-    name: z.string().min(3, 'Nama lembaga minimal 3 karakter'),
+    name: z.string().min(3, 'Organization name must be at least 3 characters.'),
     slug: z.string().min(3, 'Slug minimal 3 karakter').regex(/^[a-z0-9-]+$/, 'Slug hanya boleh berisi huruf kecil, angka, dan strip'),
-    description: z.string().max(1000, 'Deskripsi maksimal 1000 karakter'),
-    adminName: z.string().min(3, 'Nama admin minimal 3 karakter'),
+    description: z.string().max(1000, 'Description must be 1,000 characters or fewer.'),
+    adminName: z.string().min(3, 'Admin name must be at least 3 characters.'),
     adminEmail: z.email('Format email admin tidak valid'),
     adminPassword: z.string().min(8, 'Password minimal 8 karakter'),
-    planId: z.uuid('Pilih plan yang tersedia'),
+    planId: z.uuid('Select an available plan.'),
 });
 
 interface Plan {
@@ -74,12 +74,12 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
     const handleFileSelect = (file: File) => {
         if (file.size > 2 * 1024 * 1024) {
-            setError('Ukuran logo maksimal 2 MB');
+            setError('Logo file size must be 2 MB or less.');
             return;
         }
         const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
         if (!allowedTypes.includes(file.type)) {
-            alert('Harap pilih file gambar PNG, JPG, atau WEBP');
+            alert('Choose a PNG, JPG, or WEBP image.');
             return;
         }
         setLogoFile(file);
@@ -172,7 +172,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
             if (onNext) onNext(response.data.tenant.id);
             else router.push(`/superadmin/dashboard/tenant/detailTenant?${new URLSearchParams({ tenantId: response.data.tenant.id })}`);
         } catch (requestError) {
-            setError(requestError instanceof Error ? requestError.message : 'Gagal membuat tenant');
+            setError(requestError instanceof Error ? requestError.message : 'Failed to create tenant.');
         } finally {
             setIsSaving(false);
         }
@@ -199,8 +199,8 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                 {/* Header Drawer */}
                 <div className="p-6 bg-surface border-b border-border flex justify-between items-center">
                     <div>
-                        <h2 className="text-xl font-bold text-foreground">Tambah Tenant Baru</h2>
-                        <p className="text-xs text-muted mt-1">Daftarkan lembaga baru beserta akun admin perdana.</p>
+                        <h2 className="text-xl font-bold text-foreground">Add New Tenant</h2>
+                        <p className="text-xs text-muted mt-1">Register a new organization and its initial admin account.</p>
                     </div>
                     <button
                         onClick={onClose}
@@ -220,11 +220,11 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
                     {/*CARD 1*/}
                     <div className="bg-surface p-5 rounded-xl border border-border shadow-sm space-y-4">
-                        <h3 className="text-sm font-bold text-foreground">Informasi Lembaga</h3>
+                        <h3 className="text-sm font-bold text-foreground">Organization Information</h3>
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-muted mb-2">Logo Lembaga</label>
+                            <label className="block text-xs font-semibold text-muted mb-2">Organization Logo</label>
 
                             <input
                                 ref={fileInputRef}
@@ -250,7 +250,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                                             <CloudUpload className="w-8 h-8 stroke-[1.75]" />
                                         </div>
                                         <p className="text-xs text-muted font-medium leading-relaxed">
-                                            Klik atau seret logo<br />ke sini
+                                            Click or drop a logo<br />here
                                         </p>
                                     </div>
                                 ) : (
@@ -260,14 +260,14 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                                             type="button"
                                             onClick={handleRemoveLogo}
                                             className="absolute -top-2 -right-2 z-10 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow-md transition-transform hover:scale-110"
-                                            title="Hapus Logo"
+                                            title="Remove Logo"
                                         >
                                             <X className="w-3.5 h-3.5" />
                                         </button>
                                         <div
                                             onClick={() => fileInputRef.current?.click()}
                                             className="w-full h-full rounded-2xl border-2 border-border overflow-hidden bg-surface p-2 flex items-center justify-center cursor-pointer relative group-hover:border-primary transition shadow-xs"
-                                            title="Klik untuk mengganti gambar"
+                                            title="Click to replace image"
                                         >
                                             <Img
                                                 src={logoPreview}
@@ -284,10 +284,10 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-muted mb-1">Nama Lembaga</label>
+                                <label className="block text-xs font-semibold text-muted mb-1">Organization Name</label>
                             <input
                                 type="text"
-                                placeholder="Masukkan nama lembaga"
+                                placeholder="Enter organization name"
                                 value={form.name}
                                 onChange={(e) => updateForm('name', e.target.value)}
                                 className="w-full text-sm px-3 py-2.5 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition placeholder:text-muted"
@@ -300,7 +300,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                             <div className="flex rounded-lg border border-border overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary">
                                 <input
                                     type="text"
-                                    placeholder="nama-slug"
+                                    placeholder="tenant-slug"
                                     value={form.slug}
                                     onChange={(e) => updateForm('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
                                     className="w-full text-sm px-3 py-2.5 text-foreground bg-background focus:outline-none placeholder:text-muted"
@@ -309,15 +309,15 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                                     .lumeno.com
                                 </span>
                             </div>
-                            <p className="text-[10px] text-muted mt-1">URL: lumeno.com/nama-slug</p>
+                            <p className="text-[10px] text-muted mt-1">URL: lumeno.com/your-slug</p>
                         </div>
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-muted mb-1">Deskripsi Lembaga</label>
+                            <label className="block text-xs font-semibold text-muted mb-1">Organization Description</label>
                             <textarea
                                 rows={3}
-                                placeholder="Masukkan deskripsi singkat lembaga"
+                                placeholder="Enter a short organization description"
                                 value={form.description}
                                 onChange={(e) => updateForm('description', e.target.value)}
                                 className="w-full text-sm px-3 py-2.5 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition placeholder:text-muted resize-none"
@@ -325,16 +325,16 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                         </div>
                     </div>
 
-                    {/* CARD 2: Akun Admin Perdana & Paket */}
+                    {/* CARD 2: Initial Admin Account & Plan */}
                     <div className="bg-surface p-5 rounded-xl border border-border shadow-sm space-y-4">
-                        <h3 className="text-sm font-bold text-foreground">Akun Admin Perdana &amp; Paket</h3>
+                        <h3 className="text-sm font-bold text-foreground">Initial Admin Account &amp; Plan</h3>
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-muted mb-1">Nama Lengkap Admin</label>
+                            <label className="block text-xs font-semibold text-muted mb-1">Admin Full Name</label>
                             <input
                                 type="text"
-                                placeholder="Masukkan nama lengkap admin"
+                                placeholder="Enter the admin's full name"
                                 value={form.adminName}
                                 onChange={(e) => updateForm('adminName', e.target.value)}
                                 className="w-full text-sm px-3 py-2.5 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition placeholder:text-muted"
@@ -343,10 +343,10 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-muted mb-1">Email Admin</label>
+                            <label className="block text-xs font-semibold text-muted mb-1">Admin Email</label>
                             <input
                                 type="email"
-                                placeholder="admin@lembaga.sch.id"
+                                placeholder="admin@organization.com"
                                 value={form.adminEmail}
                                 onChange={(e) => updateForm('adminEmail', e.target.value)}
                                 className="w-full text-sm px-3 py-2.5 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition placeholder:text-muted"
@@ -355,11 +355,11 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-muted mb-1">Password Admin</label>
+                            <label className="block text-xs font-semibold text-muted mb-1">Admin Password</label>
                             <div className="relative">
                                 <input
                                     type={showPassword ? "text" : "password"}
-                                    placeholder="Masukkan password admin"
+                                    placeholder="Enter an admin password"
                                     value={form.adminPassword}
                                     onChange={(e) => updateForm('adminPassword', e.target.value)}
                                     className="w-full text-sm px-3 py-2.5 pr-10 border border-border rounded-lg text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition placeholder:text-muted"
@@ -380,13 +380,13 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
 
                         {}
                         <div>
-                            <label className="block text-xs font-semibold text-muted mb-1">Pilih Plan</label>
+                            <label className="block text-xs font-semibold text-muted mb-1">Select Plan</label>
                             <select
                                 value={form.planId}
                                 onChange={(e) => updateForm('planId', e.target.value)}
                                 className="w-full text-sm px-3 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition appearance-none cursor-pointer"
                             >
-                                <option value="" disabled>Pilih plan</option>
+                                <option value="" disabled>Select a plan</option>
                                 {plans.map((plan) => (
                                     <option key={plan.id} value={plan.id}>{plan.name}</option>
                                 ))}
@@ -396,7 +396,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                         {}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-xs font-semibold text-muted mb-1">Tanggal Mulai</label>
+                                <label className="block text-xs font-semibold text-muted mb-1">Start Date</label>
                                 <input
                                     type="date"
                                     disabled
@@ -404,7 +404,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-muted mb-1">Tanggal Berakhir</label>
+                                <label className="block text-xs font-semibold text-muted mb-1">End Date</label>
                                 <input
                                     type="date"
                                     disabled
@@ -412,7 +412,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                                 />
                             </div>
                         </div>
-                        <p className="text-xs text-muted">Tanggal subscription ditentukan otomatis berdasarkan plan.</p>
+                        <p className="text-xs text-muted">Subscription dates are set automatically based on the plan.</p>
                     </div>
                 </div>
 
@@ -424,7 +424,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                         disabled={isSaving}
                         className="px-6 py-3 w-full max-w-[200px] border border-border text-sm font-semibold rounded-xl text-foreground hover:bg-surface-hover transition cursor-pointer"
                     >
-                        Batal
+                        Cancel
                     </button>
                     <button
                         type="button"
@@ -432,7 +432,7 @@ export default function AddTenantDrawer({ isOpen, onClose, onNext, onSuccess }: 
                         disabled={isSaving || !form.planId}
                         className="px-6 py-3 w-full max-w-[200px] bg-primary text-sm font-semibold text-primary-foreground rounded-xl hover:bg-primary-hover shadow-sm transition cursor-pointer"
                     >
-                        {isSaving ? 'Menyimpan...' : 'Selanjutnya'}
+                        {isSaving ? 'Saving...' : 'Continue'}
                     </button>
                 </div>
 

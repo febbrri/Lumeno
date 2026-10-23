@@ -4,13 +4,13 @@ import React, { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
-import { Bell, Sun, Moon, LogOut } from "lucide-react";
+import { Sun, Moon, LogOut } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 
 
 const PAGE_TITLES: Record<string, string> = {
   "/superadmin/dashboard": "Dashboard",
-  "/superadmin/dashboard/tenant": "Tenant",
+  "/superadmin/dashboard/tenant": "Tenants",
   "/superadmin/dashboard/admin-tenant": "Admin Tenant",
   "/superadmin/dashboard/settings": "Settings",
 };
@@ -27,7 +27,7 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
   const { user, logout } = useAuthStore();
   const setUser = useAuthStore((state) => state.setUser);
 
-  const pageTitle = PAGE_TITLES[pathname] ?? (pathname.startsWith('/superadmin/dashboard/tenant/') ? 'Detail Tenant' : 'Dashboard');
+  const pageTitle = PAGE_TITLES[pathname] ?? (pathname.startsWith('/superadmin/dashboard/tenant/') ? 'Tenant Details' : 'Dashboard');
 
   const handleLogout = () => {
     logout();
@@ -55,16 +55,6 @@ export default function TopBar({ isDark, onToggleDark }: TopBarProps) {
 
       {/* ── Right: actions ── */}
       <div className="flex items-center gap-1 sm:gap-3">
-        {/* Notification bell */}
-        <button
-          title="Notifications"
-          className="relative hidden sm:flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-xl bg-surface-hover text-muted transition-colors hover:bg-border hover:text-foreground"
-        >
-          <Bell className="w-[18px] h-[18px]" />
-          {/* Red dot */}
-          <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-surface" />
-        </button>
-
         {}
         <button
           onClick={onToggleDark}

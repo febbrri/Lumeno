@@ -36,33 +36,33 @@ export default function TenantPage() {
     <div className="">
       {}
       <div className="mb-8">
-        <h1 className="text-3xl font-extrabold text-foreground tracking-tight mb-2">Kelola Tenant</h1>
-        <p className="text-muted text-sm sm:text-base">Kelola seluruh tenant yang terdaftar pada platform Lumeno.</p>
+        <h1 className="text-3xl font-extrabold text-foreground tracking-tight mb-2">Manage Tenants</h1>
+        <p className="text-muted text-sm sm:text-base">Manage all tenants registered on the Lumeno platform.</p>
       </div>
 
       {}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         <StatisticCard
-          title="TOTAL TENANT"
-          value={statsLoading ? "..." : statsError ? "—" : stats.totalTenants.toLocaleString("id-ID")}
+          title="TOTAL TENANTS"
+          value={statsLoading ? "..." : statsError ? "—" : stats.totalTenants.toLocaleString("en-US")}
           icon={<Building2 className="w-5 h-5 text-primary" />}
           iconBgColor="bg-primary/10"
         />
         <StatisticCard
-          title="TENANT AKTIF"
-          value={statsLoading ? "..." : statsError ? "—" : stats.activeTenants.toLocaleString("id-ID")}
+          title="ACTIVE TENANTS"
+          value={statsLoading ? "..." : statsError ? "—" : stats.activeTenants.toLocaleString("en-US")}
           icon={<CheckCircle2 className="w-5 h-5 text-success" />}
           iconBgColor="bg-success/10"
         />
         <StatisticCard
-          title="TENANT SUSPENDED"
-          value={statsLoading ? "..." : statsError ? "—" : stats.suspendedTenants.toLocaleString("id-ID")}
+          title="SUSPENDED TENANTS"
+          value={statsLoading ? "..." : statsError ? "—" : stats.suspendedTenants.toLocaleString("en-US")}
           icon={<XCircle className="w-5 h-5 text-danger" />}
           iconBgColor="bg-danger/10"
         />
         <StatisticCard
-          title="TOTAL PENGGUNA"
-          value={statsLoading ? '...' : statsError ? '—' : stats.totalUsers.toLocaleString("id-ID")}
+          title="TOTAL USERS"
+          value={statsLoading ? '...' : statsError ? '—' : stats.totalUsers.toLocaleString("en-US")}
           icon={<Users className="w-5 h-5 text-primary" />}
           iconBgColor="bg-primary/10"
         />
@@ -71,7 +71,7 @@ export default function TenantPage() {
       </div>
 
       {}
-      {statsError && <p role="alert" className="text-sm text-danger">Statistik gagal dimuat. <button type="button" onClick={handleRefresh} className="underline">Coba lagi</button></p>}
+      {statsError && <p role="alert" className="text-sm text-danger">Failed to load statistics. <button type="button" onClick={handleRefresh} className="underline">Try again</button></p>}
       <TenantTableSection
         onAddTenant={() => setIsDrawerOpen(true)}
         refreshTrigger={refreshTrigger}

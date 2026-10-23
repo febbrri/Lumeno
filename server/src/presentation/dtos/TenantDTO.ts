@@ -44,6 +44,7 @@ export const listTenantsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional(),
   search: z.string().trim().min(1).optional(),
   status: z.enum(['ACTIVE', 'SUSPENDED']).optional(),
+  sort: z.enum(['name_asc', 'name_desc', 'created_asc', 'created_desc']).optional(),
 });
 
 export const updateTenantSchema = z

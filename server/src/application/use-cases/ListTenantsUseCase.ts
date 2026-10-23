@@ -6,6 +6,7 @@ export interface ListTenantsInput {
   limit?: number | undefined;
   search?: string | undefined;
   status?: TenantStatus | undefined;
+  sort?: 'name_asc' | 'name_desc' | 'created_asc' | 'created_desc' | undefined;
 }
 
 export interface ListTenantsResult {
@@ -33,6 +34,7 @@ export class ListTenantsUseCase {
       limit,
       search: input.search,
       status: input.status,
+      sort: input.sort,
     });
 
     return {
