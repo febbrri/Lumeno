@@ -8,7 +8,7 @@ import { TenantRepository } from '@/infrastructure/repositories/TenantRepository
 import { PasswordResetRepository } from '@/infrastructure/repositories/PasswordResetRepository';
 import { queuedEmailService } from '@/infrastructure/queue/emailQueue';
 import { loginSchema } from '@/presentation/dtos/AuthDTO';
-import { forgotPasswordSchema, resetPasswordSchema } from '@/presentation/dtos/PasswordResetDTO';
+import { forgotPasswordSchema, resetPasswordSchema, verifyOtpSchema } from '@/presentation/dtos/PasswordResetDTO';
 import { setActivityActor } from '@/presentation/middleware/activityLogMiddleware';
 import { sessionRevocation } from '@/infrastructure/redis/authCache';
 import type { UserRole } from '@/domain/users';
@@ -47,7 +47,7 @@ export class AuthController {
 
     res.status(200).json({
       success: true,
-      message: 'Kalau email terdaftar, link reset password sudah dikirim',
+      message: 'Kalau email terdaftar, kode OTP sudah dikirim',
     });
   });
 
@@ -61,5 +61,12 @@ export class AuthController {
       success: true,
       message: 'Password berhasil diubah, silakan login dengan password baru',
     });
+  });
+
+  static verifyOtp = asyncHandler(async (req: Request, res: Response) => {
+    const { email, otp } = verifyOtpSchema.parse(req.body);
+    const useCase = new ResetPasswordUseCase(new UserRepository(), new PasswordResetRepository());
+    await useCase.verifyOtp(email, otp);
+    res.status(200).json({ success: true, message: 'Kode OTP valid' });
   });
 }

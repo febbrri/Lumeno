@@ -34,12 +34,12 @@ export class ResetPasswordUseCase {
       throw new AppError(GENERIC_ERROR, 400);
     }
 
-    const attemptReserved = await this.passwordResetRepository.reserveAttempt(resetOtp.id, MAX_ATTEMPTS);
-    if (!attemptReserved) {
+    if (resetOtp.attempts >= MAX_ATTEMPTS) {
       throw new AppError(GENERIC_ERROR, 400);
     }
 
     if (hashOtp(otp) !== resetOtp.otpHash) {
+      await this.passwordResetRepository.reserveAttempt(resetOtp.id, MAX_ATTEMPTS);
       throw new AppError(GENERIC_ERROR, 400);
     }
 
@@ -52,5 +52,15 @@ export class ResetPasswordUseCase {
     await this.userRepository.updatePasswordHash(user.id, passwordHash);
 
     await this.sessionRevoker?.revokeAll(user.id);
+  }
+
+  async verifyOtp(email: string, otp: string): Promise<void> {
+    const user = await this.userRepository.findByEmail(email);
+    const resetOtp = user ? await this.passwordResetRepository.findLatestActiveByUserId(user.id) : null;
+    if (!resetOtp || resetOtp.attempts >= MAX_ATTEMPTS) throw new AppError(GENERIC_ERROR, 400);
+    if (hashOtp(otp) !== resetOtp.otpHash) {
+      await this.passwordResetRepository.reserveAttempt(resetOtp.id, MAX_ATTEMPTS);
+      throw new AppError(GENERIC_ERROR, 400);
+    }
   }
 }

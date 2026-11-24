@@ -70,6 +70,7 @@ const MAX_ACTION_LENGTH = 100;
 const ACTION_RULES: ActionRule[] = [
   { method: 'POST', pattern: /^\/api\/auth\/login$/, action: 'auth.login' },
   { method: 'POST', pattern: /^\/api\/auth\/forgot-password$/, action: 'auth.forgot_password' },
+  { method: 'POST', pattern: /^\/api\/auth\/verify-otp$/, action: 'auth.verify_otp' },
   { method: 'POST', pattern: /^\/api\/auth\/reset-password$/, action: 'auth.reset_password' },
   { method: 'POST', pattern: /^\/api\/tenants$/, action: 'tenant.create' },
   { method: 'PATCH', pattern: /^\/api\/tenants\/[^/]+\/status$/, action: 'tenant.update_status' },
